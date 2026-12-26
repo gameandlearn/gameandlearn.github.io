@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#33204A">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>وادي الكلمات</title><link rel="icon" href="data:,"><style>:root{--ink:#33204A;--sky:#D9F1F2;--paper:#fff;--mari:#FFBE2E;--teal:#1FA39A;--rose:#F0566A;--vio:#8B6BD9;--leaf:#58B368;--soft:#6B5A80;--bg:var(--sky);
+--ar:"SF Arabic Rounded","Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,sans-serif;--en:"Trebuchet MS","Noto Sans","Avenir Next",Verdana,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 var(--ar);min-height:100vh;min-height:100dvh;overflow-x:hidden}
+h1,h2,h3,p{margin:0}h1{font-size:23px;line-height:1.2}h2{font-size:22px;line-height:1.35}h3{font-size:18px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0;background:none;padding:0}
+button:focus-visible,[tabindex]:focus-visible{outline:4px solid #2458C9;outline-offset:3px}[data-f]:focus,[data-f]:focus-visible{outline:none}
+svg{display:block;width:100%;height:100%}
+.en{font-family:var(--en);direction:ltr;unicode-bidi:isolate}bdi.en{font-weight:700}
+#app{max-width:980px;margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px 22px;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;box-shadow:0 4px 0 #1c102c}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1c102c}.btn.alt{background:#fff;color:var(--ink);border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink)}.btn[disabled]{opacity:.45;cursor:default}
+.ico{width:48px;height:48px;border-radius:14px;background:#fff;border:2.5px solid var(--ink);display:grid;place-items:center;flex:none;padding:7px}
+.top{display:flex;align-items:center;gap:10px}.top h1{flex:1}.stars{display:flex;align-items:center;gap:4px;font-weight:700;font-family:var(--en)}.stars svg{width:26px;height:26px}
+/* البداية */
+.units{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.units button{min-height:52px;border-radius:12px;background:#fff;border:2.5px solid transparent;font-size:14px;line-height:1.25;padding:4px 2px;font-weight:700}.units small{display:block;font-size:12px;font-weight:400;color:var(--soft)}
+.units [aria-pressed=true]{background:var(--ink);color:#fff}.units [aria-pressed=true] small{color:#fff}
+.seg{display:flex;background:#fff;border-radius:14px;padding:4px;margin-top:8px}.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:700}.seg [aria-pressed=true]{background:var(--mari)}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;flex:1}
+.game{position:relative;overflow:hidden;border-radius:20px;border:2.5px solid var(--ink);min-height:112px;text-align:start;padding:10px 12px;display:flex;flex-direction:column;background:var(--c);box-shadow:0 5px 0 var(--ink)}
+.game:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.game b{font-size:18px;line-height:1.25;position:relative;z-index:1}.game span{font-size:14px;line-height:1.3;position:relative;z-index:1;max-width:62%}
+.game .pic{position:absolute;inset-inline-end:2px;bottom:-6px;width:76px;height:76px;max-width:none}.game .stamp{position:absolute;inset-inline-end:8px;top:8px;width:26px;height:26px}
+.revbar{margin-top:14px;display:flex;gap:10px}.revbar .btn{flex:1;padding:8px 10px}
+/* الجولة */
+body[data-g=shop]{--bg:#FFD87A}body[data-g=bridge]{--bg:#A9E0DA}body[data-g=train]{--bg:#FFC4C2}body[data-g=fix]{--bg:#D5C8F7}body[data-g=spy]{--bg:#C4E3B4}body[data-g=learn]{--bg:#CFE4FB}
+.bar{flex:1;height:14px;background:#fff;border-radius:9px;border:2.5px solid var(--ink);overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);transition:width .4s}
+.count{font-family:var(--en);font-weight:700;min-width:44px;text-align:center}
+.task{flex:1;display:flex;flex-direction:column;gap:12px;padding-top:12px}.ask{font-size:19px}
+.who{display:flex;align-items:flex-end;gap:10px}.who .ch{width:92px;height:92px;flex:none}
+.say{position:relative;flex:1;background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:12px 14px;font-size:20px;line-height:1.45;text-align:left}
+.say:after{content:"";position:absolute;right:-9px;bottom:22px;width:14px;height:14px;background:#fff;border:solid var(--ink);border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+.spk{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 14px;border-radius:14px;background:#fff;border:2.5px solid var(--ink);font-weight:700;font-size:16px}.spk svg{width:26px;height:26px;flex:none}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+mark{background:var(--mari);color:inherit;border-radius:5px;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.opts.pics{grid-template-columns:repeat(2,1fr)}.opts.pics.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{background:#fff;border:2.5px solid var(--ink);border-radius:16px;min-height:60px;padding:8px 12px;font-size:20px;font-weight:700;line-height:1.25;box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
+.opt:not([disabled]):active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.pics .opt{flex-direction:column;gap:4px;padding:8px 4px;font-size:17px}.pics .opt svg{width:84px;max-width:100%;height:84px}.pics .opt{overflow-wrap:break-word;hyphens:none}.pics.n3 .opt{font-size:15px}
+.opt.no{opacity:.42;box-shadow:none}.opt.yes{background:#CFF0C8;opacity:1}.opt[disabled]{cursor:default}
+.shelf{background:#A8683C;height:12px;border:2.5px solid var(--ink);border-radius:5px;margin:2px -6px 0}
+.fb{position:sticky;bottom:0;margin:12px -14px calc(-14px - env(safe-area-inset-bottom));padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:#fff;border-top:2.5px solid var(--ink);display:flex;align-items:center;gap:14px;z-index:5}
+.fb:empty{display:none}.fb>div{flex:1}.fb.ok{background:#E2F6DD}.fb.hint{background:#FFF3CF}.fb b.t{display:block;font-size:19px}
+/* الجسر */
+.river{background:#4C9BE8;border:2.5px solid var(--ink);border-radius:20px;padding:12px 10px 14px;position:relative;overflow:hidden}
+.river:before,.river:after{content:"";position:absolute;top:0;bottom:0;width:12px;background:var(--leaf)}.river:before{left:0}.river:after{right:0}
+.walk{height:62px;position:relative;margin:0 14px}.walk .ch{position:absolute;width:62px;height:62px;left:calc(var(--k)*(100% - 62px));transition:left .5s}
+.slots{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;direction:ltr;padding:0 6px}.slots span{display:flex;gap:4px;max-width:100%}
+.slot{width:34px;height:42px;border-radius:9px;border:2.5px dashed #fff;display:grid;place-items:center;font:700 23px var(--en);flex:0 1 34px;min-width:0}
+.slot.on{background:#E9E4F1;border:2.5px solid var(--ink)}.slot.now{background:#ffffff66;border-style:solid}
+.tray{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;direction:ltr}.key{width:50px;height:54px;border-radius:13px;background:#fff;border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:700 25px var(--en)}
+.key.used{visibility:hidden}.key.no{opacity:.35}.key.glow{background:var(--mari)}
+.pair{display:flex;align-items:center;gap:12px}.pair .im{width:88px;height:88px;flex:none;background:#fff;border-radius:16px;border:2.5px solid var(--ink);padding:5px}.pair .m{flex:1;font-size:21px;font-weight:700}
+/* القطار */
+.track{direction:ltr;display:flex;flex-wrap:wrap;gap:16px 5px;align-items:flex-end;background:#fff;border:2.5px solid var(--ink);border-radius:20px;padding:12px 10px 20px;min-height:132px;align-content:flex-start;overflow:hidden}
+.eng{width:66px;height:58px;flex:none}.car{position:relative;min-height:48px;min-width:46px;padding:6px 12px;border-radius:9px;background:var(--mari);border:2.5px solid var(--ink);font:700 20px var(--en)}
+.car:before,.car:after{content:"";position:absolute;bottom:-10px;width:13px;height:13px;border-radius:50%;background:var(--ink)}.car:before{left:7px}.car:after{right:7px}
+.pool{direction:ltr;display:flex;flex-wrap:wrap;gap:18px 10px;justify-content:center;min-height:56px;padding-bottom:12px}.pool .car{background:#fff}.track.good .car{background:#BDE8B4}
+/* الورشة */
+.robot{display:flex;flex-direction:column;align-items:center}.robot .ch{width:118px;height:118px;margin-bottom:-14px}
+.plate{width:100%;background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:20px 14px;font-size:23px;line-height:1.6;text-align:center;font-weight:700}
+.gap{display:inline-block;min-width:74px;border-bottom:4px dashed var(--ink);line-height:1.1;text-align:center}.gap.in{border-bottom-style:solid;background:#CFF0C8;border-radius:6px 6px 0 0;padding:0 6px}
+/* المحقق */
+.paper{background:#fff;border:2.5px solid var(--ink);border-radius:6px 22px 6px 6px;padding:14px 16px;font-size:19px;line-height:1.6;direction:ltr;text-align:left}.paper b{display:block;font-size:20px}
+.q{font-size:21px;font-weight:700;direction:ltr;text-align:left}
+.big{min-height:86px;width:100%;font-size:20px;background:var(--mari)}.big svg{width:42px;height:42px}
+/* شرح وصفحات */
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:20px;padding:18px}.card+.card{margin-top:14px}.card p+p{margin-top:8px}
+.ex{display:flex;align-items:center;gap:12px;width:100%;text-align:left;direction:ltr;background:#EAF3FE;border-radius:14px;padding:10px 12px;margin-top:9px;min-height:56px}.ex svg{width:28px;height:28px;flex:none}.ex div{flex:1}.ex .en{font-weight:700;font-size:19px;display:block}.ex .a{direction:rtl;text-align:right;display:block;font-size:16px;color:var(--soft)}
+.warn{background:#FFF3CF;border-radius:14px;padding:10px 14px;margin-top:12px}
+.list{display:grid;gap:10px;grid-template-columns:1fr;margin-top:12px}.list .btn{justify-content:flex-start;text-align:start}
+.flash{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.flash .im{width:min(56vw,230px);height:min(56vw,230px)}.flash .w{font:700 32px/1.2 var(--en)}.flash .a{font-size:22px}
+.nav{display:flex;gap:10px;margin-top:auto;padding-top:14px}.nav .btn{flex:1}
+.end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;flex:1;justify-content:center}.end .st{width:150px;height:150px}.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chip{background:#fff;border-radius:12px;padding:6px 12px;border:2px solid var(--ink);font-size:16px;display:inline-flex;gap:7px;align-items:center}
+.set{display:flex;flex-direction:column;gap:6px;margin-top:14px}.set .seg{margin:0;background:#EEE9F5}.set .units{margin:0}.set .units button{background:#EEE9F5}.set .units [aria-pressed=true]{background:var(--ink)}
+.uh{margin-top:14px}.cells{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:6px}.dot{border-radius:11px;padding:7px 8px;font-size:14px;line-height:1.4}.dot b{display:block}.s0{background:#F4F1F8;color:var(--soft)}.pg{direction:ltr;unicode-bidi:isolate;white-space:nowrap}.s1{background:#EEE9F5}.s2{background:#FFE0DC}.s3{background:#FFF0C2}.s4{background:#C9EDC1}
+.scroll{overflow-x:auto}.album{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}.album>span{aspect-ratio:1;padding:3px}.off{opacity:.16;filter:grayscale(1)}
+.players{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.players button{background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:10px}.players [aria-pressed=true]{background:var(--mari)}.players svg{height:84px}
+.note{font-size:15px;color:var(--soft)}
+body.mo .pop{animation:pop .35s}body.mo .go{animation:go 1.5s .25s ease-in forwards}body.mo .hop{animation:hop .5s 2}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.08)}}@keyframes go{to{transform:translateX(-140%)}}@keyframes hop{50%{transform:translateY(-12px)}}
+body:not(.mo) *{transition:none!important;animation:none!important}
+@media(max-width:420px){.slot{font-size:20px;border-width:2px!important}.slots span{gap:3px}}@media(max-width:359px){.slot{font-size:18px}.slots{padding:0 4px}.units button{font-size:12.5px}.pics.n3 .opt{font-size:13px}.key{width:44px}}
+@media(min-width:700px){body{font-size:20px}h1{font-size:30px}h2{font-size:26px}#app{padding:20px 28px 24px}.units{grid-template-columns:repeat(8,1fr)}.set .units{grid-template-columns:repeat(4,1fr)}.units button{min-height:66px;font-size:16px}.units small{font-size:13px}.games{grid-template-columns:repeat(3,1fr);gap:18px;margin-top:16px;grid-auto-rows:minmax(180px,250px)}.game{padding:18px}.game b{font-size:23px}.game span{font-size:17px}.game .pic{width:130px;height:130px}.game .stamp{width:42px;height:42px}
+.task{gap:18px;width:100%;max-width:760px;margin:0 auto;padding-top:4vh}.who .ch{width:140px;height:140px}.say{font-size:25px;padding:18px 22px}.opts.pics{grid-template-columns:repeat(4,1fr)}.opts.pics.six{grid-template-columns:repeat(3,1fr)}.pics .opt svg{width:120px;height:120px}.pics .opt,.pics.n3 .opt{font-size:20px}.plate{font-size:29px}.robot .ch{width:170px;height:170px}.paper{font-size:22px}.q{font-size:25px}.slot{width:46px;height:54px;flex-basis:46px;font-size:29px}.key{width:62px;height:64px;font-size:29px}.car{font-size:25px;padding:8px 16px}.fb{margin:16px -28px -24px;padding:18px 32px}.list{grid-template-columns:1fr 1fr}.album{grid-template-columns:repeat(10,1fr)}.players{grid-template-columns:repeat(6,1fr)}.card{max-width:760px;width:100%;margin-inline:auto}.nav{width:100%;max-width:760px;margin-inline:auto}}
+@media(min-width:700px) and (min-height:900px){.games{grid-auto-rows:minmax(180px,330px)}.game .pic{width:190px;height:190px}}
+@media(min-width:981px){.fb{border:2.5px solid var(--ink);border-bottom:0;border-radius:20px 20px 0 0}}
+@media(min-width:560px) and (max-height:480px){#app{padding-top:8px;padding-bottom:10px}.top .ico{width:44px;height:44px}.units{grid-template-columns:repeat(8,1fr);margin-top:6px}.units button{min-height:46px;font-size:13px}.units small{font-size:11px;white-space:nowrap;overflow:hidden}.seg{margin-top:6px;padding:2px}.games{grid-template-columns:repeat(3,1fr);gap:9px;margin-top:7px;grid-auto-rows:auto}.game{min-height:78px;padding:7px 12px}.game .pic{width:62px;height:62px}.game b{font-size:17px}.game span{font-size:13px}.fb{padding-top:8px;padding-bottom:8px}}
+</style></head><body><div id="app"></div><noscript>هذه اللعبة تحتاج إلى تفعيل جافاسكربت في المتصفح.</noscript><script>/* الكلمات: الكلمة | المعنى | المجموعة | وصف جديد من عندنا، والمفتاح بين نجمتين | كلمات لا تظهر معها كخيار */
+const WORDS_RAW={
+w:`bake a cake|يخبز كعكة|a|You make a *sweet birthday food* in the oven.|
+do experiments|يعمل تجارب علمية|a|You *test ideas in a science lab* to see what happens.|
+fix toys|يصلّح الألعاب|a|You *repair broken things* that children play with.|
+juggle|يلاعب عدة كرات في الهواء|a|You keep *three or more balls moving* in the air.|throw a ball
+make a pizza|يحضّر بيتزا|a|You put *tomato and cheese on flat bread* and cook it.|
+throw a ball|يرمي كرة|a|You *send something round* through the air to a friend.|juggle
+call|يتصل بالهاتف|b|You do this when you *want to talk to someone* who is far away.|telephone,mobile phone,email,letter
+computer|حاسوب|b|A machine on your desk with *a big screen and a mouse*.|tablet
+email|رسالة إلكترونية|b|A message you *write and send on the Internet*.|
+keyboard|لوحة مفاتيح|b|You *press its letters* to type a message.|telephone,computer,mobile phone,tablet
+letter|رسالة ورقية|b|A message on paper that you *put in an envelope*.|
+mobile phone|هاتف محمول|b|You make calls with it, and you *carry it in your pocket*.|telephone
+smartwatch|ساعة ذكية|b|You *wear it on your arm*, and it shows the time and your messages.|
+study|يدرس|b|You do this with your books *before a test*.|
+tablet|جهاز لوحي|b|A *flat computer that you touch* with your finger.|computer,mobile phone
+telephone|هاتف أرضي|b|An *old kind of phone* that stays in one place at home.|mobile phone,call`,
+u5:`dolphin|دلفين|a|A clever, friendly, grey animal that *jumps out of the water*.|whale
+jellyfish|قنديل البحر|a|It has a *soft body like an umbrella*, and it can sting.|
+lobster|كركند (جراد البحر)|a|It has a hard shell, eight legs and *two big claws*.|
+octopus|أخطبوط|a|It has a round head and *eight long arms*.|squid
+oyster|محار|a|It lives in a shell, and sometimes there is *a pearl inside*.|
+ray|سمكة الراي المسطحة|a|A *wide, flat fish* with a long, thin tail.|
+seahorse|حصان البحر|a|A tiny fish with *a head like a horse*.|
+seal|فقمة|a|It *rests on rocks or ice* and swims to catch fish.|turtle
+shark|قرش|a|A big fish with *many sharp teeth* and a fin on its back.|
+squid|حبّار|a|It has a *long, soft body, eight arms and two tentacles*.|octopus
+turtle|سلحفاة بحرية|a|It swims slowly and has *a hard shell on its back*.|
+whale|حوت|a|It is the *biggest animal* in the sea.|
+camel|جمل|b|It lives in the desert and has *a hump on its back*.|
+gorilla|غوريلا|b|A very big, strong, *black animal like a monkey*.|
+koala|كوالا|b|A grey animal from Australia that *sleeps in trees*.|
+lion|أسد|b|A *big wild cat*. The male has long hair around its face.|
+panda|باندا|b|A *black and white bear* that eats bamboo.|
+parrot|ببغاء|b|A *colourful bird* that can copy words.|
+polar bear|دب قطبي|b|A big *white animal that lives on the ice*.|
+rhino|وحيد القرن|b|A heavy grey animal with *a horn on its nose*.|`,
+u6:`cold|زكام|a|You *sneeze and feel tired* for a few days.|runny nose,cough,sick,sore throat,high temperature
+headache|صداع|a|Your *head hurts*.|
+sore throat|التهاب الحلق|a|It *hurts when you swallow*.|cold,cough
+stomach ache|ألم في المعدة|a|Your *tummy hurts*, maybe because you ate too much.|sick
+high temperature|حرارة مرتفعة|a|Your *body is too hot*.|cold
+toothache|ألم في الأسنان|a|You should *see a dentist* for this pain.|
+runny nose|سيلان الأنف|a|You need *a tissue* all the time, and you often sniff.|cold
+earache|ألم في الأذن|a|The pain is *in the part you hear with*.|
+cough|سعال (كحّة)|a|*Air comes out of your mouth with a loud noise*, again and again.|cold
+rash|طفح جلدي|a|There are *red spots on your skin*.|
+dizzy|دائخ|a|You feel that *the room is going round*.|sick
+sick|مريض ويشعر بالغثيان|a|Your stomach feels bad, and you *may throw up*.|stomach ache,dizzy,cold
+healthy|صحي|b|Vegetables are like this, because they are *good for your body*.|balanced diet,fit
+unhealthy|غير صحي|b|Too many sweets are like this, because they are *bad for your body*.|junk food,unfit
+fit|لائق بدنيًا|b|You can *run far and not get tired*.|healthy,do exercise
+unfit|غير لائق بدنيًا|b|You *get tired quickly* because you never do sport.|unhealthy
+do exercise|يمارس الرياضة|b|You *run, swim or ride a bike*, for example.|fit,healthy
+relax|يسترخي|b|You *rest and do something calm*, like reading.|
+balanced diet|غذاء متوازن|b|You eat *different kinds of good food* in the right amounts.|healthy
+junk food|طعام غير مفيد|b|*Crisps, sweets and burgers* are examples of this.|unhealthy`,
+b3:`bus station|محطة حافلات|a|Many *buses start and stop* here.|
+cave|كهف|a|A *dark place inside a mountain*.|mountain
+coast|ساحل|a|It is the *land next to the sea*.|ocean
+field|حقل|a|A piece of land *on a farm* where plants grow.|countryside
+stream|جدول ماء|a|It is a *very small river*.|
+desert|صحراء|a|A dry place with *a lot of sand*.|
+jungle|غابة استوائية|a|A hot, wet place *full of trees and wild animals*.|zoo,countryside
+ocean|محيط|a|It is a *very big sea*.|coast
+countryside|الريف|a|It is the *land outside towns*, with farms and villages.|field
+mountain|جبل|a|It is *much higher than a hill*.|
+theatre|مسرح|a|People *sit and watch a play* in this building.|
+zoo|حديقة حيوانات|a|You *visit animals* from many countries here.|jungle
+landscape|لوحة منظر طبيعي|b|A painting of *hills, trees and fields*.|
+seascape|لوحة بحر|b|A painting *of the sea*.|
+cityscape|لوحة مدينة|b|A painting *of streets and buildings*.|
+foreground|مقدمة اللوحة|b|The part of a picture that looks *near to you*.|
+background|خلفية اللوحة|b|The part of a picture that looks *far from you*.|`,
+u7:`stage|خشبة المسرح|a|The actors *stand here* when they perform.|backstage
+curtain|ستارة|a|A big piece of cloth that *opens when the show starts*.|
+audience|الجمهور|a|The people who *sit and watch* the show.|
+cast|فريق الممثلين|a|This word means *all the actors* in a play.|
+director|المخرج|a|This person *tells the actors what to do*.|
+costumes|أزياء التمثيل|a|The *special clothes* that actors wear.|
+backstage|الكواليس|a|Actors *get ready here*. People in the seats can't see it.|stage
+lighting|الإضاءة|a|It makes the theatre *bright or dark* during a show.|
+props|أغراض التمثيل|a|*Objects that actors use* in a play, like a toy phone.|costumes,scenery
+scenery|ديكور المسرح|a|*Big painted pictures* behind the actors.|props
+cheer|يهتف|a|You *shout because you are happy* with the show.|act
+act|يمثّل|a|You *play a part* in a film or a play.|cheer
+classical music|موسيقى كلاسيكية|b|Mozart wrote this, and *an orchestra* often plays it.|
+country music|موسيقى ريفية أمريكية|b|These are songs *from the USA*, often with a guitar.|
+comic|مجلة قصص مصوّرة|b|It tells a *story with many pictures* and few words.|
+concert|حفلة موسيقية|b|You go there to *listen to musicians* for an evening.|classical music,country music,festival,musical
+festival|مهرجان|b|*Many shows and bands* in one place, often for some days.|concert
+musical|مسرحية غنائية|b|A play in which *the actors sing and dance*.|puppet show
+poem|قصيدة|b|A piece of writing with short lines. Sometimes *the words rhyme*.|
+puppet show|عرض دمى|b|The actors are *toys that move on strings*.|musical`,
+u8:`cooker|طبّاخ|a|You put *pots and pans on top of it*.|oven,microwave
+oven|فرن|a|You *bake bread and cakes inside it*.|cooker,microwave,toaster
+microwave|ميكروويف|a|It *heats food very fast*, in one or two minutes.|cooker,oven,toaster
+fridge|ثلاجة|a|It keeps milk *cold, but not frozen*.|freezer
+freezer|مجمّد (فريزر)|a|It *keeps ice cream frozen*.|fridge
+kettle|غلاية ماء|a|It *boils water* for tea.|coffee machine
+washing machine|غسالة ملابس|a|It *washes dirty clothes*.|
+dishwasher|غسالة صحون|a|It *washes plates and cups*.|
+toaster|محمصة خبز|a|It makes *slices of bread hot and brown*.|oven
+coffee machine|آلة قهوة|a|It *makes a hot drink from brown beans*.|kettle
+vacuum cleaner|مكنسة كهربائية|a|It *cleans the carpet*.|
+sewing machine|ماكينة خياطة|a|You use it to *make clothes* from cloth.|
+cotton|قطن|b|A soft material *from a white plant*. Many T-shirts are made of it.|
+leather|جلد طبيعي|b|A strong material *made from animal skin*.|
+metal|معدن|b|A hard, strong material. *Keys and cars* are made of it.|gold,silver
+paper|ورق|b|*Books and newspapers* are made of it.|
+plastic|بلاستيك|b|*Water bottles* and many toys are made of it.|rubber
+rubber|مطاط|b|It *bends and stretches*. Car tyres are made of it.|plastic
+silver|فضة|b|A shiny *grey metal* for rings and coins.|metal
+gold|ذهب|b|An expensive, shiny *yellow metal*.|metal`,
+b4:`Jordan|الأردن|a|*Petra and Wadi Rum* are in this country.|
+Egypt|مصر|a|The *Pyramids of Giza* are here.|
+Morocco|المغرب|a|A country in *north-west Africa*. Marrakesh is a famous city there.|
+Italy|إيطاليا|a|On the map, it looks *like a boot*. Its capital is Rome.|
+Portugal|البرتغال|a|A small country in Europe, *next to Spain*.|
+Japan|اليابان|a|A country of islands in Asia. Its capital is *Tokyo*.|
+China|الصين|a|The *Great Wall* is here.|
+India|الهند|a|The *Taj Mahal* is here.|
+Canada|كندا|a|A very big country *north of the USA*.|
+Mexico|المكسيك|a|This country is just *south of the USA*.|
+Brazil|البرازيل|a|It is the *biggest country in South America*.|
+Argentina|الأرجنتين|a|A country in South America. Its capital is *Buenos Aires*.|
+polar|قطبي|b|This climate is *very, very cold*, with ice and snow.|
+arid|جاف|b|This climate is *very dry*. It almost never rains.|
+tropical|استوائي|b|This climate is *hot and wet* all year.|
+temperate|معتدل|b|This climate *isn't very hot or very cold*, and it has four seasons.|
+continent|قارة|b|A *very large area of land*, like Asia or Africa.|
+climate|المناخ|b|It means the *usual weather* in a place.|`,
+f:`volunteer|متطوّع|a|A person who *helps and doesn't take money*.|
+community|المجتمع المحلي|a|The *people who live in the same area*.|
+charity centre|مركز خيري|a|A place that *helps people who need it*.|
+litter|نفايات على الأرض|a|*Rubbish on the ground* in a street or a park.|
+heritage|التراث|a|The buildings and traditions that *a country keeps from the past*.|monument,archaeological site
+monument|معلم تاريخي|a|A famous old *building or statue* that people visit.|heritage,archaeological site
+grateful|ممتنّ|a|You feel like this when you *want to say thank you*.|
+celebrate|يحتفل|a|You do this on a *special, happy day*.|
+clean-up|حملة تنظيف|a|People *pick up rubbish together*.|litter
+archaeological site|موقع أثري|a|Experts *look under the ground* for very old things here.|monument,heritage`};
+
+/* القواعد: المستوى|الجملة|الجواب|خطأ|خطأ|القاعدة|الشرح */
+const G_RAW={
+w:`1|We ___ a cake yesterday.|baked|bake|baking|past|\`yesterday\` ماضٍ، فنضيف ed للفعل: \`baked\`.
+1|Rana ___ her brother's robot last night.|fixed|fixes|fixing|past|\`last night\` ماضٍ، فنقول \`fixed\`.
+1|I ___ a letter to my aunt last week.|sent|send|sended|past|\`send\` فعل شاذ، وماضيه \`sent\` بدون ed.
+1|The pizza ___ delicious last night.|was|were|is|be|\`The pizza\` مفرد والوقت ماضٍ، فنقول \`was\`.
+1|They ___ at the park yesterday.|were|was|are|be|\`They\` جمع والوقت ماضٍ، فنقول \`were\`.
+1|He ___ the ball to me a minute ago.|threw|throwed|throw|past|\`throw\` فعل شاذ، وماضيه \`threw\`.
+2|Did you ___ for the test?|study|studied|studying|did|بعد \`Did\` يرجع الفعل لأصله: \`study\`.
+2|She didn't ___ the toy car.|fix|fixed|fixes|did|بعد \`didn't\` يرجع الفعل لأصله: \`fix\`.
+2|We ___ two experiments in class yesterday.|did|done|do|past|ماضي \`do\` هو \`did\`.
+2|What ___ you do last weekend?|did|do|were|did|السؤال عن الماضي مع فعل يبدأ بـ \`did\`.
+2|My friends ___ not at home last night.|were|was|did|be|\`My friends\` جمع، فنقول \`were\`.
+2|Zaid ___ how to juggle last summer.|learnt|learn|learning|past|\`last summer\` ماضٍ، وماضي \`learn\` هو \`learnt\`.
+3|___ your holidays good?|Were|Was|Did|be|\`holidays\` جمع، و\`good\` صفة وليست فعلًا، فنسأل بـ \`Were\`.
+3|How ___ she make that pizza last night?|did|was|does|did|عندنا الفعل \`make\` والوقت ماضٍ، فنسأل بـ \`did\`.
+3|He called me, but I ___ the phone.|didn't hear|didn't heard|not heard|did|بعد \`didn't\` يرجع الفعل لأصله: \`hear\`.
+3|We went to Aqaba and ___ fish for lunch.|ate|eat|eaten|past|\`went\` ماضٍ، فيأتي الفعل بعده ماضيًا أيضًا: \`ate\`.
+3|Where did Tala ___ her new tablet?|buy|bought|buys|did|بعد \`did\` يرجع الفعل لأصله: \`buy\`.
+3|There ___ many people at the museum last Friday.|were|was|are|be|\`many people\` جمع والوقت ماضٍ، فنقول \`were\`.`,
+u5:`1|The whale ___ swimming at ten o'clock yesterday.|was|were|is|pcbe|\`The whale\` مفرد والوقت ماضٍ، فنقول \`was\`.
+1|The seals ___ eating fish when I saw them.|were|was|are|pcbe|\`The seals\` جمع والوقت ماضٍ، فنقول \`were\`.
+1|I was ___ a turtle.|watching|watch|watched|pcing|بعد \`was\` نضيف ing للفعل: \`watching\`.
+1|The shark was not ___.|sleeping|sleep|sleeps|pcing|بعد \`was not\` نضيف ing للفعل: \`sleeping\`.
+1|You ___ looking at the parrot.|were|was|is|pcbe|مع \`You\` نقول دائمًا \`were\`.
+1|What was the lion ___?|doing|do|did|pcing|في السؤال أيضًا نضيف ing: \`doing\`.
+2|What ___ the gorillas doing at ten o'clock yesterday?|were|was|did|pcbe|\`the gorillas\` جمع، والفعل \`doing\`، فنقول \`were\`.
+2|The panda ___ eating an apple. It was eating bamboo.|wasn't|weren't|didn't|pcbe|الباندا مفرد، والنفي مع ing هو \`wasn't\`.
+2|I was feeding the camel when it ___.|sneezed|sneezing|sneeze|pcps|الحدث القصير بعد \`when\` ماضٍ بسيط: \`sneezed\`.
+2|The dolphins were jumping when we ___.|arrived|arrive|arriving|pcps|الوصول حدث قصير، فنقول \`arrived\`.
+2|___ the rhino running at two o'clock yesterday?|Was|Were|Did|pcbe|\`the rhino\` مفرد، والفعل \`running\`، فنسأل بـ \`Was\`.
+2|Don't ___ to clean the bowls every day.|forget|forgot|forgetting|remind|بعد \`Don't\` يبقى الفعل على أصله: \`forget\`.
+3|We ___ in the sea when we saw a ray.|were swimming|was swimming|swim|pcps|السباحة كانت مستمرة، ومع \`We\` نقول \`were swimming\`.
+3|While I was reading, the parrot ___ my apple.|took|takes|taking|pcps|القراءة حدث طويل، والأخذ حدث قصير قطعه: \`took\`.
+3|The koala was sleeping when the rain ___.|started|start|starting|pcps|بداية المطر حدث قصير، فنقول \`started\`.
+3|What ___ when you saw the seahorse?|were you doing|you were doing|did you doing|pcps|في السؤال تأتي \`were\` قبل \`you\`.
+3|Some people agree, but I ___. I have a different idea.|disagree|agree|appear|dis|\`dis\` تعكس المعنى: \`disagree\` يعني لا أوافق.
+3|The whale came up for air. Then it went down and ___.|disappeared|appeared|disliked|dis|نزل الحوت ولم نعد نراه: \`disappeared\` يعني اختفى.`,
+u6:`1|You've got a cough. You ___ drink water.|should|shouldn't|are|should|شرب الماء نصيحة مفيدة، فنقول \`should\`.
+1|You're sick. You ___ go to school today.|shouldn't|should|aren't|should|المريض يرتاح في البيت، فنقول \`shouldn't\`.
+1|You should ___ more fruit.|eat|eats|eating|shouldv|بعد \`should\` يأتي الفعل بأصله: \`eat\`.
+1|He shouldn't ___ junk food every day.|eat|to eat|eats|shouldv|بعد \`shouldn't\` يأتي الفعل بأصله، بدون to وبدون s.
+1|___ I take some medicine?|Should|Am|Have|should|لطلب نصيحة نبدأ السؤال بـ \`Should\`.
+1|I'm going to the shop ___ buy milk.|to|for|at|purpose|شراء الحليب هو الهدف، فنضع \`to\` قبل الفعل.
+2|She went to the park ___ football.|to play|for play|play|purpose|الهدف هو اللعب: \`to\` + الفعل = \`to play\`.
+2|We drink water ___ healthy.|to stay|stay|for stay|purpose|الهدف هو أن نبقى أصحاء: \`to stay\`.
+2|My tooth hurts. ___ I go to the dentist?|Should|Am|Has|should|نطلب نصيحة، فنبدأ بـ \`Should\`.
+2|He's got a rash. He ___ scratch it.|shouldn't|should|isn't|should|حكّ الطفح يضرّ الجلد، فنقول \`shouldn't\`.
+2|What's the ___? My neck hurts.|matter|headache|hurt|doctor|\`What's the matter?\` يعني: ما المشكلة؟
+2|Where does it ___?|hurt|hurts|hurting|doctor|بعد \`does\` يرجع الفعل لأصله: \`hurt\`.
+3|She does sport every day. She's ___.|fit|unfit|irregular|neg|من يمارس الرياضة كل يوم يكون \`fit\`.
+3|He eats only crisps and sweets. His diet is ___.|unbalanced|balanced|responsible|neg|\`un\` تعكس المعنى: غذاؤه غير متوازن.
+3|I'm going to bed early ___ for nine hours.|to sleep|for sleep|slept|purpose|النوم هو الهدف: \`to sleep\`.
+3|When did you start ___ sick?|feeling|feels|felt|doctor|بعد \`start\` هنا نستعمل \`feeling\`.
+3|You look tired. You ___ to bed late.|shouldn't go|should go|shouldn't going|should|السهر يزيد التعب: \`shouldn't\` + الفعل بأصله.
+3|She left the baby alone near the road. That was ___.|irresponsible|responsible|healthy|neg|\`ir\` تعكس المعنى: تصرّف غير مسؤول.`,
+b3:`1|A baby dog ___ called a puppy.|is|are|be|call|\`A baby dog\` مفرد، فنقول \`is called\`.
+1|A place ___ you see lions is called a zoo.|where|who|what|where|نتحدث عن مكان، فنستعمل \`where\`.
+1|A house for a car is ___ a garage.|called|call|calling|call|العبارة الكاملة هي \`is called\`.
+1|A very big sea is called ___ ocean.|an|a|any|an|\`ocean\` تبدأ بصوت علّة، فنقول \`an ocean\`.
+1|A place where you see many books ___ called a library.|is|are|do|call|نتحدث عن مكان واحد، فنقول \`is called\`.
+1|A baby cat is called ___ kitten.|a|an|any|an|\`kitten\` لا تبدأ بصوت علّة، فنقول \`a kitten\`.
+2|A person ___ paints is called an artist.|who|where|when|where|نتحدث عن شخص، فنستعمل \`who\`.
+2|Baby cows ___ called calves.|are|is|be|call|\`Baby cows\` جمع، فنقول \`are called\`.
+2|What ___ a baby sheep called?|is|are|does|call|\`a baby sheep\` مفرد، فنسأل بـ \`is\`.
+2|A place where you ___ a bus is called a bus stop.|catch|catches|catching|where|مع \`you\` يبقى الفعل بدون s: \`catch\`.
+2|What do you ___ a painting of the sea?|call|called|calls|call|بعد \`do\` يبقى الفعل على أصله: \`call\`.
+2|The part of a picture near you ___ the foreground.|is called|called|calls|call|نحتاج \`is\` مع \`called\`.
+3|Things in the background look ___ than things in the foreground.|smaller|small|smallest|comp|\`than\` تعني مقارنة بين شيئين: \`smaller\`.
+3|Paintings of cities ___ cityscapes.|are called|is called|call|call|\`Paintings\` جمع، فنقول \`are called\`.
+3|Artists use blue and grey ___ a painting look cold.|to make|make|makes|purpose|الهدف: \`to\` + الفعل = \`to make\`.
+3|A cave is a dark place ___ bats sleep.|where|who|what|where|الكهف مكان، فنستعمل \`where\`.
+3|The house is ___ the foreground, near us.|in|at|on|pic|نقول دائمًا \`in the foreground\`.
+3|A place ___ it almost never rains is called a desert.|where|who|what|where|الصحراء مكان، فنستعمل \`where\`.`,
+u7:`1|I ___ seen a musical.|have|has|am|ppbe|مع \`I\` نقول \`have\`.
+1|She ___ written a poem.|has|have|is|ppbe|مع \`She\` نقول \`has\`.
+1|They have ___ a puppet.|made|make|making|ppv|بعد \`have\` نستعمل التصريف الثالث: \`made\`.
+1|He hasn't ___ the costume.|found|find|finding|ppv|بعد \`hasn't\` نستعمل التصريف الثالث: \`found\`.
+1|___ you ever been to a concert?|Have|Has|Are|ppbe|مع \`you\` نسأل بـ \`Have\`.
+1|Has Tala ever ___ in a play?|acted|act|acting|ppv|بعد \`Has\` نستعمل التصريف الثالث: \`acted\`.
+2|We ___ to the theatre for months.|haven't been|hasn't been|aren't been|ppbe|مع \`We\` نقول \`haven't been\`.
+2|Has he ever sung on stage? Yes, he ___.|has|have|is|ppbe|السؤال بـ \`Has\` والجواب بـ \`has\`.
+2|Have you ever read a comic? No, I ___.|haven't|hasn't|don't|ppbe|السؤال بـ \`Have\`، والجواب بالنفي \`haven't\`.
+2|My parents have ___ two tickets.|bought|buy|buyed|ppv|\`buy\` فعل شاذ، وتصريفه الثالث \`bought\`.
+2|The trousers ___ too long.|are|is|has|clothes|كلمة \`trousers\` جمع دائمًا، فنقول \`are\`.
+2|This hat is too small. I need a ___ one.|bigger|smaller|biggest|clothes|القبعة صغيرة، فنحتاج واحدة أكبر: \`bigger\`.
+3|The teacher has ___ a new play.|written|wrote|write|ppv|تصريف \`write\` الثالث هو \`written\`، و\`wrote\` للماضي البسيط.
+3|___ your sister ever worn a costume?|Has|Have|Is|ppbe|\`your sister\` مفرد، فنسأل بـ \`Has\`.
+3|I've never ___ such a funny show.|seen|saw|see|ppv|بعد \`I've never\` نستعمل التصريف الثالث: \`seen\`.
+3|Always look before you cross the road. Be ___!|careful|forgetful|playful|ful|\`careful\` يعني حَذِر، وهذا ما نحتاجه عند الشارع.
+3|He never remembers his words. He's very ___.|forgetful|careful|thankful|ful|من لا يتذكر يكون كثير النسيان: \`forgetful\`.
+3|The actor ___ his new hat yet.|hasn't worn|haven't worn|hasn't wore|ppv|مفرد: \`hasn't\`، والتصريف الثالث: \`worn\`.`,
+u8:`1|Have you ___ baked bread?|ever|ago|yesterday|ever|في السؤال عن التجارب نضع \`ever\` قبل الفعل.
+1|I've ___ eaten gold!|never|ever|no|ever|\`never\` تعني "أبدًا"، ولا أحد يأكل الذهب!
+1|The ring is made ___ silver.|of|by|at|made|لنذكر المادة نقول \`made of\`.
+1|The boots are ___ of rubber.|made|make|making|made|العبارة الثابتة هي \`made of\`.
+1|What ___ the bag made of?|is|are|has|made|\`the bag\` مفرد، فنسأل بـ \`is\`.
+1|The cards ___ made of paper.|are|is|have|made|\`The cards\` جمع، فنقول \`are\`.
+2|She's never ___ a cake.|baked|bake|baking|ppv|بعد \`She's never\` نستعمل التصريف الثالث: \`baked\`.
+2|Has he ever ___ a dishwasher?|used|use|using|ppv|بعد \`Has he ever\` نستعمل التصريف الثالث: \`used\`.
+2|What ___ your shoes made of?|are|is|do|made|\`shoes\` جمع، فنسأل بـ \`are\`.
+2|Look, there's Mum. Let's ask ___.|her|she|him|obj|بعد الفعل، وللبنت أو المرأة، نقول \`her\`.
+2|The kettle doesn't ___.|work|works|working|work|بعد \`doesn't\` يرجع الفعل لأصله: \`work\`.
+2|We can't open the door. Can you help ___?|us|we|them|obj|بعد الفعل تتحول \`we\` إلى \`us\`.
+3|My brothers have never ___ coffee.|drunk|drank|drink|ppv|تصريف \`drink\` الثالث هو \`drunk\`.
+3|You need to turn the toaster ___. It's cold!|on|off|of|work|المحمصة باردة، فنشغّلها: \`turn on\`.
+3|The chairs ___ leather. They're made of plastic.|aren't made of|isn't made of|don't made of|made|\`The chairs\` جمع، والنفي \`aren't made of\`.
+3|Has Grandma ever ___ an email?|written|wrote|writing|ppv|تصريف \`write\` الثالث هو \`written\`.
+3|Where are my gloves? I can't find ___.|them|it|they|obj|القفازات جمع وتأتي بعد الفعل: \`them\`.
+3|I've never seen a real robot, but my sister ___.|has|have|is|ppbe|\`my sister\` مفرد، فنقول \`has\`.`,
+b4:`1|I've ___ to Egypt.|been|went|go|been|بعد \`I've\` نقول \`been\`.
+1|She ___ to Italy last year.|went|been|has been|went|\`last year\` يحدد الوقت، فنقول \`went\`.
+1|He ___ been to Japan.|has|have|is|ppbe|مع \`He\` نقول \`has been\`.
+1|We ___ there two weeks ago.|went|go|been|went|\`two weeks ago\` يحدد الوقت، فنقول \`went\`.
+1|They ___ been to Canada.|have|has|are|ppbe|مع \`They\` نقول \`have been\`.
+1|Where ___ you been?|have|has|did|ppbe|مع \`you\` و\`been\` نقول \`have\`.
+2|When ___ you go to Morocco?|did|have|were|went|\`When\` تسأل عن وقت محدد مع \`go\`، فنقول \`did\`.
+2|My aunt ___ to Brazil. She went there in 2022.|has been|is been|have been|been|تجربة بدون وقت في الجملة الأولى، و\`My aunt\` مفرد: \`has been\`.
+2|I've been to China. I ___ there last summer.|went|have been|go|went|\`last summer\` يحدد الوقت، فنقول \`went\`.
+2|Have you ever ___ to Portugal?|been|went|go|been|بعد \`Have you ever\` نقول \`been\`.
+2|They went to Mexico three days ___.|ago|last|in|went|\`three days ago\` تعني قبل ثلاثة أيام.
+2|Asia is ___ than Europe.|bigger|big|biggest|comp|\`than\` تعني مقارنة بين شيئين: \`bigger\`.
+3|Zaid and Tala ___ to India, but I haven't.|have been|has been|been|been|شخصان، فنقول \`have been\`.
+3|My uncle has been to Aqaba. He ___ there a month ago.|was|were|has been|went|\`a month ago\` يحدد الوقت، و\`He\` مفرد: \`was\`.
+3|Asia is the ___ continent in the world.|largest|larger|large|comp|واحدة من بين كل القارات: \`the largest\`.
+3|An arid place gets very ___ rain.|little|many|few|climate|المطر لا يُعدّ، فنقول \`little rain\`.
+3|___ your parents been to Argentina?|Have|Has|Did|ppbe|\`your parents\` جمع ومعها \`been\`، فنسأل بـ \`Have\`.
+3|We ___ been to Canada, but we want to go one day.|haven't|hasn't|didn't|ppbe|مع \`We\` و\`been\` نقول \`haven't\`.`,
+f:`1|We ___ litter in the park yesterday.|picked up|pick up|picking up|past|\`yesterday\` ماضٍ، فنقول \`picked up\`.
+1|You ___ look after old monuments.|should|shouldn't|are|should|الاعتناء بالآثار تصرّف جيد، فنقول \`should\`.
+1|I ___ to a charity centre last week.|went|go|gone|past|ماضي \`go\` هو \`went\`.
+1|They ___ painted a poster.|have|has|are|ppbe|مع \`They\` نقول \`have painted\`.
+1|We visit the museum ___ learn about the past.|to|for|at|purpose|التعلّم هو الهدف، فنضع \`to\` قبل الفعل.
+1|The children ___ singing at ten o'clock yesterday.|were|was|are|pcbe|\`The children\` جمع والوقت ماضٍ، فنقول \`were\`.
+2|She reads to old people ___ them.|to help|help|for help|purpose|المساعدة هي الهدف: \`to help\`.
+2|Have you ever ___ in your community?|volunteered|volunteer|volunteering|ppv|بعد \`Have you ever\` نستعمل التصريف الثالث: \`volunteered\`.
+2|You shouldn't ___ on old walls.|write|writes|writing|shouldv|بعد \`shouldn't\` يأتي الفعل بأصله: \`write\`.
+2|We were cleaning the site when our teacher ___.|arrived|arrive|arriving|pcps|الوصول حدث قصير، فنقول \`arrived\`.
+2|This old pot is ___ of clay.|made|make|making|made|لنذكر المادة نقول \`made of\`.
+2|Did you ___ World Heritage Day last year?|celebrate|celebrated|celebrating|did|بعد \`Did\` يرجع الفعل لأصله: \`celebrate\`.
+3|My class has ___ a poem about Petra.|written|wrote|write|ppv|تصريف \`write\` الثالث هو \`written\`.
+3|A person who helps for free ___ a volunteer.|is called|are called|calls|call|شخص واحد، فنقول \`is called\`.
+3|I've been to Jerash. I ___ there last April.|went|have been|go|went|\`last April\` يحدد وقت الزيارة، فنقول \`went\`.
+3|While we were walking, we ___ an old coin.|found|find|finding|pcps|المشي حدث طويل، والعثور حدث قصير: \`found\`.
+3|They bring bags ___ the litter.|to collect|collect|for collect|purpose|جمع النفايات هو الهدف: \`to collect\`.
+3|I ___ volunteered before, but I want to try.|haven't|hasn't|don't|ppbe|مع \`I\` نقول \`haven't volunteered\`.`};
+const RULES={past:'انظر إلى كلمة الوقت. هل حدث الفعل في الماضي؟',be:'الماضي من \`be\`: \`was\` للمفرد، و\`were\` للجمع.',did:'مع \`did\` و\`didn\'t\` لا نغيّر الفعل الأساسي.',
+pcbe:'من الذي كان يفعل؟ \`was\` للمفرد، و\`were\` للجمع و\`you\`.',pcing:'الماضي المستمر = \`was / were\` + فعل + ing.',pcps:'الحدث الطويل: \`was / were\` + ing. الحدث القصير: ماضٍ بسيط.',remind:'للتذكير نقول \`Remember to…\` أو \`Don\'t forget to…\`.',dis:'\`dis\` في أول الكلمة تعكس معناها.',
+should:'هل هذه نصيحة جيدة أم شيء يجب تجنّبه؟',shouldv:'بعد \`should\` و\`shouldn\'t\` يأتي الفعل كما هو في أصله.',purpose:'لنقول الهدف نضع \`to\` ثم الفعل بأصله.',doctor:'هكذا يسأل الطبيب عن المشكلة والألم. وانتبه لشكل الفعل بعد \`does\` وبعد \`start\`.',neg:'\`un\` و\`ir\` في أول الكلمة تعكسان معناها.',
+call:'لنقول اسم الشيء: \`is called\` للمفرد، و\`are called\` للجمع.',where:'\`where\` للمكان، و\`who\` للشخص.',an:'نقول \`an\` قبل صوت علّة، مثل \`an apple\`.',comp:'هل نقارن بين شيئين، أم نختار واحدًا من الكل؟',pic:'أي حرف جر يأتي مع أجزاء الصورة؟',
+ppbe:'\`has\` مع \`he / she / it\`، و\`have\` مع \`I / you / we / they\`.',ppv:'بعد \`have / has\` نستعمل التصريف الثالث للفعل.',clothes:'هل القطعة مفرد أم جمع؟ وما مشكلة مقاسها؟',ful:'\`ful\` في آخر الكلمة تصنع صفة. فكّر في معنى الجملة.',
+ever:'\`ever\` للسؤال، و\`never\` تعني "أبدًا".',made:'المادة: \`is made of\` للمفرد، و\`are made of\` للجمع.',obj:'بعد الفعل: \`me, you, him, her, it, us, them\`.',work:'فكّر: ماذا يحتاج الجهاز؟ وتذكّر أن الفعل بعد \`doesn\'t\` يبقى على أصله.',
+been:'تجربة بدون ذكر الوقت: \`have / has been to\`.',went:'هل يوجد وقت محدد في الماضي؟ مثل \`last year\` أو \`ago\`.',climate:'هل الكلمة شيء نعدّه أم لا؟'};
+
+/* القطار: المستوى|الجملة (الشرطة السفلية تجمع كلمات في عربة)|المعنى|الترتيب */
+const T_RAW={
+w:`1|I baked a cake yesterday.|خبزتُ كعكة أمس.|sv
+1|We played with a ball.|لعبنا بكرة.|sv
+1|She sent an email.|أرسلتْ رسالة إلكترونية.|sv
+1|He fixed my tablet.|أصلح جهازي اللوحي.|sv
+1|They made a pizza.|حضّروا بيتزا.|sv
+1|I studied at home.|درستُ في البيت.|sv
+2|Did you call your grandpa yesterday?|هل اتصلتَ بجدك أمس؟|qdid
+2|We didn't play games last night.|لم نلعب ألعابًا الليلة الماضية.|neg
+2|My sister learnt to bake bread.|تعلمت أختي أن تخبز الخبز.|sv
+2|What did you do on Friday?|ماذا فعلتَ يوم الجمعة؟|qdid
+2|He wrote a letter to Omar.|كتب رسالة إلى عمر.|sv
+2|The children did a science experiment.|عمل الأطفال تجربة علمية.|sv
+3|I didn't use my phone at the weekend.|لم أستعمل هاتفي في نهاية الأسبوع.|neg
+3|My dad bought a new computer last week.|اشترى أبي حاسوبًا جديدًا الأسبوع الماضي.|sv
+3|Where did you go after school yesterday?|أين ذهبتَ بعد المدرسة أمس؟|qdid
+3|We were at the science club on Monday.|كنا في نادي العلوم يوم الاثنين.|sv
+3|She threw the ball to her little_brother.|رمت الكرة إلى أخيها الصغير.|sv
+3|Did your friends enjoy the party last night?|هل استمتع أصدقاؤك بالحفلة الليلة الماضية؟|qdid`,
+u5:`1|The shark was swimming.|كان القرش يسبح.|pc
+1|I was watching a seal.|كنتُ أراقب فقمة.|pc
+1|The lions were sleeping.|كانت الأسود نائمة.|pc
+1|Was the whale eating?|هل كان الحوت يأكل؟|pcq
+1|It wasn't eating fish.|لم يكن يأكل السمك.|pc
+1|We were looking at turtles.|كنا ننظر إلى السلاحف.|pc
+2|What was the octopus doing yesterday?|ماذا كان الأخطبوط يفعل أمس؟|pcq
+2|The parrot was eating a nut.|كان الببغاء يأكل حبة مكسرات.|pc
+2|Remember to feed the fish every day.|تذكّر أن تطعم السمك كل يوم.|rem
+2|Don't forget to clean the cage.|لا تنسَ تنظيف القفص.|rem
+2|The pandas weren't playing with the ball.|لم تكن حيوانات الباندا تلعب بالكرة.|pc
+2|Were the dolphins jumping in the water?|هل كانت الدلافين تقفز في الماء؟|pcq
+3|I was feeding the camel when it sneezed.|كنتُ أطعم الجمل عندما عطس.|pcw
+3|What were you doing when the rain started?|ماذا كنتَ تفعل عندما بدأ المطر؟|pcq
+3|The seals were resting when the boat arrived.|كانت الفقمات ترتاح عندما وصل القارب.|pcw
+3|We saw a whale when we were swimming.|رأينا حوتًا عندما كنا نسبح.|pcw
+3|She was taking a_photo when the gorilla moved.|كانت تلتقط صورة عندما تحركت الغوريلا.|pcw
+3|The koala wasn't sleeping at nine o'clock.|لم يكن الكوالا نائمًا الساعة التاسعة.|pc`,
+u6:`1|You should drink water.|يجب أن تشرب الماء.|sh
+1|You shouldn't eat sweets.|لا ينبغي أن تأكل الحلويات.|sh
+1|I feel very dizzy.|أشعر بدوخة شديدة.|sv
+1|Should I go home?|هل يجب أن أذهب إلى البيت؟|shq
+1|My head hurts today.|رأسي يؤلمني اليوم.|sv
+1|He should see a doctor.|يجب أن يزور طبيبًا.|sh
+2|You should sleep for nine hours.|يجب أن تنام تسع ساعات.|sh
+2|She shouldn't play football today.|لا ينبغي أن تلعب كرة القدم اليوم.|sh
+2|I went out to buy fruit.|خرجتُ لأشتري فاكهة.|to
+2|Where does your arm hurt?|أين تؤلمك ذراعك؟|qdoes
+2|He is running to get fit.|هو يركض ليصبح لائقًا بدنيًا.|to
+2|Should she take any medicine today?|هل يجب أن تأخذ أي دواء اليوم؟|shq
+3|You should eat fruit_and_vegetables every_day to stay healthy.|يجب أن تأكل الفاكهة والخضار كل يوم لتبقى بصحة جيدة.|sh
+3|She went to the shop to buy some milk.|ذهبت إلى الدكان لتشتري بعض الحليب.|to
+3|You shouldn't use your phone before you sleep.|لا ينبغي أن تستعمل هاتفك قبل أن تنام.|sh
+3|We are going to the park to relax.|نحن ذاهبون إلى الحديقة لنسترخي.|to
+3|When did you start feeling sick?|متى بدأتَ تشعر بالمرض؟|qdid
+3|I drink a lot of water to stay healthy.|أشرب كثيرًا من الماء لأبقى بصحة جيدة.|to`,
+b3:`1|It is called a stream.|يُسمّى جدولًا.|call
+1|The desert is very hot.|الصحراء حارة جدًا.|sv
+1|I can see a field.|أستطيع أن أرى حقلًا.|sv
+1|We visited the big zoo.|زرنا حديقة الحيوانات الكبيرة.|sv
+1|The mountain is very high.|الجبل مرتفع جدًا.|sv
+1|They live near the coast.|يسكنون قرب الساحل.|sv
+2|A baby dog is called a puppy.|صغير الكلب يُسمّى جروًا.|call
+2|What is this place called?|ماذا يُسمّى هذا المكان؟|callq
+2|The boat is in the background.|القارب في خلفية اللوحة.|sv
+2|There are trees in the foreground.|توجد أشجار في مقدمة اللوحة.|there
+2|My uncle lives in the countryside.|يسكن عمي في الريف.|sv
+2|We walked next to a stream.|مشينا بجانب جدول ماء.|sv
+3|A place where you buy bread is called a_bakery.|المكان الذي تشتري منه الخبز يُسمّى مخبزًا.|def
+3|A person who paints pictures is called an_artist.|الشخص الذي يرسم اللوحات يُسمّى فنانًا.|def
+3|The artist painted dark_clouds over the city.|رسم الفنان غيومًا داكنة فوق المدينة.|sv
+3|A place where planes land is called an_airport.|المكان الذي تهبط فيه الطائرات يُسمّى مطارًا.|def
+3|The mountains in the background look very small.|تبدو الجبال في الخلفية صغيرة جدًا.|sv
+3|She used yellow_and_orange to paint the sun.|استعملت الأصفر والبرتقالي لترسم الشمس.|to`,
+u7:`1|I've read this comic.|لقد قرأتُ هذه المجلة المصوّرة.|pp
+1|She has made a costume.|لقد صنعت زيًّا للتمثيل.|pp
+1|We haven't met the director.|لم نلتقِ بالمخرج.|pp
+1|Have you read this poem?|هل قرأتَ هذه القصيدة؟|ppq
+1|He has bought the tickets.|لقد اشترى التذاكر.|pp
+1|The hat is too big.|القبعة كبيرة أكثر من اللازم.|too
+2|Have you ever sung on stage?|هل سبق أن غنّيتَ على المسرح؟|ppq
+2|Has she ever written a poem?|هل سبق أن كتبت قصيدة؟|ppq
+2|They have painted the scenery blue.|لقد لوّنوا الديكور بالأزرق.|pp
+2|The shoes are too small for me.|الحذاء صغير جدًا عليّ.|too
+2|I haven't listened to this song.|لم أستمع إلى هذه الأغنية.|pp
+2|He has never acted in a play.|لم يمثّل في مسرحية أبدًا.|ppn
+3|We haven't been to a concert for months.|لم نذهب إلى حفلة موسيقية منذ شهور.|pp
+3|Has your brother ever worn a lion costume?|هل سبق أن لبس أخوك زيّ أسد؟|ppq
+3|The actors have learnt all the words.|لقد حفظ الممثلون كل الكلمات.|pp
+3|My friends have never seen a puppet show.|لم يشاهد أصدقائي عرض دمى أبدًا.|ppn
+3|The director has asked everyone to wait.|طلب المخرج من الجميع أن ينتظروا.|pp
+3|I have lost my ticket for the show.|لقد أضعتُ تذكرتي للعرض.|pp`,
+u8:`1|It is made of gold.|هو مصنوع من الذهب.|mo
+1|I've never used it.|لم أستعمله أبدًا.|ppn
+1|The kettle doesn't work.|الغلاية لا تعمل.|neg
+1|They're made of paper.|هي مصنوعة من الورق.|mo
+1|Have you ever cooked?|هل سبق أن طبختَ؟|ppq
+1|Can you help us?|هل يمكنك أن تساعدنا؟|can
+2|What is this bag made of?|ممَّ صُنعت هذه الحقيبة؟|moq
+2|Have you ever made ice_cream?|هل سبق أن صنعتَ البوظة؟|ppq
+2|She has never used a toaster.|لم تستعمل محمصة خبز أبدًا.|ppn
+2|These gloves are made of leather.|هذه القفازات مصنوعة من الجلد.|mo
+2|You need to switch it off.|تحتاج أن تطفئه.|need
+2|My dad has never baked bread.|لم يخبز أبي الخبز أبدًا.|ppn
+3|Has your mum ever used a sewing machine?|هل سبق أن استعملت أمك ماكينة خياطة؟|ppq
+3|The old spoons are made of real_silver.|الملاعق القديمة مصنوعة من فضة حقيقية.|mo
+3|My computer doesn't work, so I need help.|حاسوبي لا يعمل، لذلك أحتاج مساعدة.|neg
+3|What are the new school chairs made of?|ممَّ صُنعت كراسي المدرسة الجديدة؟|moq
+3|We have never washed a carpet at home.|لم نغسل سجادة في البيت أبدًا.|ppn
+3|I put the milk in_the_fridge this morning.|وضعتُ الحليب في الثلاجة هذا الصباح.|sv`,
+b4:`1|I've been to China.|لقد زرتُ الصين.|bn
+1|She went to Mexico.|ذهبت إلى المكسيك.|sv
+1|We went there yesterday.|ذهبنا إلى هناك أمس.|sv
+1|Have you been there?|هل زرتَ ذلك المكان؟|bnq
+1|He is from Portugal.|هو من البرتغال.|sv
+1|Egypt is in Africa.|مصر في أفريقيا.|sv
+2|Where have you been this week?|أين كنتَ هذا الأسبوع؟|bnq
+2|I went to Italy last month.|ذهبتُ إلى إيطاليا الشهر الماضي.|sv
+2|My uncle has been to Japan.|لقد زار عمي اليابان.|bn
+2|When did they go to Canada?|متى ذهبوا إلى كندا؟|qdid
+2|The weather in India is hot.|الطقس في الهند حار.|sv
+2|We haven't been to Morocco.|لم نزر المغرب.|bn
+3|My parents have been to Argentina two times.|زار والداي الأرجنتين مرتين.|bn
+3|She went to Egypt with her family.|ذهبت إلى مصر مع عائلتها.|sv
+3|Africa has more countries than South_America.|في أفريقيا دول أكثر من أمريكا الجنوبية.|cmp
+3|Have your friends ever been to another country?|هل سبق أن زار أصدقاؤك بلدًا آخر؟|bnq
+3|Tropical places are hot_and_wet all year.|الأماكن الاستوائية حارة ورطبة طوال السنة.|sv
+3|When did you go to the Dead_Sea?|متى ذهبتَ إلى البحر الميت؟|qdid`,
+f:`1|We love our heritage.|نحن نحب تراثنا.|sv
+1|I help my community.|أساعد مجتمعي.|sv
+1|She is a volunteer.|هي متطوعة.|sv
+1|They cleaned the park.|نظّفوا الحديقة.|sv
+1|We made a poster.|صنعنا ملصقًا.|sv
+1|I feel very grateful.|أشعر بامتنان كبير.|sv
+2|You shouldn't drop litter here.|لا ينبغي أن ترمي النفايات هنا.|sh
+2|We visited an old castle yesterday.|زرنا قلعة قديمة أمس.|sv
+2|They have cleaned the whole street.|لقد نظّفوا الشارع كله.|pp
+2|He reads stories to old_people.|يقرأ القصص لكبار السن.|sv
+2|Have you ever been a volunteer?|هل سبق أن كنتَ متطوعًا؟|ppq
+2|We celebrate this_day every April.|نحتفل بهذا اليوم كل نيسان.|sv
+3|My class went to Petra to learn about history.|ذهب صفي إلى البترا ليتعلم عن التاريخ.|to
+3|We should look after our old monuments.|يجب أن نعتني بمعالمنا القديمة.|sh
+3|She visits the charity centre twice a week.|تزور المركز الخيري مرتين في الأسبوع.|sv
+3|The pupils were singing when I arrived.|كان الطلاب يغنّون عندما وصلتُ.|pcw
+3|I have learnt a lot about my country.|لقد تعلمتُ الكثير عن بلدي.|pp
+3|We brought big_bags to collect the litter.|أحضرنا أكياسًا كبيرة لنجمع النفايات.|to`};
+const ORDER={sv:'نبدأ بالفاعل، ثم الفعل، ثم باقي الجملة.',qdid:'سؤال الماضي: كلمة السؤال إن وُجدت، ثم \`did\`، ثم الفاعل، ثم الفعل.',qdoes:'كلمة السؤال، ثم \`does\`، ثم الفاعل، ثم الفعل.',neg:'النفي يأتي قبل الفعل: \`didn\'t / doesn\'t\` ثم الفعل.',
+pc:'الفاعل، ثم \`was / were\`، ثم الفعل مع ing.',pcq:'في السؤال تأتي \`was / were\` قبل الفاعل.',pcw:'جملتان بينهما \`when\`، ولكل جملة فاعل وفعل.',rem:'نبدأ بالتذكير، ثم \`to\`، ثم الفعل.',
+sh:'الفاعل، ثم \`should / shouldn\'t\`، ثم الفعل بأصله.',shq:'نبدأ بـ \`Should\`، ثم الفاعل، ثم الفعل.',to:'الجملة أولًا، ثم الهدف: \`to\` والفعل.',
+call:'الشيء، ثم \`is called\`، ثم اسمه.',callq:'\`What is\`، ثم الشيء، ثم \`called\`.',def:'الشيء ووصفه أولًا، ثم \`is called\`، ثم اسمه.',there:'\`There are\`، ثم الشيء، ثم مكانه.',
+pp:'الفاعل، ثم \`have / has\`، ثم التصريف الثالث.',ppq:'نبدأ بـ \`Have / Has\`، ثم الفاعل، ثم \`ever\` إن وُجدت، ثم الفعل.',ppn:'\`never\` تأتي بين \`have / has\` والفعل.',too:'الشيء، ثم \`is / are\`، ثم \`too\`، ثم الصفة.',
+mo:'الشيء، ثم \`is / are made of\`، ثم المادة.',moq:'\`What is / are\`، ثم الشيء، ثم \`made of\`.',can:'نبدأ بـ \`Can\`، ثم الفاعل، ثم الفعل.',need:'\`You need to\`، ثم الفعل.',
+bn:'الفاعل، ثم \`have / has been to\`، ثم المكان.',bnq:'\`have\` تأتي قبل الفاعل، ثم \`been\`.',cmp:'الشيء الأول، ثم المقارنة، ثم \`than\` والشيء الثاني.'};
+
+/* المحقق. L: المستوى|النص المسموع|السؤال|الجواب|خطأ|خطأ|الدليل|الشرح   T: نص للقراءة، ثم أسئلته Q */
+const D_RAW={
+w:`L|1|This is my new thing. I wear it on my arm, and it shows me the time.|What is it?|smartwatch|keyboard|letter|I wear it on my arm|نلبسها على اليد وتعرض الوقت، إذن هي ساعة ذكية.
+L|1|On Saturday, Karam was in the kitchen. He baked a cake.|What did Karam do?|He baked a cake.|He fixed a toy.|He juggled three balls.|He baked a cake|\`baked a cake\` تعني أنه خبز كعكة.
+L|1|My grandma doesn't send emails. She writes on paper and uses an envelope.|What does she send?|letter|email|tablet|writes on paper and uses an envelope|الورق والظرف يعنيان رسالة ورقية.
+L|2|Lina wanted to call her friend, but her phone was broken. She sent an email.|How did Lina send her message?|by email|by phone|by letter|She sent an email|هاتفها كان معطلًا، فأرسلت \`email\`.
+L|2|We went to the science club. First we did an experiment. Then we had juice.|What did they do first?|They did an experiment.|They had juice.|They went home.|First we did an experiment|كلمة \`First\` تعني "أولًا".
+L|2|Zaid can juggle three balls. His sister can juggle five!|How many balls can Zaid juggle?|three|five|eight|Zaid can juggle three balls|الرقم \`five\` لأخته، أما زيد فثلاث.
+L|3|I wanted to play a game on my tablet, but my little brother dropped it. My dad fixed it this morning, so now I can play.|Who fixed the tablet?|Dad|the little brother|Grandpa|My dad fixed it|الأخ أوقعه، والأب هو من أصلحه.
+L|3|Tala studied for two hours. She didn't watch TV, and she didn't play. Her test was the next day.|Why did Tala study for two hours?|She had a test.|She wanted to watch TV.|Her friend was sick.|Her test was the next day|الاختبار في اليوم التالي هو السبب.
+L|3|We wanted to make a pizza, but we had no cheese. We had eggs and sugar, so we baked a cake.|What did they make?|a cake|a pizza|a sandwich|so we baked a cake|أرادوا بيتزا، لكن لم يكن عندهم جبن، فخبزوا كعكة.
+T|1|A busy Saturday|On Saturday, Salma and her dad made a pizza. They put cheese and tomatoes on it. Then Salma called Grandma. Grandma came and ate with them.
+Q|Who made the pizza with Salma?|her dad|Grandma|her brother|Salma and her dad made a pizza|سلمى وأبوها حضّرا البيتزا معًا.
+Q|What did they put on the pizza?|cheese and tomatoes|eggs and sugar|fish|They put cheese and tomatoes on it|النص يذكر الجبن والطماطم.
+Q|Who came to eat with them?|Grandma|a teacher|Salma's friend|Grandma came and ate with them|اتصلت سلمى بجدتها، فجاءت.
+T|2|The old telephone|Sami found an old telephone in his grandpa's house. It was big and black. Sami wanted to send a message with it, but Grandpa laughed. "You can only talk on this telephone," he said. So Sami called his mum.
+Q|Where was the telephone?|in Grandpa's house|in a shop|at school|in his grandpa's house|وجده سامي في بيت جده.
+Q|What colour was the telephone?|black|white|red|It was big and black|كان كبيرًا وأسود.
+Q|What did Sami do at the end?|He called his mum.|He sent a message.|He bought a phone.|So Sami called his mum|هذا الهاتف للكلام فقط، فاتصل بأمه.
+T|3|The robot toy|Dana's robot toy stopped working on Monday. She looked inside it, but she didn't know what to do. Her cousin Fares likes fixing things. He came on Tuesday and found the problem: the battery was old. Dana bought a new battery, and the robot walked again.
+Q|When did the robot stop working?|on Monday|on Tuesday|on Friday|stopped working on Monday|توقف يوم الاثنين، أما الثلاثاء فجاء فارس.
+Q|What was the problem?|The battery was old.|A leg was broken.|The robot was wet.|the battery was old|البطارية القديمة هي المشكلة.
+Q|Who found the problem?|Fares|Dana|Dana's mum|He came on Tuesday and found the problem|\`He\` هنا تعود على فارس.`,
+u5:`L|1|It is black and white. It is eating bamboo.|Which animal is it?|panda|lion|rhino|black and white|الباندا أبيض وأسود ويأكل الخيزران.
+L|1|Look at that sea animal! It has eight long arms.|Which animal is it?|octopus|shark|turtle|eight long arms|الأخطبوط له ثماني أذرع.
+L|1|This animal lives in the desert. People can ride it.|Which animal is it?|camel|polar bear|parrot|lives in the desert|الجمل يعيش في الصحراء ونركبه.
+L|2|We went to the zoo at ten o'clock. The lion was sleeping, but the gorilla was playing with a ball.|What was the gorilla doing?|playing with a ball|sleeping|eating a banana|the gorilla was playing with a ball|الأسد كان نائمًا، أما الغوريلا فكانت تلعب.
+L|2|I wanted to see a whale, but I only saw two dolphins and a seal.|Which animal did the speaker not see?|whale|dolphin|seal|I wanted to see a whale, but|أراد أن يرى الحوت، لكنه لم يره.
+L|2|You're going to adopt a rabbit. Remember to give it water every day, and clean its cage on Fridays.|When should you clean the cage?|on Fridays|every day|on Mondays|clean its cage on Fridays|الماء كل يوم، أما تنظيف القفص فيوم الجمعة.
+L|3|I was taking a photo of a turtle when a ray swam under me. The ray surprised me, and I dropped my camera!|Why did the speaker drop the camera?|because of the ray|because of the turtle|because of a shark|The ray surprised me|سمكة الراي هي التي فاجأته.
+L|3|At nine o'clock the seals were eating. At ten o'clock they were swimming. The visitors arrived at ten.|What were the seals doing when the visitors arrived?|swimming|eating|sleeping|At ten o'clock they were swimming|وصل الزوار الساعة العاشرة، ووقتها كانت الفقمات تسبح.
+L|3|Sea turtles are in danger. They eat plastic bags because the bags look like jellyfish. Please don't throw plastic in the sea.|Why do turtles eat plastic bags?|The bags look like jellyfish.|The bags smell like fish.|The bags are full of food.|because the bags look like jellyfish|بعد \`because\` يأتي السبب.
+T|1|Kiki the parrot|Kiki is a green parrot. One day, she hurt her wing and couldn't fly. A boy called Adam found her in his garden. He took her to an animal centre. Now Kiki can fly again.
+Q|What did Kiki hurt?|her wing|her leg|her head|she hurt her wing|\`wing\` يعني جناح، ولذلك لم تستطع الطيران.
+Q|Where did Adam find Kiki?|in his garden|at school|at the zoo|found her in his garden|وجدها آدم في حديقة بيته.
+Q|What can Kiki do now?|fly|read|swim|Now Kiki can fly again|تعافت كيكي وعادت تطير.
+T|2|Night at the aquarium|Huda was cleaning the aquarium when the lights went out. It was very dark. She heard a noise in the big tank. Was it the shark? No! The seal was playing with a ball. Huda laughed and turned the lights on.
+Q|What was Huda doing when the lights went out?|She was cleaning.|She was sleeping.|She was playing.|Huda was cleaning the aquarium when the lights went out|كانت هدى تنظف عندما انطفأت الأضواء.
+Q|Which animal made the noise?|the seal|the shark|the turtle|The seal was playing with a ball|ظنّت أنه القرش، لكنها كانت الفقمة تلعب.
+Q|What did Huda do at the end?|She turned the lights on.|She called her mum.|She fed the shark.|turned the lights on|ضحكت هدى وأشعلت الأضواء.
+T|3|Help for a small whale|Last spring, a young whale was swimming too near the coast. The water was not deep, and the whale couldn't move. People from the village poured water on its skin to keep it cool. When the sea came up in the evening, the whale swam away. Everyone cheered.
+Q|Why couldn't the whale move?|The water wasn't deep.|The whale was asleep.|The water was too cold.|The water was not deep|الماء القليل لا يكفي ليسبح الحوت.
+Q|Why did people pour water on the whale?|to keep it cool|to wake it up|to clean the beach|to keep it cool|\`to\` هنا تخبرنا بالهدف: ليبقى باردًا.
+Q|When did the whale swim away?|in the evening|in the morning|at noon|in the evening, the whale swam away|ارتفع البحر في المساء، فسبح الحوت بعيدًا.`,
+u6:`L|1|Ouch! I ate too much cake. My tummy hurts.|What's the matter?|stomach ache|earache|rash|My tummy hurts|\`tummy\` هي البطن، إذن هو ألم في المعدة.
+L|1|There are red spots on my arm.|What's the matter?|rash|cough|toothache|red spots|البقع الحمراء على الجلد هي طفح جلدي.
+L|1|I can't eat ice cream. My tooth hurts.|What's the matter?|toothache|headache|rash|My tooth hurts|\`tooth\` يعني سن، إذن هو ألم في الأسنان.
+L|2|Hello, Doctor. I don't have a headache, but my ear hurts a lot.|What's the matter?|earache|headache|cough|my ear hurts|قال إنه لا يعاني من الصداع، بل أذنه تؤلمه.
+L|2|To stay fit, I ride my bike on Mondays and swim on Thursdays.|What does the speaker do on Thursdays?|swims|rides a bike|runs|swim on Thursdays|الدراجة يوم الاثنين، والسباحة يوم الخميس.
+L|2|You've got a cold. You should rest and drink warm tea. You shouldn't play outside.|What should the person do?|rest|play outside|go swimming|You should rest|\`should\` تعني النصيحة: الراحة.
+L|3|Karam has got a high temperature, so he can't go to the match. His friend is going to phone him after the match.|Why can't Karam go to the match?|He's ill.|He's busy.|He hasn't got a ticket.|Karam has got a high temperature|الحرارة المرتفعة تعني أنه مريض.
+L|3|I slept for only five hours because I was playing computer games. Now I'm dizzy, and I can't think.|What should the speaker do tonight?|go to bed early|play more games|stay up late|I slept for only five hours|سبب الدوخة قلة النوم، فالنصيحة أن ينام مبكرًا.
+L|3|My sister walks to school to get fit. I take the bus, but I play tennis twice a week.|How does the sister get fit?|She walks to school.|She plays tennis.|She takes the bus.|My sister walks to school to get fit|التنس والحافلة للمتكلم، أما الأخت فتمشي.
+T|1|Lunch time|Nour has got a healthy lunch box. Today she has bread, cheese, a carrot and an apple. She drinks water. Her friend Jad has only crisps. Nour gives him half of her apple.
+Q|What does Nour drink?|water|juice|milk|She drinks water|النص يقول إنها تشرب الماء.
+Q|What has Jad got for lunch?|crisps|a carrot|cheese|Jad has only crisps|\`only crisps\` تعني رقائق البطاطا فقط.
+Q|What does Nour give Jad?|some apple|some cheese|some bread|gives him half of her apple|أعطته نصف تفاحتها.
+T|2|At the doctor's|Yazan felt sick on Sunday morning. He had a sore throat and a cough. The doctor looked in his mouth. "You should stay at home for two days," she said. "You shouldn't shout!" On Wednesday, Yazan was well again.
+Q|What was the matter with Yazan?|He had a sore throat.|He had a toothache.|He had a rash.|He had a sore throat and a cough|كان حلقه يؤلمه وعنده سعال.
+Q|How long should he stay at home?|two days|one week|one day|stay at home for two days|قالت الطبيبة: يومان.
+Q|What shouldn't Yazan do?|shout|drink water|sleep|You shouldn't shout|الصراخ يؤذي الحلق الملتهب.
+T|3|Grandpa's walk|Grandpa was unfit last year. He got tired when he went up the stairs. His doctor told him to walk every day. First, he walked for ten minutes. Now he walks for an hour to stay healthy, and he meets his friends on the way.
+Q|What was Grandpa like last year?|He was unfit.|He was very fit.|He was a doctor.|Grandpa was unfit last year|كان يتعب من الدرج لأنه غير لائق بدنيًا.
+Q|Why does Grandpa walk now?|to stay healthy|to buy food|to go to work|to stay healthy|\`to stay healthy\` هي الهدف من المشي.
+Q|How long does he walk now?|an hour|ten minutes|two hours|Now he walks for an hour|عشر دقائق كانت في البداية، والآن ساعة.`,
+b3:`L|1|It's very dry here. There is sand everywhere.|Where is the speaker?|desert|jungle|ocean|sand everywhere|مكان جاف ومليء بالرمل: الصحراء.
+L|1|It's dark in here, and there are bats on the rocks above us.|Where is the speaker?|cave|field|coast|It's dark in here|مكان مظلم بين الصخور وفيه خفافيش: كهف.
+L|1|There are trees everywhere. It's hot and wet, and I can hear monkeys.|Where is the speaker?|jungle|desert|bus station|It's hot and wet|حار ورطب ومليء بالأشجار: غابة استوائية.
+L|2|On Friday we visited my aunt. We walked by a small stream and saw some cows in a field.|What did they see in the field?|cows|horses|fish|some cows in a field|رأوا أبقارًا في الحقل.
+L|2|This painting shows tall buildings and busy streets at night.|What kind of painting is it?|cityscape|seascape|landscape|tall buildings and busy streets|المباني والشوارع تعني لوحة مدينة.
+L|2|Take the number six bus and get off at the zoo. The theatre is next to it.|Where should you get off the bus?|zoo|theatre|bus station|get off at the zoo|\`get off\` تعني انزل، والنزول عند حديقة الحيوانات.
+L|3|In my painting, there is a small house far away. Near us, there is a big tree with red apples.|What is in the foreground?|a big tree|a small house|a river|Near us, there is a big tree|\`foreground\` هو الجزء القريب منا، وفيه الشجرة.
+L|3|I didn't use oil paints because they dry slowly, and I had only one hour. I chose watercolours.|Why didn't the speaker use oil paints?|They dry slowly.|They are expensive.|They smell bad.|because they dry slowly|بعد \`because\` يأتي السبب: تجف ببطء.
+L|3|The sea was blue this morning, but now the sky is dark and the waves are high. Let's not go to the coast today.|Why don't they go to the coast?|The weather is bad.|It's too hot.|The bus is late.|the sky is dark and the waves are high|السماء الداكنة والأمواج العالية تعني طقسًا سيئًا.
+T|1|Two homes|Maya lives in a big town. She can see buses and shops from her window. Her cousin Rami lives in the countryside. He can see fields and a stream. In summer, Maya stays with Rami.
+Q|Where does Rami live?|in the countryside|in a big town|on the coast|Rami lives in the countryside|مايا في المدينة، ورامي في الريف.
+Q|What can Maya see from her window?|buses and shops|fields|a stream|She can see buses and shops|مايا تسكن المدينة، فترى الحافلات والدكاكين.
+Q|When does Maya stay with Rami?|in summer|in winter|in spring|In summer, Maya stays with Rami|تذهب مايا إليه في الصيف.
+T|2|My painting|My painting is a seascape. In the foreground, two children are playing on the sand. In the background, there is a small white boat. The sky is orange because the sun is going down. My teacher put it on the classroom wall.
+Q|What are the children doing?|playing on the sand|swimming|sitting in the boat|two children are playing on the sand|الطفلان يلعبان على الرمل.
+Q|What is in the background?|a boat|a house|two children|In the background, there is a small white boat|الطفلان في المقدمة، والقارب في الخلفية.
+Q|Why is the sky orange?|The sun is going down.|It is raining.|It is noon.|because the sun is going down|الشمس تغرب، ولذلك السماء برتقالية.
+T|3|The hidden cave|Last year, two brothers were walking in the mountains when it started to rain. They ran into a cave to stay dry. Inside, they saw old pictures on the walls: horses, birds and a hunter. They didn't touch anything. The next day, they told a museum. Now experts are studying the cave.
+Q|Why did the brothers go into the cave?|to stay dry|to look for pictures|to sleep|They ran into a cave to stay dry|بدأ المطر، فدخلا حتى لا يبتلّا.
+Q|What did they see inside?|old pictures|a sleeping bear|gold coins|they saw old pictures on the walls|رأيا رسومات قديمة على الجدران.
+Q|Who did the brothers tell?|a museum|their teacher|a hunter|they told a museum|أخبرا المتحف في اليوم التالي.`,
+u7:`L|1|We went to a show. The actors were toys on strings!|What did they see?|puppet show|concert|festival|toys on strings|الدمى التي تتحرك بالخيوط تعني عرض دمى.
+L|1|It is big and red. It opens, and then the show starts.|What is it?|curtain|stage|costumes|It opens, and then the show starts|الستارة تُفتح عندما يبدأ العرض.
+L|1|I'm reading a funny story. It has lots of pictures.|What is the speaker reading?|comic|poem|letter|lots of pictures|قصة فيها صور كثيرة: مجلة مصوّرة.
+L|2|Omar has acted in two plays, but he has never sung in a musical.|What has Omar never done?|sung in a musical|acted in a play|been on stage|he has never sung in a musical|\`never\` تعني أبدًا، وهي قبل الغناء.
+L|2|I like your pirate costume, but the hat is too big. Try this one.|What's wrong with the hat?|It's too big.|It's too small.|It's too old.|the hat is too big|\`too big\` تعني كبيرة أكثر من اللازم.
+L|2|Rana hasn't learnt her words yet, and the play is tomorrow. She has to practise tonight.|When is the play?|tomorrow|tonight|next week|the play is tomorrow|التدريب الليلة، أما المسرحية فغدًا.
+L|3|The lighting is ready, and the scenery is on the stage. But where are the props? We can't start without them!|What is missing?|props|lighting|scenery|where are the props|الإضاءة والديكور جاهزان، والأغراض مفقودة.
+L|3|I've been to many concerts, but I've never been to a festival. My cousin has been to three!|How many festivals has the cousin been to?|three|one|none|My cousin has been to three|\`three\` هنا تعني ثلاثة مهرجانات، وهي لقريبه.
+L|3|When the show ended, nobody moved for a second. Then everyone stood up and cheered.|What did the audience think of the show?|They loved it.|They hated it.|They were bored.|everyone stood up and cheered|وقفوا وهتفوا، وهذا يعني أنهم أحبوا العرض.
+T|1|The school play|Class five has written a play about a lion. Sara is the lion. Her costume is yellow. Hassan has painted the scenery. The teacher is the director. The play is on Thursday.
+Q|Who is the lion?|Sara|Hassan|the teacher|Sara is the lion|سارة تمثّل دور الأسد.
+Q|What has Hassan done?|painted the scenery|made a costume|written a poem|Hassan has painted the scenery|حسن رسم الديكور.
+Q|When is the play?|on Thursday|on Monday|on Sunday|The play is on Thursday|المسرحية يوم الخميس.
+T|2|A small problem|(Lama is backstage. She is looking under a table.) LAMA: Where is my hat? FADI: Have you looked on your head? (Lama touches her head. She laughs.) LAMA: Oh! Thank you, Fadi.
+Q|Where is Lama?|backstage|on the bus|at home|Lama is backstage|ما بين القوسين يخبرنا بالمكان: الكواليس.
+Q|What is Lama looking for?|her hat|her shoe|a ticket|Where is my hat|تسأل لمى عن قبعتها.
+Q|Where is it?|on her head|under the table|in a bag|Lama touches her head. She laughs|بحثت تحت الطاولة، لكن القبعة كانت على رأسها.
+T|3|The ticket|Reem has always wanted to see a musical. Last week, her uncle gave her a ticket. On the big day, the bus was late, and Reem was worried. She arrived two minutes before the curtain opened. The singers were wonderful. "I've never had a better evening," she told her uncle.
+Q|Who gave Reem the ticket?|her uncle|a singer|her teacher|her uncle gave her a ticket|عمّها أعطاها التذكرة.
+Q|Why was Reem worried?|The bus was late.|She lost the ticket.|She was sick.|the bus was late, and Reem was worried|تأخرت الحافلة، فخافت أن يفوتها العرض.
+Q|Did Reem enjoy the musical?|Yes, very much.|No, it was too long.|No, she missed it.|I've never had a better evening|قالت إنها لم تقضِ أمسية أجمل من هذه.`,
+u8:`L|1|The water is hot now. Let's make some tea.|Which machine did they use?|kettle|fridge|vacuum cleaner|The water is hot now|الغلاية تسخّن الماء للشاي.
+L|1|My T-shirt is dirty. I need to wash it.|Which machine does the speaker need?|washing machine|dishwasher|toaster|My T-shirt is dirty|الملابس تُغسل في غسالة الملابس، لا غسالة الصحون.
+L|1|Look at my new ring. It's yellow and shiny.|What is the ring made of?|gold|cotton|rubber|yellow and shiny|الذهب أصفر ولامع.
+L|2|I have made toast and tea, but I've never made a cake.|What has the speaker never made?|a cake|toast|tea|I've never made a cake|\`never\` تعني أبدًا، وهي مع الكعكة.
+L|2|The vacuum cleaner doesn't work. Oh, look! You need to turn it on.|What is the problem?|It isn't on.|It's full.|It's too old.|You need to turn it on|المكنسة غير مشغّلة فقط.
+L|2|My new boots are made of rubber, so my feet stay dry in the rain. My old boots were made of leather.|What are the new boots made of?|rubber|leather|cotton|My new boots are made of rubber|الجلد للحذاء القديم، والمطاط للجديد.
+L|3|We have a cooker, a fridge and a microwave. My mum wants a dishwasher because she hates washing plates.|Which machine don't they have?|dishwasher|fridge|microwave|My mum wants a dishwasher|الأم تريد غسالة صحون، يعني أنها ليست عندهم.
+L|3|I put the ice cream in the fridge, not in the freezer. An hour later, it was like soup!|What happened to the ice cream?|It melted.|Someone ate it.|It got harder.|it was like soup|صارت مثل الحساء، يعني أنها ذابت.
+L|3|My grandma has never used a sewing machine. She makes all her dresses by hand, and they are beautiful.|How does Grandma make her dresses?|by hand|with a machine|with paper|She makes all her dresses by hand|لم تستعمل الماكينة أبدًا، بل تخيط بيدها.
+T|1|Breakfast|Every morning, Dad uses the coffee machine. Mum uses the toaster. I take the milk from the fridge. After breakfast, we put the cups and plates in the dishwasher.
+Q|Who uses the toaster?|Mum|Dad|Grandma|Mum uses the toaster|الأب يستعمل آلة القهوة، والأم المحمصة.
+Q|Where do they keep the milk?|in the fridge|in the freezer|in the oven|I take the milk from the fridge|يأخذ الحليب من الثلاجة.
+Q|What goes in the dishwasher?|cups and plates|clothes|bread|we put the cups and plates in the dishwasher|يضعون الأكواب والصحون بعد الفطور.
+T|2|The box|Huda has made a small box for her mother. It is made of paper, but it looks like gold. Inside, there is a silver ring. Huda bought the ring with her own money. Her mother has never had a nicer present.
+Q|What is the box made of?|paper|gold|silver|It is made of paper|يبدو كالذهب، لكنه مصنوع من الورق.
+Q|What is in the box?|a ring|some money|a card|Inside, there is a silver ring|في داخله خاتم من الفضة.
+Q|Who is the box for?|Huda's mother|Huda's sister|Huda's teacher|a small box for her mother|صنعته هدى لأمها.
+T|3|A happy mistake|A boy called Basel left a cup of juice outside on a very cold night. There was a small stick in the cup. In the morning, the juice was hard like ice. Basel pulled the stick and tasted the cold juice. It was great! Now he makes ice sticks in the freezer every summer.
+Q|Why did the juice become hard?|The night was very cold.|There was sugar in it.|Basel cooked it.|on a very cold night|البرد الشديد جمّد العصير.
+Q|What did Basel do in the morning?|He tasted the juice.|He threw the juice away.|He broke the cup.|tasted the cold juice|سحب العود وذاق العصير المجمّد.
+Q|Where does he make ice sticks now?|in the freezer|outside|in the oven|he makes ice sticks in the freezer|المرة الأولى كانت في الخارج، والآن في الفريزر.`,
+b4:`L|1|I'm from a country in Asia. Its capital is Tokyo.|Where is the speaker from?|Japan|Brazil|Egypt|Its capital is Tokyo|طوكيو عاصمة اليابان.
+L|1|We saw the Pyramids and a very long river.|Which country did they visit?|Egypt|Italy|Canada|We saw the Pyramids|الأهرامات ونهر النيل في مصر.
+L|1|It is very cold here. There is ice everywhere.|What is the climate like?|polar|tropical|arid|There is ice everywhere|البرد الشديد والجليد يعنيان مناخًا قطبيًا.
+L|2|I've been to Italy and Portugal. I haven't been to Mexico.|Which country hasn't the speaker visited?|Mexico|Italy|Portugal|I haven't been to Mexico|\`haven't been\` تعني أنه لم يزرها.
+L|2|My cousin went to Morocco two weeks ago. She came home yesterday.|When did the cousin go to Morocco?|two weeks ago|yesterday|last year|went to Morocco two weeks ago|ذهبت قبل أسبوعين، ورجعت أمس.
+L|2|My country has four seasons. It isn't very hot in summer or very cold in winter.|What is the climate like?|temperate|polar|tropical|four seasons|أربعة فصول وطقس غير شديد: مناخ معتدل.
+L|3|My dad has been to China three times for work, but my mum has never been there. They're going together next month.|Who has never been to China?|Mum|Dad|Mum and Dad|my mum has never been there|الأب زارها ثلاث مرات، والأم لم تزرها أبدًا.
+L|3|We wanted to go to Brazil, but the tickets were too expensive. We went to Egypt.|Why didn't they go to Brazil?|The tickets were too expensive.|The weather was bad.|The plane was late.|the tickets were too expensive|كانت التذاكر غالية جدًا.
+L|3|It rains here nearly every day, and it's always hot. The trees are tall and green.|What is the climate like?|tropical|arid|polar|It rains here nearly every day, and it's always hot|حار وممطر طوال السنة: مناخ استوائي.
+T|1|A postcard|Hi Leen! I'm in Italy with my family. We went to Rome yesterday. We ate pizza and ice cream. Tomorrow we're going to the sea. See you on Sunday! Love, Joud
+Q|Who wrote the postcard?|Joud|Leen|Leen's mum|Love, Joud|اسم الكاتب يأتي في آخر البطاقة.
+Q|Where did they go yesterday?|to Rome|to the sea|to school|We went to Rome yesterday|روما أمس، أما البحر فغدًا.
+Q|What did they eat?|pizza and ice cream|fish and rice|bread and cheese|We ate pizza and ice cream|أكلوا البيتزا والبوظة.
+T|2|Two friends|Hala lives in a hot, dry place. It almost never rains, and people wear light clothes and hats. Her friend Erik lives in the far north. In winter, it is dark and icy there. Erik has never seen a camel, and Hala has never seen snow.
+Q|What is the climate like where Hala lives?|arid|polar|tropical|a hot, dry place|جاف ولا ينزل المطر تقريبًا: \`arid\`.
+Q|What has Hala never seen?|snow|a camel|the sun|Hala has never seen snow|إيريك لم يرَ جملًا، وهالة لم ترَ الثلج.
+Q|Where does Erik live?|in the far north|in a desert|next to Hala|Erik lives in the far north|يعيش إيريك في أقصى الشمال.
+T|3|The traveller|Mr Haddad has been to five continents. He went to Africa first, when he was twenty. He has seen lions there and penguins in Antarctica. He hasn't been to Australia or South America. "I'm sixty now," he says, "but my bag is ready!"
+Q|How many continents has he visited?|five|two|seven|has been to five continents|زار خمس قارات، وبقيت اثنتان.
+Q|Which continent did he visit first?|Africa|Antarctica|Australia|He went to Africa first|\`first\` تعني أولًا.
+Q|What does Mr Haddad want to do?|travel more|stop travelling|buy a new bag|but my bag is ready|حقيبته جاهزة، يعني أنه يريد السفر أكثر.`,
+f:`L|1|I work at the centre every Friday. I help people, and I don't take money.|Who is speaking?|a volunteer|a doctor|a shopkeeper|I don't take money|من يساعد بدون مقابل هو متطوّع.
+L|1|There are old bottles and bags on the ground. What a mess!|What is on the ground?|litter|monument|letter|old bottles and bags on the ground|القوارير والأكياس على الأرض هي نفايات.
+L|1|Thank you so much for your help!|How does the speaker feel?|grateful|angry|dizzy|Thank you so much|من يقول شكرًا يشعر بالامتنان.
+L|2|We painted a picture for the old people at the centre. They put it in the dining room.|Where is the picture now?|in the dining room|at school|in a museum|They put it in the dining room|وضعوها في غرفة الطعام.
+L|2|Our trip to the castle was on Saturday, but it rained, so we went on Sunday.|When did they go to the castle?|on Sunday|on Saturday|on Monday|so we went on Sunday|أمطرت يوم السبت، فذهبوا يوم الأحد.
+L|2|First, put on your gloves. Then pick up the litter and put it in the green bag.|What should you do first?|put on gloves|pick up litter|open the bag|First, put on your gloves|\`First\` تعني أولًا: نلبس القفازات.
+L|3|Don't climb on the wall, please. It's two thousand years old, and the stones can break.|Why shouldn't people climb on the wall?|The stones can break.|It's too high.|It's wet.|the stones can break|الجدار قديم جدًا وقد تنكسر حجارته.
+L|3|Last year ten pupils helped at the clean-up. This year thirty pupils came, so we finished before lunch.|Why did they finish early this year?|More pupils helped.|There was no litter.|It started to rain.|This year thirty pupils came|عددهم زاد من عشرة إلى ثلاثين.
+L|3|I was nervous on my first day at the centre. Then an old man told me a funny story, and now we are friends.|How did the speaker feel at first?|nervous|happy|bored|I was nervous on my first day|\`nervous\` تعني متوترًا، وكان هذا في البداية.
+T|1|Our clean street|On Friday morning, our street was dirty. Ten neighbours came with bags. The children picked up paper, and the adults carried the heavy things. At noon, the street was clean. We all had lemonade.
+Q|What did the children pick up?|paper|heavy things|flowers|The children picked up paper|الأطفال جمعوا الورق، والكبار حملوا الأشياء الثقيلة.
+Q|When was the street clean?|at noon|at night|on Saturday|At noon, the street was clean|عند الظهر صار الشارع نظيفًا.
+Q|What did they drink?|lemonade|water|tea|We all had lemonade|شربوا الليموناضة.
+T|2|A new friend|Every Tuesday, Amer visits Mrs Salem at the charity centre. She can't see well, so Amer reads the newspaper to her. She tells him about life in the old days. Last week, she gave him a photo of the town from 1960.
+Q|Why does Amer read to Mrs Salem?|She can't see well.|She can't hear well.|She is his teacher.|She can't see well, so Amer reads|نظرها ضعيف، فيقرأ لها.
+Q|How often does Amer visit her?|once a week|every day|once a month|Every Tuesday, Amer visits Mrs Salem|كل يوم ثلاثاء يعني مرة في الأسبوع.
+Q|What did she give him?|a photo|a newspaper|a book|she gave him a photo|أعطته صورة قديمة للمدينة.
+T|3|Something in the sand|Our class was helping at an old site when Tareq saw something in the sand. It was a small piece of a pot. He wanted to put it in his pocket, but he remembered the rule: never take anything. He called the guide. "Well done," she said. "This belongs to everyone." Now the piece is in the museum.
+Q|What did Tareq find?|a piece of a pot|a coin|a ring|It was a small piece of a pot|وجد قطعة صغيرة من إناء.
+Q|Why didn't Tareq take it?|He remembered the rule.|It was too heavy.|It was too dirty.|he remembered the rule|تذكّر القاعدة: لا نأخذ شيئًا من الموقع.
+Q|Where is the piece now?|in the museum|in Tareq's pocket|in the sand|Now the piece is in the museum|القطعة الآن في المتحف ليراها الجميع.`};
+
+const UNITS=[['w','البداية','Welcome back','4–7','2–5'],['u5','الوحدة 5','Animals in danger','8–17','6–13'],['u6','الوحدة 6','Staying healthy','18–27','14–21'],['b3','نادي 1','Places and paintings','28–31','22–23'],['u7','الوحدة 7','Curtain up!','32–41','24–31'],['u8','الوحدة 8',"Let's get creative!",'42–51','32–39'],['b4','نادي 2','Countries and climates','52–55','40–41'],['f','مناسبات','Festivals','56–57','42–43']];
+const UAR={w:'هوايات وتكنولوجيا',u5:'حيوانات',u6:'الصحة',b3:'أماكن ولوحات',u7:'المسرح',u8:'أجهزة ومواد',b4:'دول ومناخ',f:'تطوّع وتراث'};
+/* الشرح: عنوان، شرح، أمثلة [إنجليزي، عربي]، انتبه */
+const LESSONS={
+w:[{t:'شيء حدث وانتهى',b:'عندما نحكي عن أمس أو الأسبوع الماضي، نستعمل الماضي البسيط. أكثر الأفعال نضيف لها **ed**.',ex:[['I cooked lunch yesterday.','طبختُ الغداء أمس.'],['They played outside.','لعبوا في الخارج.']],w:'إذا انتهى الفعل بحرف e نضيف d فقط: `bake` ← `baked`.'},
+{t:'أفعال لها شكل خاص',b:'بعض الأفعال لا تأخذ **ed**. شكلها في الماضي يتغيّر، ونحفظه كما هو.',ex:[['go → went','يذهب ← ذهب'],['make → made','يصنع ← صنع'],['send → sent','يرسل ← أرسل'],['throw → threw','يرمي ← رمى']],w:'لا نقول `goed` ولا `sended`.'},
+{t:'السؤال والنفي',b:'نستعمل **did** للسؤال و**didn\'t** للنفي. بعدهما يرجع الفعل إلى أصله.',ex:[['Did you call Sami?','هل اتصلتَ بسامي؟'],["I didn't watch TV.",'لم أشاهد التلفاز.']],w:'خطأ شائع: `Did you called?` والصحيح: `Did you call?`'},
+{t:'كان وكانوا',b:'**was** مع المفرد: `I, he, she, it`. و**were** مع الجمع و`you`.',ex:[['The film was funny.','كان الفيلم مضحكًا.'],['We were happy.','كنا سعداء.']]}],
+u5:[{t:'شيء كان مستمرًا',b:'لنصف شيئًا كان يحدث في وقت معيّن في الماضي: **was / were** ثم الفعل مع **ing**.',ex:[['The cat was sleeping.','كانت القطة نائمة.'],['The birds were singing.','كانت الطيور تغرّد.']],w:'لا ننسى `was` أو `were`: لا نقول `The cat sleeping`.'},
+{t:'النفي والسؤال',b:'للنفي نقول **wasn\'t / weren\'t**. وفي السؤال نبدأ بـ **was / were**.',ex:[["It wasn't raining.",'لم تكن تمطر.'],['Were they running?','هل كانوا يركضون؟'],['What was she doing?','ماذا كانت تفعل؟']]},
+{t:'حدث طويل وحدث قصير',b:'أحيانًا يقطع حدث قصير حدثًا طويلًا. الطويل: **was / were + ing**. والقصير بعد **when**: ماضٍ بسيط.',ex:[['I was eating when the phone rang.','كنتُ آكل عندما رنّ الهاتف.'],['They were walking when it rained.','كانوا يمشون عندما أمطرت.']],w:'اسأل نفسك: أي الحدثين بدأ أولًا واستمر؟ هذا هو الطويل.'},
+{t:'نذكّر شخصًا بشيء',b:'نقول **Remember to** أو **Don\'t forget to**، وبعدهما الفعل بأصله.',ex:[['Remember to lock the door.','تذكّر أن تقفل الباب.'],["Don't forget to call me.",'لا تنسَ أن تتصل بي.']]},
+{t:'dis تعكس المعنى',b:'عندما نضع **dis** في أول بعض الكلمات يصير المعنى عكسه.',ex:[['like / dislike','يحب / لا يحب'],['agree / disagree','يوافق / لا يوافق'],['appear / disappear','يظهر / يختفي'],['connect / disconnect','يوصل / يفصل']]}],
+u6:[{t:'نعطي نصيحة',b:'**should** تعني: من الأفضل أن تفعل. **shouldn\'t** تعني: من الأفضل ألا تفعل. بعدهما الفعل بأصله.',ex:[['You should wear a coat.','يجب أن تلبس معطفًا.'],["She shouldn't run now.",'لا ينبغي أن تركض الآن.']],w:'`should` لا تتغيّر مع أحد: `he should`، وليس `he shoulds`.'},
+{t:'نطلب نصيحة',b:'نبدأ السؤال بـ **Should**.',ex:[['Should I call a doctor?','هل يجب أن أتصل بطبيب؟'],['Yes, you should.','نعم، يجب.'],["No, you shouldn't.",'لا، لا داعي.']]},
+{t:'لماذا نفعل الشيء؟',b:'لنقول الهدف نضع **to** ثم الفعل بأصله.',ex:[['I got up early to study.','استيقظتُ مبكرًا لأدرس.'],['He swims to stay fit.','يسبح ليبقى لائقًا.']],w:'لا نقول `for study`، بل `to study`.'},
+{t:'عند الطبيب',b:'هذه جمل نسمعها ونقولها عند الطبيب.',ex:[["What's the matter?",'ما المشكلة؟'],['Where does it hurt?','أين الألم؟'],['My back hurts.','ظهري يؤلمني.'],["I'm feeling dizzy.",'أشعر بدوخة.']]},
+{t:'un و ir تعكسان المعنى',b:'نضع **un** أو **ir** في أول الكلمة فيصير المعنى عكسه.',ex:[['healthy / unhealthy','صحي / غير صحي'],['fit / unfit','لائق / غير لائق'],['regular / irregular','منتظم / غير منتظم'],['responsible / irresponsible','مسؤول / غير مسؤول']],w:'`ir` تأتي مع كلمات تبدأ بحرف r.'}],
+b3:[{t:'نقول اسم الشيء',b:'نصف الشيء، ثم نقول **is called** ثم اسمه. ومع الجمع **are called**.',ex:[['A baby horse is called a foal.','صغير الحصان يُسمّى مهرًا.'],['Baby birds are called chicks.','صغار الطيور تُسمّى فراخًا.']]},
+{t:'نصف مكانًا أو شخصًا',b:'للمكان نستعمل **where**، وللشخص نستعمل **who**.',ex:[['A place where you borrow books is called a library.','المكان الذي تستعير منه الكتب يُسمّى مكتبة.'],['A person who cooks is called a cook.','الشخص الذي يطبخ يُسمّى طبّاخًا.']]},
+{t:'أجزاء اللوحة',b:'القريب منك هو **the foreground**، والبعيد هو **the background**.',ex:[['There is a dog in the foreground.','يوجد كلب في المقدمة.'],['The hills are in the background.','التلال في الخلفية.']],w:'نقول `in`، وليس `on` أو `at`.'}],
+u7:[{t:'تجربة صارت، بدون ذكر الوقت',b:'عندما يهمّنا أن الشيء حدث، ولا نذكر متى: **have / has** ثم التصريف الثالث للفعل.',ex:[['I have finished my homework.','لقد أنهيتُ واجبي.'],['She has broken her pencil.','لقد كسرت قلمها.']],w:'`has` مع `he, she, it`، و`have` مع الباقي.'},
+{t:'التصريف الثالث',b:'أفعال **ed** تبقى كما هي. والأفعال الخاصة نحفظها.',ex:[['see → saw → seen','يرى'],['write → wrote → written','يكتب'],['buy → bought → bought','يشتري'],['wear → wore → worn','يلبس']],w:'بعد `have` نقول `seen`، وليس `saw`.'},
+{t:'هل سبق أن...؟',b:'نسأل عن التجارب بـ **Have you ever** ثم التصريف الثالث.',ex:[['Have you ever ridden a horse?','هل سبق أن ركبتَ حصانًا؟'],['Yes, I have.','نعم.'],["No, I haven't.",'لا.']]},
+{t:'نصف الملابس',b:'**too** قبل الصفة تعني: أكثر من اللازم.',ex:[['The shirt is too big.','القميص أكبر من اللازم.'],['The socks are too short.','الجوارب أقصر من اللازم.']],w:'`trousers` و`shoes` جمع، فنقول `are`.'},
+{t:'ful في آخر الكلمة',b:'نضيف **ful** فنصنع صفة.',ex:[['care → careful','حَذِر'],['play → playful','يحب اللعب'],['forget → forgetful','كثير النسيان'],['hope → hopeful','متفائل']],w:'تنتهي بحرف l واحد فقط.'}],
+u8:[{t:'ever و never',b:'**ever** للسؤال عن تجربة. **never** تعني "أبدًا"، ولا نضع معها نفيًا آخر.',ex:[['Have you ever flown a kite?','هل سبق أن طيّرتَ طائرة ورقية؟'],["I've never flown a kite.",'لم أطيّر طائرة ورقية أبدًا.']],w:"لا نقول `I haven't never`."},
+{t:'ممَّ صُنع هذا؟',b:'لنذكر المادة: **is made of** للمفرد، و**are made of** للجمع.',ex:[['What is the table made of?','ممَّ صُنعت الطاولة؟'],["It's made of wood.",'مصنوعة من الخشب.'],['The socks are made of wool.','الجوارب مصنوعة من الصوف.']]},
+{t:'الجهاز لا يعمل',b:'هذه جمل لطلب المساعدة.',ex:[["The lamp doesn't work.",'المصباح لا يعمل.'],['Can you help me?','هل يمكنك مساعدتي؟'],['Turn it off.','أطفئه.']]},
+{t:'كلمات بعد الفعل',b:'بعد الفعل تتغيّر كلمات مثل **he** و**they**.',ex:[['I → me','he → him'],['she → her','we → us'],['they → them','it → it']],w:'نقول `Ask him`، وليس `Ask he`.',plain:1}],
+b4:[{t:'زرتُ المكان',b:'لنقول إننا زرنا مكانًا، بدون ذكر الوقت: **have / has been to**.',ex:[["I've been to Aqaba.",'لقد زرتُ العقبة.'],['He has been to Jerash.','لقد زار جرش.']]},
+{t:'متى ذهبتَ؟',b:'إذا ذكرنا الوقت نستعمل الماضي البسيط **went**.',ex:[['I went there last spring.','ذهبتُ إلى هناك الربيع الماضي.'],['We went there two years ago.','ذهبنا إلى هناك قبل سنتين.']],w:'لا نقول `I\'ve been there last year`، لأن الوقت محدد.'},
+{t:'أنواع المناخ',b:'أربع كلمات تصف الطقس المعتاد في المكان.',ex:[['polar','بارد جدًا مع جليد'],['arid','جاف جدًا'],['tropical','حار وممطر'],['temperate','معتدل بأربعة فصول']]}],
+f:[{t:'كلمات المناسبات',b:'في هذا القسم نتكلم عن مساعدة الناس والمحافظة على الآثار. لا توجد قاعدة جديدة، بل نراجع القواعد السابقة.',ex:[['We help our neighbours.','نساعد جيراننا.'],['We look after old places.','نعتني بالأماكن القديمة.']]},
+{t:'مراجعة سريعة',b:'تذكّر هذه القواعد، فستراها في الألعاب.',ex:[['We cleaned the park.','ماضٍ بسيط: حدث وانتهى'],['You should help.','نصيحة'],['I came to help.','هدف'],['I have helped before.','تجربة بدون وقت']]}]};
+
+/* رسوم أصلية مرسومة بالكود، مساحة كل رسمة 100×100 */
+const K='#33204A',Y='#FFBE2E',T='#1FA39A',R='#F0566A',G='#58B368',B='#4C9BE8',V='#8B6BD9',W='#fff',S='#F2B98C',N='#A8683C',A='#AEB6C4',O='#FF8B3D',P='#FFC2CC',LB='#BFE4F7',LG='#CDEBC5',D='#5B6475';
+const p=(d,f)=>`<path d="${d}" fill="${f||'none'}"/>`,c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f||'none'}"/>`,e=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f||'none'}"/>`,q=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f||'none'}"/>`,l=d=>p(d),dot=(x,y,r=2.4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${K}" stroke="none"/>`,n=s=>`<g stroke="none">${s}</g>`,rot=(a,x,y,s)=>`<g transform="rotate(${a} ${x} ${y})">${s}</g>`,tx=(x,y,s,z,f)=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" font-family="Arial" font-weight="700" fill="${f||K}" stroke="none">${s}</text>`;
+const smile=(x,y,w=8)=>l(`M${x-w} ${y}q${w} ${w} ${w*2} 0`),sad=(x,y,w=7)=>l(`M${x-w} ${y+4}q${w} -${w} ${w*2} 0`);
+/* وجه طفل: لون الشعر، الفم، إضافات */
+const face=(h,m,x='',eyes=dot(40,50)+dot(60,50),skin=S)=>p('M22 46Q20 14 50 14T78 46L80 58H20Z',h)+c(50,52,27,skin)+p('M24 44Q30 24 52 26Q72 26 76 44Q60 40 52 32Q42 42 24 44Z',h)+eyes+m+x;
+const kid=(x,y,shirt,h,arms='',legs='')=>arms+legs+q(x-10,y+12,20,24,7,shirt)+c(x,y,12,S)+p(`M${x-12} ${y-1}Q${x-12} ${y-14} ${x} ${y-14}T${x+12} ${y-1}Q${x} ${y-9} ${x-12} ${y-1}Z`,h)+dot(x-4,y+1,1.7)+dot(x+4,y+1,1.7)+l(`M${x-4} ${y+5}q4 3 8 0`);
+const flag=s=>`<g transform="translate(8 20)"><g stroke="none">${s}</g>${q(0,0,84,56,4)}</g>`+l('M8 14V94');
+const h3=(a,b,d)=>`<rect width="84" height="19" fill="${a}"/><rect y="18.6" width="84" height="19" fill="${b}"/><rect y="37.3" width="84" height="18.7" fill="${d}"/>`,v3=(a,b,d)=>`<rect width="28" height="56" fill="${a}"/><rect x="28" width="28" height="56" fill="${b}"/><rect x="56" width="28" height="56" fill="${d}"/>`;
+const star=(x,y,r,f,k=5,i=.4)=>{let o='';for(let j=0;j<k*2;j++){const a=-Math.PI/2+j*Math.PI/k,z=j%2?r*i:r;o+=(j?'L':'M')+(x+z*Math.cos(a)).toFixed(1)+' '+(y+z*Math.sin(a)).toFixed(1)}return p(o+'Z',f)};
+const sea=n(`<rect width="100" height="100" fill="none"/>`),frame=s=>q(6,14,88,72,3,N)+`<g>${s}</g>`+q(14,22,72,56,0);
+const seat=(x,y,f)=>c(x,y,8,S)+p(`M${x-13} ${y+24}q0 -16 13 -16t13 16Z`,f);
+const mach=(f=W)=>q(18,10,64,80,6,f);
+const paint={land:n(q(14,22,72,56,0,LB)+c(72,34,7,Y)+p('M14 58L34 36L52 58L68 42L86 60V78H14Z',G)+p('M14 66Q50 54 86 68V78H14Z','#8ED081')),seaP:n(q(14,22,72,30,0,LB)+q(14,48,72,30,0,B)+c(30,34,7,Y))+p('M50 28V52H36ZM34 54H68L62 64H40Z',W),city:n(q(14,22,72,56,0,'#FFD9A8'))+q(20,44,14,34,0,V)+q(36,32,14,46,0,T)+q(53,40,13,38,0,R)+q(69,50,12,28,0,B)+l('M41 40h4M41 50h4M41 60h4M58 50h4M58 60h4M25 54h4')};
+const ART={
+'bake a cake':q(18,52,64,30,5,P)+p('M18 60Q18 44 50 44T82 60Q76 70 70 60Q62 72 54 60Q46 72 38 60Q28 70 18 60Z',W)+q(47,24,6,20,2,B)+p('M50 10q7 8 0 13q-7 -5 0 -13Z',Y)+l('M10 84H90'),
+'do experiments':p('M40 12H60M43 12V40L20 80Q18 88 26 88H74Q82 88 80 80L57 40V12',W)+n(p('M32 62L22 79Q20 86 27 86H73Q80 86 78 79L68 62Z',T))+c(42,72,4,W)+c(56,66,3,W)+c(60,78,3,W)+l('M38 12H62'),
+'fix toys':q(12,44,50,24,5,R)+p('M22 44L30 28H50L56 44Z',LB)+c(25,70,9,D)+l('M50 70h2')+p('M66 82L54 70L60 62L72 74Q82 70 88 78Q94 88 84 92Q84 84 76 84Q74 90 78 94Q66 94 66 82Z',A),
+'juggle':c(50,14,8,R)+c(24,28,8,Y)+c(76,28,8,T)+c(50,54,12,S)+dot(46,53)+dot(54,53)+smile(50,58,5)+p('M38 50Q38 40 50 40T62 50Z',N)+q(38,68,24,28,8,V)+l('M39 74Q22 70 24 48M61 74Q78 70 76 48'),
+'make a pizza':c(50,50,38,O)+c(50,50,31,Y)+c(38,40,6,R)+c(60,36,6,R)+c(64,58,6,R)+c(42,64,6,R)+l('M50 50L50 19M50 50L77 66M50 50L23 66'),
+'throw a ball':kid(34,34,T,N,l('M42 52L66 34M26 54L14 66'),l('M30 68L24 92M40 68L46 92'))+c(80,24,10,R)+l('M58 18q6 -6 10 -4M60 30h6'),
+'call':face(N,l('M42 64q8 7 16 0'),rot(-14,80,52,q(73,34,14,34,4,D))+l('M88 28q6 6 5 14M82 24q-1 -5 -5 -8')),
+'computer':q(12,14,60,44,4,D)+q(18,20,48,32,2,LB)+p('M34 58H50L54 72H30Z',A)+l('M24 74H60')+e(82,72,8,12,W)+l('M82 60V68M82 60q0 -16 -10 -18')+c(42,36,8,Y),
+'email':q(12,16,76,56,5,D)+q(18,22,64,44,2,LB)+q(30,30,40,28,2,W)+l('M30 31L50 46L70 31')+l('M34 84H66M50 72V84'),
+'keyboard':q(6,32,88,40,6,A)+[0,1,2,3,4,5,6].map(i=>q(12+i*11,38,8,8,2,W)).join('')+[0,1,2,3,4,5,6].map(i=>q(12+i*11,49,8,8,2,W)).join('')+q(28,60,44,7,2,W),
+'letter':q(10,26,80,52,3,'#FFF4D6')+l('M10 28L50 56L90 28M10 78L38 50M90 78L62 50')+c(50,56,6,R),
+'mobile phone':q(28,6,44,88,8,D)+q(33,14,34,66,2,LB)+c(50,87,3.4,W)+q(38,22,10,10,3,R)+q(52,22,10,10,3,Y)+q(38,38,10,10,3,G)+q(52,38,10,10,3,V),
+'smartwatch':q(36,2,28,96,6,T)+q(26,26,48,48,12,D)+q(32,32,36,36,6,LB)+tx(50,55,'9:30',13),
+'study':p('M50 34Q34 24 10 30V80Q34 74 50 84Q66 74 90 80V30Q66 24 50 34Z',W)+l('M50 34V84M18 42Q32 38 42 44M18 54Q32 50 42 56M58 44Q68 38 82 42M58 56Q68 50 82 54')+rot(35,76,20,q(72,2,8,30,1,Y)+p('M72 32H80L76 40Z',S)),
+'tablet':q(16,8,68,84,7,D)+q(22,15,56,66,2,W)+n(c(38,34,8,R)+q(26,52,48,5,2,A)+q(26,62,34,5,2,A))+c(50,87,3,W)+p('M66 34q6 -4 8 4l6 14q2 12 -10 12q-8 -2 -10 -12Z',S),
+'telephone':p('M14 40Q14 20 50 20T86 40V48H68V38Q50 34 32 38V48H14Z',R)+p('M30 44H70L82 86H18Z',R)+c(50,64,14,W)+c(50,64,5,A)+[0,1,2,3,4,5].map(i=>dot(50+9.5*Math.cos(i),64+9.5*Math.sin(i),1.5)).join(''),
+'dolphin':p('M6 54Q24 24 58 30L64 14Q74 20 74 36Q88 48 84 76L94 88Q80 88 76 84Q68 92 60 88Q74 80 72 68Q56 56 34 62L30 76Q22 72 22 60Q12 62 6 54Z',B)+dot(26,46)+l('M8 55Q18 56 26 53'),
+'jellyfish':l('M30 52q-6 14 2 22t-2 18M42 54q-6 14 2 22t0 18M56 54q6 14 -2 22t2 18M70 52q6 14 -2 22t2 18')+p('M14 52Q14 12 50 12T86 52Q78 60 70 52Q60 60 50 52Q40 60 30 52Q22 60 14 52Z',V)+dot(40,38)+dot(60,38)+smile(50,43,5),
+'lobster':l('M34 58L16 60M34 66L16 72M66 58L84 60M66 66L84 72M42 30Q36 14 24 6M58 30Q64 14 76 6')+p('M38 40Q28 36 26 28Q12 34 10 18Q18 20 20 14Q32 12 32 26L42 34ZM62 40Q72 36 74 28Q88 34 90 18Q82 20 80 14Q68 12 68 26L58 34Z',R)+p('M36 40Q50 20 64 40L62 74Q50 82 38 74Z',R)+l('M37 52H63M38 62H62')+p('M50 76L34 92Q50 98 66 92Z',R)+dot(45,38)+dot(55,38),
+'octopus':p('M26 56Q12 62 14 78Q16 90 26 86M36 62Q28 74 32 86Q36 96 44 88M64 62Q72 74 68 86Q64 96 56 88M74 56Q88 62 86 78Q84 90 74 86M28 50Q8 48 6 62M72 50Q92 48 94 62M45 64Q42 78 48 80M55 64Q58 78 52 80')+p('M24 54Q18 10 50 10T76 54Q74 68 50 68T24 54Z',O)+dot(40,42,3)+dot(60,42,3)+smile(50,50,6),
+'oyster':p('M10 56Q14 20 50 18T90 56Q70 50 50 56T10 56Z',A)+l('M50 20V48M34 24L38 50M66 24L62 50')+p('M10 58Q50 48 90 58Q84 88 50 88T10 58Z',D)+e(50,66,28,8,P)+c(50,62,8,W),
+'ray':l('M50 70Q52 84 66 96')+p('M50 12Q60 24 94 42Q70 56 60 74Q50 82 40 74Q30 56 6 42Q40 24 50 12Z',T)+dot(43,28)+dot(57,28)+l('M42 48q8 6 16 0')+c(28,42,3,Y)+c(72,42,3,Y),
+'seahorse':p('M44 24Q40 10 54 8L58 2L62 9Q76 14 72 30Q84 46 72 62Q62 74 60 82Q58 96 44 94Q34 90 40 82Q46 82 46 86Q52 84 48 74Q40 58 50 42L24 38Q20 32 26 30Z',Y)+dot(56,22)+p('M74 40Q86 42 84 54Q76 56 72 52Z',O)+l('M56 48H68M54 58H68M54 66H64'),
+'seal':p('M8 84Q20 78 34 80Q28 66 34 42Q32 18 52 16Q74 18 70 42Q88 64 88 84Q76 90 34 88Q18 92 8 84Z',A)+dot(44,34,3)+dot(60,34,3)+e(52,42,5,3.6,K)+l('M36 44L24 42M36 48L25 50M68 44L80 42M68 48L79 50M46 48q6 5 12 0')+p('M40 68L30 86L48 82Z',D),
+'shark':p('M4 52Q30 28 56 32L62 10Q74 20 74 38L84 46L96 30Q96 54 90 72L80 60Q58 76 28 68L30 60Q18 62 4 52Z',D)+p('M4 53Q18 52 34 56L30 66Q14 64 4 53Z',W)+l('M12 54l3 5l3 -5l3 5l3 -5l3 6')+dot(26,44,3)+l('M46 44v12M52 44v12'),
+'squid':l('M38 60Q28 72 32 90M44 62Q38 76 42 94M50 62V94M56 62Q62 76 58 94M62 60Q72 72 68 90M36 58Q14 70 18 90M64 58Q86 70 82 90')+p('M50 4Q66 18 66 34L78 28Q74 42 66 44L64 58Q50 68 36 58L34 44Q26 42 22 28L34 34Q34 18 50 4Z',P)+c(43,48,5,W)+c(57,48,5,W)+dot(43,48)+dot(57,48),
+'turtle':p('M24 66L12 84L30 82ZM64 68L74 88L54 80Z',G)+p('M70 52Q74 34 88 38Q98 44 92 56Q84 64 72 62Z',G)+p('M12 64Q14 26 44 26T76 64Q44 74 12 64Z',T)+p('M44 34L56 44L52 58H36L32 44Z',G)+l('M32 44L20 48M56 44L68 48M36 58L32 67M52 58L58 66')+dot(86,46),
+'whale':p('M6 56Q8 28 44 28Q72 28 76 56Q86 54 84 40Q74 38 72 28Q84 26 88 34Q92 26 100 28Q100 40 92 42Q94 82 50 82Q8 82 6 56Z',B)+p('M7 62Q28 72 60 64Q56 82 40 81Q10 80 7 62Z',W)+dot(24,52,3)+l('M36 22Q34 8 24 10M40 22Q42 8 52 10'),
+'camel':p('M20 40Q12 40 8 34Q10 24 22 26Q30 28 30 44Q34 54 42 48Q46 24 58 24Q68 26 72 44Q86 48 84 66V92H76V72L70 66H44L40 72V92H32V66Q20 58 20 40Z',Y)+dot(18,32)+l('M84 56q6 6 4 14M8 36h8')+p('M46 40Q58 32 70 42L68 52Q58 48 46 50Z',R),
+'gorilla':c(18,48,8,D)+c(82,48,8,D)+p('M18 60Q14 12 50 12T82 60Q82 90 50 90T18 60Z',D)+p('M28 48Q30 32 50 40Q70 32 72 48Q76 80 50 82Q24 80 28 48Z','#C9B8B0')+dot(40,50,3)+dot(60,50,3)+l('M46 60h1M53 60h1M38 70q12 8 24 0'),
+'koala':c(20,36,16,A)+c(80,36,16,A)+n(c(20,37,8,P)+c(80,37,8,P))+c(50,54,32,A)+dot(38,48,3)+dot(62,48,3)+e(50,60,8,12,D)+l('M42 76q8 6 16 0'),
+'lion':star(50,50,46,O,14,.8)+c(50,52,27,Y)+dot(40,48,3)+dot(60,48,3)+p('M44 56H56L50 63Z',K)+l('M50 63q-4 8 -11 5M50 63q4 8 11 5M30 60l-8 -2M30 65l-8 2M70 60l8 -2M70 65l8 2'),
+'panda':c(22,24,13,D)+c(78,24,13,D)+c(50,54,36,W)+n(rot(20,36,50,e(36,50,8,11,D))+rot(-20,64,50,e(64,50,8,11,D))+c(37,49,3,W)+c(63,49,3,W))+e(50,63,5,3.6,K)+l('M50 67v4M42 73q8 6 16 0'),
+'parrot':p('M56 70L66 96L52 92L46 98L44 72Z',B)+p('M34 34Q34 8 56 10Q78 14 74 44Q72 76 50 80Q28 74 34 34Z',R)+p('M60 40Q78 44 74 66Q66 78 54 72Q50 54 60 40Z',G)+l('M58 52q8 2 14 0M57 62q8 2 13 0')+c(46,28,8,W)+dot(45,28,3)+p('M36 26Q18 26 24 44Q30 42 36 40Z',Y)+l('M20 82H82'),
+'polar bear':p('M6 40Q8 28 22 28Q26 18 34 28Q72 26 88 40Q96 60 90 90H76L72 72H50L46 90H32L30 64Q14 60 6 40Z',W)+dot(20,38)+e(8,41,3.6,3,K)+l('M12 48q6 3 10 0')+n(p('M2 90H98V97H2Z',LB)),
+'rhino':p('M6 58L10 30Q16 34 20 46L26 50L28 36L36 42Q60 28 84 42Q94 54 90 88H78L74 70H52L48 88H36L34 68Q18 76 6 58Z',A)+dot(26,56)+p('M7 55L10 28L19 46Z',W)+l('M90 54q6 8 2 18M10 63q6 2 10 -1'),
+'cold':face(N,p('M40 62Q50 54 60 62L64 76H36Z',W)+n(''),n(e(50,58,6,5,R)),l('M34 50h10M56 50h10')),
+'headache':face(R,sad(50,66),p('M8 8L20 18L14 22L26 32M92 8L80 18L86 22L74 32')+star(50,8,8,Y),l('M35 47l8 4l-8 3M65 47l-8 4l8 3')),
+'sore throat':face(D,e(50,66,5,4,K),q(34,78,32,14,6,R)+l('M40 82l4 6M50 82v7M60 82l-4 6'),l('M35 50h9M56 50h9')),
+'stomach ache':c(50,20,14,S)+p('M36 18Q36 4 50 4T64 18Q50 10 36 18Z',N)+dot(45,20,2)+dot(55,20,2)+l('M45 28q5 -4 10 0')+p('M30 42Q50 30 70 42L74 92H26Z',T)+star(50,64,15,R,8,.6)+l('M30 46Q18 62 38 68M70 46Q82 62 62 68'),
+'high temperature':face(O,sad(50,66),n(e(35,60,5,3.6,R)+e(65,60,5,3.6,R))+rot(-40,70,66,q(56,62,30,6,3,W)+n(q(57,63.5,18,3,1,R)))+l('M20 12q4 -4 0 -8M50 9q4 -4 0 -8M80 12q4 -4 0 -8'),l('M35 50h9M56 50h9')),
+'toothache':p('M24 32Q22 12 40 14Q50 20 60 14Q78 12 76 32Q76 48 68 58Q66 88 58 88Q52 84 50 66Q48 84 42 88Q34 88 32 58Q24 48 24 32Z',W)+n(c(60,34,7,D))+l('M8 20l8 6M6 40h9M92 20l-8 6M94 40h-9M40 42q4 -4 8 0'),
+'runny nose':face(Y,l('M43 70h14'),p('M46 60q-4 10 2 11q4 -2 1 -11Z',B)+q(66,66,24,22,3,W)+l('M72 74h12')),
+'earache':p('M34 60Q18 46 24 28Q32 8 54 10Q78 14 76 40Q74 54 62 62Q60 88 46 88Q34 86 34 70',S)+l('M38 38Q38 22 54 24Q66 28 62 42Q56 48 50 48Q46 56 54 60')+p('M86 14L78 28H88L80 44',Y)+l('M10 60l10 -4M10 74l12 -6'),
+'cough':face(D,e(52,66,9,7,K),l('M82 60h14M82 68l12 6M82 52l12 -6')+p('M60 74q14 -4 18 8q-6 10 -18 6Z',S),l('M34 52l9 -3M57 49l9 3')),
+'rash':p('M30 96V46Q30 38 24 26Q22 16 30 18L38 34V12Q42 4 48 12V32V8Q54 2 58 8V34L62 14Q68 8 72 16L68 46V96Z',S)+n([[40,48],[54,44],[46,60],[60,58],[40,74],[54,72],[62,82],[46,88]].map(z=>c(z[0],z[1],3.6,R)).join('')),
+'dizzy':face(V,l('M40 68q5 -5 10 0t10 0'),l('M18 14Q50 -4 82 14')+star(16,18,8,Y)+star(50,6,7,Y)+star(84,18,8,Y),l('M44 50a4 4 0 1 0 -5 4a6 6 0 1 0 -4 -8M64 50a4 4 0 1 0 -5 4a6 6 0 1 0 -4 -8')),
+'sick':face(N,l('M41 68q4 -5 9 0t9 0'),n(e(34,60,4,3,G)+e(66,60,4,3,G))+p('M26 84H74L68 98H32Z',B),l('M35 47q4 4 9 0M56 47q4 4 9 0'),'#CFE0A8'),
+'healthy':p('M50 32Q30 18 20 38Q14 66 38 88Q46 90 50 86Q54 90 62 88Q86 66 80 38Q70 18 50 32Z',R)+l('M50 32Q48 20 54 12')+p('M54 18Q66 4 78 14Q70 26 54 18Z',G)+l('M36 58l10 10l18 -22'),
+'unhealthy':c(42,52,32,O)+p('M12 48Q14 20 42 20T72 48Q66 60 58 52Q50 66 42 56Q32 66 26 54Q16 60 12 48Z',P)+c(42,50,10,'#eef7f3')+l('M26 36l5 3M40 28v5M56 34l-4 4M62 46l-5 1M24 48l5 -1')+c(80,74,16,R)+l('M73 67L87 81M87 67L73 81'),
+'fit':kid(50,22,R,N,p('M40 40Q22 44 20 26M60 40Q78 44 80 26')+c(20,22,6,S)+c(80,22,6,S),l('M45 58L40 92M55 58L60 92'))+star(50,46,6,Y),
+'unfit':p('M10 60Q10 46 22 48V66H78V48Q90 46 90 60V84H10Z',T)+p('M28 48Q50 38 72 48V68H28Z',O)+c(50,28,13,S)+p('M37 26Q38 13 50 14T63 26Q50 18 37 26Z',N)+l('M43 29h5M52 29h5M46 36q4 -3 8 0')+p('M68 20q6 8 0 10q-6 -2 0 -10Z',B)+l('M18 84v8M82 84v8'),
+'do exercise':c(26,72,18,W)+c(76,72,18,W)+l('M26 72L42 46H66L76 72H50L42 46M50 72L68 44M64 36h10')+c(56,16,9,S)+p('M46 14Q50 2 64 8L66 14Z',R)+l('M54 26L44 46M56 28L68 38'),
+'relax':p('M8 30V88M92 30V88M8 40Q50 96 92 40',Y)+c(32,46,10,S)+l('M28 45h3M34 46h3M31 51q2 2 4 0')+p('M42 54Q60 66 76 54L72 48Q58 56 44 46Z',V)+c(76,14,9,O),
+'balanced diet':c(50,50,42,W)+p('M50 50V14A36 36 0 0 1 86 50Z',G)+p('M50 50H86A36 36 0 0 1 50 86Z',Y)+p('M50 50V86A36 36 0 0 1 14 50Z',R)+p('M50 50H14A36 36 0 0 1 50 14Z',N)+n(c(66,34,6,W)+c(66,66,6,W)+c(34,66,6,W)+c(34,34,6,W)),
+'junk food':p('M10 44Q10 18 34 18T58 44Z',O)+q(8,44,52,8,3,G)+q(10,52,48,10,3,N)+p('M10 62H58V70Q56 78 48 78H20Q12 78 10 70Z',O)+p('M66 44L64 10H70L71 44M74 44V6H80V44M83 44L86 12H92L88 44',Y)+p('M62 44H94L88 90H68Z',R),
+'bus station':q(10,34,68,42,6,Y)+q(16,40,16,14,2,LB)+q(36,40,16,14,2,LB)+q(56,40,16,30,2,LB)+c(26,78,8,D)+c(60,78,8,D)+l('M88 20V88')+q(80,8,16,18,3,B)+tx(88,22,'B',13,W),
+'cave':p('M2 90L22 32L44 12L70 20L98 90Z',A)+p('M30 90Q28 48 50 46T72 90Z',K)+n(p('M42 60q4 -5 8 0q4 -5 8 0q-4 0 -5 4l-3 -3l-3 3q-1 -4 -5 -4Z',V)),
+'coast':n(q(4,10,92,80,6,LB))+p('M4 46Q30 40 50 50T96 48V84Q96 90 90 90H10Q4 90 4 84Z',B)+p('M4 60Q34 58 46 74T64 90H10Q4 90 4 84Z',Y)+l('M22 74V48')+p('M6 50Q22 28 40 50Z',R)+c(78,26,8,O),
+'field':n(q(4,12,92,40,4,LB))+p('M4 46H96V88H4Z',G)+l('M50 46V88M34 46L16 88M66 46L84 88')+[14,32,68,86].map(x=>l(`M${x} 46V32`)+e(x,28,4,8,Y)).join(''),
+'stream':p('M4 14H96V90H4Z','#A9DB9C')+p('M46 14Q70 30 46 48T40 90H66Q56 70 72 54T62 14Z',B)+e(24,40,10,7,A)+e(82,72,9,6,A)+l('M20 70l3 -8l3 8M82 34l3 -8l3 8'),
+'desert':n(q(4,12,92,76,6,'#FFE6B8'))+c(74,28,10,O)+p('M4 66Q28 40 54 64Q74 48 96 62V88H4Z',Y)+p('M24 70V40Q28 34 32 40V70ZM24 56H16V46M32 52H40V42',G),
+'jungle':n(q(4,8,92,84,6,LG))+q(20,34,9,56,3,N)+q(68,30,10,60,3,N)+p('M4 38Q6 10 26 14Q48 10 46 38Q24 48 4 38Z',G)+p('M50 34Q50 6 74 10Q98 10 96 36Q74 46 50 34Z',T)+p('M30 90Q34 64 48 70Q62 62 66 90Z',G)+l('M46 38q2 14 -4 24')+c(48,82,3,R),
+'ocean':n(q(4,10,92,80,6,LB))+p('M4 44Q16 34 28 44T52 44T76 44T96 42V86Q96 90 90 90H10Q4 90 4 86Z',B)+l('M14 60q7 -6 14 0t14 0M50 62q7 -6 14 0t14 0M24 76q7 -6 14 0t14 0'),
+'countryside':n(q(4,10,92,60,6,LB))+p('M4 60Q30 40 54 58Q76 42 96 56V90H4Z',G)+q(56,46,24,24,0,R)+p('M52 48L68 32L84 48Z',N)+q(64,56,8,14,0,W)+q(23,46,6,20,0,N)+c(26,36,14,T)+l('M4 80H96M14 74v12M34 74v12M54 74v12M74 74v12'),
+'mountain':p('M2 88L38 22L56 54L68 38L98 88Z',V)+p('M38 22L26 44L34 40L40 48L48 40Z',W)+p('M68 38L60 50L68 48L76 52Z',W),
+'theatre':p('M8 36L50 10L92 36Z',R)+q(12,36,76,8,0,W)+[18,36,56,74].map(x=>q(x,44,8,36,0,'#FFF4D6')).join('')+q(6,80,88,10,0,W)+p('M44 26q6 4 12 0v6q-6 6 -12 0Z',Y),
+'zoo':p('M8 90V34Q50 -4 92 34V90',W)+q(8,40,84,50,0,LG)+c(50,64,15,Y)+c(39,52,5,Y)+c(61,52,5,Y)+dot(45,62)+dot(55,62)+smile(50,67,5)+l('M20 40V90M34 40V90M66 40V90M80 40V90')+tx(50,33,'ZOO',16),
+'landscape':frame(paint.land),'seascape':frame(paint.seaP),'cityscape':frame(paint.city),
+'foreground':frame(n(q(14,22,72,56,0,'#E4E7EE'))+p('M60 50l8 -10l8 10Z',W)+c(38,58,15,G)+q(35,66,7,12,0,N))+p('M38 96V82M32 88L38 82L44 88',R),
+'background':frame(n(q(14,22,72,56,0,'#E4E7EE'))+p('M54 52L68 30L82 52Z',V)+p('M20 78V66q10 -8 20 0V78Z',W))+p('M68 4V24M62 18L68 25L74 18',R),
+'stage':q(6,66,88,18,2,N)+l('M6 74H94')+p('M10 10H90V22Q50 32 10 22Z',R)+p('M10 20Q26 44 12 66H6V10H14ZM90 20Q74 44 88 66H94V10H86Z',R)+n(p('M50 24L68 66H32Z','#FFF0B0'))+l('M50 60V40M44 40q6 -6 12 0'),
+'curtain':q(4,8,92,8,3,N)+p('M8 16H50Q50 50 38 90H8Z',R)+p('M92 16H50Q50 50 62 90H92Z',R)+l('M20 16Q22 54 16 90M34 16Q36 54 27 90M80 16Q78 54 84 90M66 16Q64 54 73 90')+q(10,58,30,6,3,Y)+q(60,58,30,6,3,Y),
+'audience':seat(22,26,T)+seat(50,26,R)+seat(78,26,V)+seat(34,58,Y)+seat(66,58,B)+q(8,82,84,10,4,N),
+'cast':kid(22,34,R,N)+kid(78,34,T,O)+kid(50,28,Y,D)+p('M40 18L38 6L45 11L50 3L55 11L62 6L60 18Z',Y)+l('M10 78H90M32 52L40 46M60 46L68 52'),
+'director':c(40,28,14,S)+p('M24 24Q26 10 40 10T56 24L64 26H24Z',D)+dot(42,28)+l('M46 36h6')+p('M22 90Q22 46 40 46T60 90Z',B)+p('M56 44L88 28V62L56 52Z',O)+l('M92 34l5 -3M93 45h6M92 56l5 3'),
+'costumes':p('M34 22L12 38L20 52L30 46L22 90H78L70 46L80 52L88 38L66 22Q50 34 34 22Z',V)+star(50,60,12,Y)+p('M38 14L34 2L43 8L50 0L57 8L66 2L62 14Z',Y),
+'backstage':q(8,8,84,80,3,D)+q(18,18,34,42,3,LB)+[22,35,48].map(x=>c(x,14,3.6,Y)+c(x,64,3.6,Y)).join('')+l('M60 24H88M66 24V30M80 24V30')+p('M60 34L66 30L72 34L74 62H58Z',R)+p('M74 34L80 30L86 34L88 58H73Z',T)+q(14,72,46,6,0,N),
+'lighting':n(p('M30 40L6 94H52ZM70 40L48 94H94Z','#FFF0A8'))+l('M6 12H94')+rot(18,30,28,q(20,14,20,26,4,D)+q(18,36,24,6,2,Y))+rot(-18,70,28,q(60,14,20,26,4,D)+q(58,36,24,6,2,Y)),
+'props':q(10,52,80,38,4,N)+l('M10 64H90')+p('M20 52L16 24L26 34L34 18L42 34L52 24L48 52Z',Y)+rot(30,72,34,q(68,6,8,34,2,A)+q(60,38,24,6,2,R)+q(69,44,6,12,2,K)),
+'scenery':n(q(8,8,84,70,0,LB))+q(8,8,84,70,2)+p('M8 60Q30 40 50 58Q70 42 92 56V78H8Z',G)+q(28,30,30,34,0,A)+p('M28 30V20H34V26H40V20H46V26H52V20H58V30Z',A)+p('M38 64V52Q43 44 48 52V64Z',K)+c(76,24,8,Y)+l('M20 78L12 94M80 78L88 94'),
+'cheer':kid(50,36,O,N,l('M42 54L24 26M58 54L76 26')+c(24,22,5,S)+c(76,22,5,S),l('M45 72L38 92M55 72L62 92'))+l('M50 8V2M34 12L30 6M66 12L70 6')+star(12,40,7,Y)+star(88,40,7,R),
+'act':p('M8 18Q30 28 52 18Q56 58 30 66Q4 58 8 18Z',Y)+l('M18 34q4 -4 8 0M34 34q4 -4 8 0')+p('M18 44Q30 60 42 44Z',W)+p('M50 42Q72 52 92 40Q98 82 74 92Q50 86 50 60Z',B)+l('M60 60q4 4 8 0M76 60q4 4 8 0M64 78q8 -8 16 0'),
+'classical music':p('M42 44Q30 40 30 52Q34 58 30 66Q26 84 48 86Q70 84 66 66Q62 58 66 52Q66 40 54 44Z',O)+q(45,8,6,42,2,N)+l('M46 40V78M50 40V78M42 58h12')+l('M36 60q4 4 0 8M60 60q-4 4 0 8M84 10L70 88'),
+'country music':rot(35,50,50,q(46,2,8,46,2,N)+p('M36 48Q30 56 36 62Q28 74 36 86Q50 94 64 86Q72 74 64 62Q70 56 64 48Q50 42 36 48Z',Y)+c(50,64,7,K)+l('M50 6V80'))+p('M4 26Q22 34 40 26Q36 20 31 20L28 8Q22 12 16 8L13 20Q8 20 4 26Z',N),
+'comic':rot(-6,50,50,q(18,8,64,84,3,W)+q(24,14,24,32,1,Y)+q(52,14,24,32,1,LB)+q(24,51,52,34,1,P)+c(36,30,6,S)+star(64,30,9,R,8,.6)+p('M32 60h28v12H46l-6 7v-7h-8Z',W)),
+'concert':q(4,74,92,14,2,N)+c(50,24,11,S)+p('M39 22Q40 10 50 10T61 22Z',D)+q(40,36,20,30,6,R)+l('M44 66V74M56 66V74')+l('M70 74V34L64 28')+c(63,27,4,D)+l('M58 42L66 34')+q(8,40,18,34,2,D)+c(17,50,5,A)+c(17,64,6,A)+l('M84 18V34M84 18L94 14V30')+c(81,35,3.6,K)+c(91,31,3.6,K),
+'festival':p('M12 88L20 48L50 24L80 48L88 88Z',Y)+p('M38 88L42 38L50 24L58 38L62 88Z',R)+l('M50 24V8')+p('M50 8L68 13L50 18Z',T)+l('M2 22Q24 38 44 20M56 20Q78 38 98 22')+[12,26,74,88].map((x,i)=>p(`M${x-4} ${28}h8l-4 9Z`,[B,G,V,O][i])).join(''),
+'musical':kid(34,34,V,O,l('M42 52L58 40M26 52L12 42'),l('M30 68L20 90M40 68L50 86'))+l('M70 16V42M70 16L88 11V36')+e(66,43,5,4,K)+e(84,37,5,4,K)+l('M4 93H96')+l('M66 78V60M66 60L78 57')+e(63,79,4,3.4,K),
+'poem':p('M20 10H72Q80 10 80 18V90H28Q20 90 20 82Z','#FFF4D6')+l('M30 26H62M30 38H70M30 50H58M30 62H68')+p('M60 74q0 -7 6 -5q6 -2 6 5q-2 6 -6 8q-4 -2 -6 -8Z',R)+p('M94 2Q76 20 72 40Q88 30 94 2Z',B),
+'puppet show':l('M22 8H78M50 2V14')+l('M28 8L30 52M72 8L70 52M50 14V26')+c(50,38,12,S)+p('M38 35Q50 12 62 35Z',R)+dot(46,38)+dot(54,38)+smile(50,42,4)+p('M40 50H60L64 72H36Z',G)+l('M40 54L30 54M60 54L70 54M44 72V86H38M56 72V86H62'),
+'cooker':mach()+q(24,38,52,42,3,D)+q(30,46,40,24,2,Y)+l('M30 42H70')+[30,43,57,70].map(x=>c(x,31,3.4,R)).join('')+q(18,16,64,10,2,A)+q(28,2,22,13,2,R)+l('M50 6H62')+l('M56 16h16'),
+'oven':q(10,14,80,74,5,A)+q(18,34,64,46,4,D)+q(24,40,52,32,2,O)+l('M22 30H78')+c(24,22,3.4,W)+c(38,22,3.4,W)+q(52,18,28,8,2,LB)+p('M34 68Q34 50 50 50T66 68Z',N)+l('M42 56l3 5M52 54l3 6'),
+'microwave':q(4,24,92,54,5,W)+q(10,31,56,40,3,D)+e(38,62,20,4,LB)+p('M28 60V46H48V60Z',R)+l('M48 50q7 0 6 5t-6 3')+q(72,31,18,9,1,G)+[74,82].map(x=>[46,54,62].map(y=>q(x,y,6,5,1,A)).join('')).join('')+l('M12 78v5M88 78v5'),
+'fridge':q(24,4,52,92,5,LB)+l('M24 34H76M32 16V28M32 42V60')+q(48,46,20,16,1,Y)+c(58,20,4,R)+l('M30 96v2M70 96v2'),
+'freezer':q(8,34,84,54,5,W)+p('M8 34L16 14H96L92 34Z',LB)+l('M50 48V74M39 54L61 68M61 54L39 68')+l('M44 50l6 4l6 -4M44 72l6 -4l6 4'),
+'kettle':p('M26 34H66L74 86H18Z',B)+p('M30 34Q46 18 62 34Z',D)+c(46,22,4,R)+p('M68 48L86 34L90 40L72 62Z',B)+l('M22 44Q2 48 8 66T20 74')+l('M88 28q-4 -6 0 -10t0 -10M96 28q-4 -6 0 -10')+l('M30 72H62'),
+'washing machine':mach()+l('M18 28H82')+c(50,58,22,A)+c(50,58,15,LB)+p('M36 60q7 -6 14 0t14 0q-2 13 -14 13t-14 -13Z',B)+c(28,19,3.6,R)+q(56,15,20,8,2,T),
+'dishwasher':q(14,8,72,46,4,W)+q(20,14,60,34,2,D)+[30,42,54,66].map(x=>e(x,34,4,11,W)).join('')+l('M22 45H78')+p('M14 54H86L94 88H6Z',A)+l('M34 76H66'),
+'toaster':q(30,10,40,40,8,N)+q(35,15,30,34,5,Y)+q(12,40,76,42,10,R)+l('M24 40H76')+l('M88 52h6v10h-6')+c(30,64,5,W)+l('M22 82v6M78 82v6'),
+'coffee machine':p('M16 8H84V28H40V74H84V92H16Z',D)+q(46,28,24,8,2,A)+l('M58 36V46')+p('M46 50H72V66Q72 74 64 74H54Q46 74 46 66Z',W)+l('M72 54q8 0 7 6t-7 5')+c(26,18,4,R)+n(e(58,18,7,4,N)),
+'vacuum cleaner':p('M8 82Q8 52 34 52T62 82Z',R)+c(20,84,8,D)+c(50,84,8,D)+c(34,68,7,W)+p('M46 56Q56 10 74 26L84 80')+p('M72 80H96V90H68Z',D),
+'sewing machine':q(4,76,92,14,3,N)+p('M14 76V26Q14 18 24 18H84V48H70V36H38V76Z',T)+l('M77 48V70M70 72H84')+c(92,30,7,A)+q(48,8,12,10,2,R)+l('M54 8Q70 0 77 18')+p('M44 76Q60 66 90 76Z',P),
+'cotton':l('M50 92V60M50 76L30 66')+p('M30 66L22 56L36 58Z',G)+p('M50 62L28 52L40 64ZM50 62L72 52L60 64Z',N)+c(36,42,15,W)+c(64,42,15,W)+c(50,30,16,W)+c(50,48,13,W),
+'leather':q(10,34,80,50,8,N)+l('M34 34V22Q34 14 42 14H58Q66 14 66 22V34')+p('M10 42Q50 70 90 42',N)+q(43,52,14,12,2,Y)+l('M16 78H84'),
+'metal':c(28,34,18,A)+c(28,34,7,W)+p('M42 42L88 78V90H76L74 80L64 78L62 68L52 66L36 50Z',A),
+'paper':rot(-6,50,50,q(20,10,56,78,2,W))+rot(5,50,50,q(24,10,56,78,2,W)+l('M34 28H68M34 40H68M34 52H68M34 64H56')),
+'plastic':p('M40 8H60V20Q72 28 72 42V86Q72 94 64 94H36Q28 94 28 86V42Q28 28 40 20Z',LB)+q(38,4,24,10,2,B)+n(q(29,50,42,20,0,T))+l('M28 50H72M28 70H72'),
+'rubber':c(50,50,42,D)+c(50,50,24,A)+c(50,50,8,W)+[0,45,90,135,180,225,270,315].map(a=>rot(a,50,50,l('M46 9L50 18L54 9'))).join(''),
+'silver':c(38,56,28,A)+c(38,56,20,W)+tx(38,64,'5',22,D)+c(72,34,20,A)+c(72,34,13,W)+l('M8 20l6 6M14 12v8')+star(90,72,8,W,4,.35),
+'gold':p('M4 86L14 60H42L52 86ZM48 86L58 60H86L96 86Z',Y)+p('M26 58L36 32H64L74 58Z',Y)+star(84,24,12,W,4,.35)+star(16,30,8,W,4,.35),
+'Jordan':flag(h3(K,W,G)+`<path d="M0 0L42 28L0 56Z" fill="${R}"/>`+star(14,28,5,W,7,.5)),
+'Egypt':flag(h3(R,W,K)+p('M42 21l5 4l5 -2l-3 8l-4 4h-6l-4 -4l-3 -8l5 2Z','#C9962B')),
+'Morocco':flag('<rect width="84" height="56" fill="#C8313E"/>')+`<g transform="translate(8 20)" >`+`<path d="M42 14L50.2 39.3L28.7 23.7H55.3L33.8 39.3Z" fill="none" stroke="#1E7A46" stroke-width="3"/></g>`,
+'Italy':flag(v3(G,W,R)),
+'Portugal':flag(`<rect width="34" height="56" fill="#2E8B57"/><rect x="34" width="50" height="56" fill="${R}"/>`+c(34,28,11,Y)+p('M28 22H40V30Q40 36 34 37Q28 36 28 30Z',W)+n(c(34,28,3,B))),
+'Japan':flag(`<rect width="84" height="56" fill="#fff"/>`+c(42,28,16,'#D8344A')),
+'China':flag(`<rect width="84" height="56" fill="#DE3B3B"/>`+star(16,16,9,Y)+star(31,6,3.4,Y)+star(37,13,3.4,Y)+star(37,22,3.4,Y)+star(31,29,3.4,Y)),
+'India':flag(h3(O,W,G)+`<circle cx="42" cy="28" r="7.5" fill="none" stroke="#27408B" stroke-width="1.6"/>`+[0,30,60,90,120,150].map(a=>`<path d="M42 20.5V35.5" transform="rotate(${a} 42 28)" stroke="#27408B" stroke-width="1"/>`).join('')),
+'Canada':flag(`<rect width="84" height="56" fill="#fff"/><rect width="21" height="56" fill="${R}"/><rect x="63" width="21" height="56" fill="${R}"/>`+p('M42 10L46 18L51 16L49 26L57 21L58 26L63 27L55 35L56 38L44 37V46H40V37L28 38L29 35L21 27L26 26L27 21L35 26L33 16L38 18Z',R)),
+'Mexico':flag(v3('#2E8B57',W,R)+c(42,28,8,N)+p('M34 33q8 8 16 0',G)),
+'Brazil':flag(`<rect width="84" height="56" fill="#2E9E57"/>`+p('M42 6L76 28L42 50L8 28Z',Y)+c(42,28,12,'#2B4C9B')+p('M31 25Q42 22 53 32L52 34Q42 26 30 28Z',W)),
+'Argentina':flag(h3('#8CC8EE',W,'#8CC8EE')+star(42,28,8,Y,12,.6)),
+'polar':n(q(4,10,92,80,6,LB))+p('M4 64H96V84Q96 90 90 90H10Q4 90 4 84Z',W)+p('M12 64L30 30L42 48L52 38L66 64Z',W)+l('M80 18V42M70 24L90 36M90 24L70 36M30 30L28 48L36 56'),
+'arid':n(q(4,10,92,80,6,'#FFE6B8'))+c(72,28,11,O)+p('M4 56H96V84Q96 90 90 90H10Q4 90 4 84Z',Y)+l('M10 70L26 64L34 76L50 66L62 78L80 68L94 74M34 76L30 90M62 78L66 90M26 64L30 56M80 68L76 56')+l('M22 56V38M22 46L14 40M22 44L30 36'),
+'tropical':n(q(4,10,92,80,6,LG))+p('M46 90Q52 66 46 44H54Q60 66 56 90Z',N)+p('M50 44Q30 24 12 40Q32 38 50 44ZM50 44Q70 24 88 40Q68 38 50 44ZM50 44Q42 20 24 20Q42 28 50 44ZM50 44Q58 20 76 20Q58 28 50 44Z',G)+l('M16 56l-3 9M30 62l-3 9M72 56l-3 9M86 62l-3 9'),
+'temperate':q(6,6,42,42,4,P)+q(52,6,42,42,4,Y)+q(6,52,42,42,4,O)+q(52,52,42,42,4,LB)+c(27,27,5,Y)+[0,72,144,216,288].map(a=>rot(a,27,27,c(27,16,5,W))).join('')+c(73,27,9,O)+p('M18 82Q18 62 36 62Q38 80 18 82Z',R)+l('M18 82L30 70M73 60V86M62 67L84 79M84 67L62 79'),
+'continent':c(50,50,42,B)+p('M44 16Q60 10 70 20Q66 30 72 38Q64 60 54 78Q44 66 44 52Q28 50 28 36Q32 22 44 16Z',G)+p('M12 50Q20 56 22 68L18 72Q8 64 12 50Z',G),
+'climate':c(34,34,15,Y)+l('M34 8V13M12 34H7M16 16L19 19M52 16L49 19')+p('M28 66Q16 64 18 52Q22 42 34 46Q42 30 58 38Q70 34 74 46Q90 48 86 60Q82 68 72 66Z',W)+p('M34 74l-4 10M50 74l-4 10M66 74l-4 10'),
+'volunteer':kid(50,26,G,N,l('M42 44L22 58M58 44L78 58'),l('M45 60V90M55 60V90'))+p('M50 46q-1 -6 5 -4q6 0 3 6q-2 4 -8 7q-6 -3 -8 -7q-3 -6 3 -6q6 -2 5 4Z',R)+q(8,58,22,24,2,Y)+l('M80 56V90M72 90L74 74H86L88 90Z'),
+'community':q(6,46,24,30,0,Y)+p('M2 48L18 32L34 48Z',R)+q(66,46,28,30,0,LB)+p('M62 48L80 30L98 48Z',V)+q(14,58,8,18,0,N)+q(76,58,8,18,0,N)+seat(38,58,T)+seat(62,58,O)+seat(50,66,G),
+'charity centre':q(12,38,76,50,0,'#FFF4D6')+p('M6 40L50 12L94 40Z',T)+p('M50 58q-2 -12 9 -9q10 3 4 13q-4 6 -13 12q-9 -6 -13 -12q-6 -10 4 -13q11 -3 9 9Z',R)+q(18,50,12,14,0,LB)+q(70,50,12,14,0,LB)+l('M44 88V78H56V88'),
+'litter':n(q(4,70,92,22,6,G))+rot(76,26,70,q(18,54,14,32,3,B)+q(22,44,6,10,1,W))+p('M52 84L55 60L63 65L72 56L82 84Z',W)+l('M60 70l6 4M68 66l5 8')+rot(-14,48,44,q(38,30,20,28,2,R)+l('M38 38H58M48 30V20L58 14')),
+'heritage':p('M16 90V30Q50 6 84 30V90Z',O)+[24,40,54,70].map(x=>q(x,48,6,42,0,'#FFE0B8')).join('')+q(20,40,60,8,0,'#FFE0B8')+p('M20 40L50 24L80 40Z','#FFE0B8')+q(45,62,10,28,0,K),
+'monument':q(14,80,72,10,0,A)+q(24,72,52,8,0,W)+[28,45,62].map(x=>q(x,28,10,44,0,W)).join('')+q(22,18,56,10,0,A)+l('M33 34V66M50 34V66M67 34V66'),
+'grateful':face(O,smile(50,60,10),p('M50 84q-2 -10 7 -8q9 2 4 11q-4 6 -11 10q-7 -4 -11 -10q-5 -9 4 -11q9 -2 7 8Z',R),l('M34 50q5 -5 10 0M56 50q5 -5 10 0')),
+'celebrate':p('M10 92L34 40L62 70Z',Y)+l('M22 66L40 82M29 52L52 76')+l('M46 40Q44 24 54 14M56 48Q70 44 74 28M62 58Q78 60 90 50')+star(78,14,8,R)+c(30,20,4,T)+c(90,34,4,V)+c(62,20,4,G)+q(80,66,8,8,1,B),
+'clean-up':p('M26 38Q50 30 74 38Q90 92 50 92T26 38Z',G)+p('M34 36Q40 22 50 28Q60 22 66 36Z',G)+l('M40 54q10 5 20 0')+l('M92 10L78 60')+p('M70 60L86 64L80 84L64 78Z',Y)+star(14,24,8,W,4,.35)+star(16,60,6,W,4,.35),
+'archaeological site':n(q(4,54,92,38,4,Y))+p('M4 54H34L42 74H64L72 54H96',N)+q(10,26,10,28,0,W)+q(24,36,10,18,0,W)+l('M8 26H22')+p('M48 74Q44 62 50 60H58Q64 62 60 74Z',O)+l('M86 14L72 48')+p('M68 46L78 50L72 64Q64 58 68 46Z',A)};
+const ROSE=R;
+const svg=(s,cl='')=>`<svg viewBox="0 0 100 100" class="${cl}" aria-hidden="true" focusable="false"><g stroke="${K}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${s}</g></svg>`;
+/* الشخصيات: هدهد وسلحفاة وقطة رمال وروبوت وجمل سائق */
+const CHAR={
+hudhud:p('M52 34L44 4L52 12L56 2L62 12L70 3L70 14L80 8L72 36Z',O)+n(c(48,8,3,K)+c(57,6,3,K)+c(70,7,3,K))+p('M60 40L98 50L62 48Z',D)+p('M40 44Q40 28 56 28T70 44Q72 58 66 74Q56 88 38 84L10 92L24 72Q34 62 40 44Z',O)+p('M46 56Q28 60 18 84Q42 84 54 70Z',K)+l('M28 72l12 8M36 63l12 10')+n(p('M31 68l12 10l-4 3l-12 -9ZM39 60l12 11l-3 3l-13 -11Z',W))+c(58,40,4.6,W)+dot(59,40,2.6)+l('M48 86V95M56 84V94M44 96h8M53 95h8'),
+sulh:p('M20 70L14 88H28L32 74ZM60 72L62 90H76L72 72Z',G)+p('M70 58Q72 36 86 38Q98 42 95 56Q90 66 74 68Z',G)+p('M8 70Q10 30 42 30T78 70Q42 80 8 70Z',O)+p('M42 38L56 48L50 64H34L28 48Z',Y)+l('M28 48L14 54M56 48L72 54M34 64L30 74M50 64L55 74')+c(85,48,4.4,W)+dot(86,48,2.4)+l('M84 58q5 2 9 -1')+p('M68 68q8 8 16 0l-2 9q-6 4 -12 0Z',R),
+ramla:p('M22 44L10 6L42 24ZM78 44L90 6L58 24Z','#F3CB8B')+n(p('M22 34L17 16L32 26ZM78 34L83 16L68 26Z',P))+p('M16 52Q18 22 50 22T84 52Q84 82 50 82T16 52Z','#F3CB8B')+p('M28 62Q50 50 72 62Q70 80 50 80T28 62Z',W)+c(36,48,6,Y)+dot(36,48,3.4)+c(64,48,6,Y)+dot(64,48,3.4)+p('M46 60H54L50 65Z',R)+l('M50 65q-4 6 -9 3M50 65q4 6 9 3M24 58L8 55M24 64L9 67M76 58L92 55M76 64L91 67')+l('M42 26l2 8M50 24v9M58 26l-2 8'),
+zumb:l('M50 14V6')+c(50,5,4,R)+q(24,14,52,36,14,T)+q(32,22,36,18,9,W)+c(42,31,4,K)+c(58,31,4,K)+q(18,54,64,34,10,Y)+l('M44 50V54M56 50V54M18 62Q4 62 8 78M82 62Q96 62 92 78M34 88V96M66 88V96')+c(50,71,9,W)+l('M50 71L55 66'),
+sanam:p('M26 60Q10 58 10 44Q12 34 30 34Q34 18 54 20Q74 22 72 48Q74 74 86 96H44Q50 74 42 62Z',Y)+p('M34 24Q30 6 54 6Q76 8 74 26Z',B)+p('M28 24H76V30H28Z',K)+c(44,40,4.6,W)+dot(43,40,2.6)+l('M12 50q8 5 16 1M16 42h1')+p('M66 30Q78 26 78 38Q72 44 66 40Z',Y)+p('M46 76Q62 84 78 74L82 84Q64 94 45 86Z',R)};
+
+(()=>{'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<bdi class="en">$1</bdi>').replace(/\*\*([^*]+)\*\*/g,(m,x)=>/[a-z]/i.test(x)?`<bdi class="en">${x}</bdi>`:`<strong>${x}</strong>`);
+const en=s=>`<bdi class="en">${esc(s)}</bdi>`;
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* المحتوى */
+const DB={};
+for(const [u] of UNITS){
+ DB[u]={words:WORDS_RAW[u].split('\n').map(l=>{const [w,ar,g,d,x]=l.split('|');return{w,ar,g,d:d.replace(/\*/g,''),k:d.split('*')[1],x:x.split(',').filter(Boolean),key:`w:${u}:${w}`,u}}),
+ fix:G_RAW[u].split('\n').map((l,i)=>{const [lv,s,a,b,c,r,e]=l.split('|');return{lv:+lv,s,a,o:[a,b,c],h:RULES[r],e,key:`g:${u}:${i}`,u}}),
+ train:T_RAW[u].split('\n').map((l,i)=>{const [lv,s,ar,r]=l.split('|');return{lv:+lv,t:s.split(' ').map(x=>x.replace(/_/g,' ')),ar,r:ORDER[r],key:`t:${u}:${i}`,u}}),spy:[]};
+ let T;D_RAW[u].split('\n').forEach((l,i)=>{const f=l.split('|');if(f[0]=='T')T={lv:+f[1],title:f[2],text:f[3]};else if(f[0]=='L')DB[u].spy.push({lv:+f[1],text:f[2],q:f[3],a:f[4],o:f.slice(4,7),k:f[7],e:f[8],key:`d:${u}:${i}`,u});else DB[u].spy.push({...T,read:1,q:f[1],a:f[2],o:f.slice(2,5),k:f[5],e:f[6],key:`d:${u}:${i}`,u})})}
+const GAMES={shop:{n:'دكان الكلمات',d:'معنى الكلمة',c:'#FFBE2E',ch:'hudhud'},bridge:{n:'جسر الحروف',d:'الإملاء',c:'#5CC9BF',ch:'sulh'},train:{n:'قطار الجمل',d:'ترتيب الجملة',c:'#FF8E93',ch:'sanam'},fix:{n:'ورشة الروبوت',d:'القواعد',c:'#B7A2F0',ch:'zumb'},spy:{n:'المحقق الصغير',d:'استماع وقراءة',c:'#93D08A',ch:'ramla'}};
+const SK={shop:'المعنى',bridge:'الإملاء',train:'ترتيب الجملة',fix:'القواعد',listen:'الاستماع',read:'فهم النص'};
+const LV={1:'سهل',2:'متوسط',3:'صعب'},PL=['dolphin','lion','panda','parrot','turtle','koala'];
+/* الحفظ على الجهاز فقط */
+const SKEY='wadi-kalimat-g5s2';let canSave=true;
+const newP=()=>({unit:'w',level:1,stars:0,stamps:{},sk:{},rev:{},ok:{}});
+let S={v:1,count:6,sound:'all',motion:!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),cur:0,p:{}};
+try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.v===1&&o.p)S={...S,...o}}catch(e){}
+const P=()=>S.p[S.cur]||(S.p[S.cur]=newP());
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){canSave=false}};save();
+/* الصوت */
+let voice=null;const synth=window.speechSynthesis;
+const pick=()=>{if(!synth)return;let v=[];try{v=synth.getVoices().filter(x=>/^en([-_]|$)/i.test(x.lang))}catch(e){}
+ const sc=x=>(x.localService?4:0)+(/en[-_]GB/i.test(x.lang)?2:/en[-_]US/i.test(x.lang)?1:0);voice=v.sort((a,b)=>sc(b)-sc(a))[0]||null};
+let late=null;pick();if(synth){try{synth.addEventListener('voiceschanged',()=>{const had=!!voice;pick();if(!had&&voice&&late)late()})}catch(e){}}
+const canSay=()=>!!voice&&S.sound!=='off';
+let sayId=0;
+function say(t,rate=.85,fail){if(!canSay()){fail&&fail();return}
+ const id=++sayId;try{synth.cancel()}catch(e){}
+ setTimeout(()=>{if(id!==sayId)return;const u=new SpeechSynthesisUtterance(t.replace(/→|\//g,','));u.voice=voice;u.lang=voice.lang;u.rate=rate;let began=false;u.onstart=()=>began=true;
+ u.onerror=e=>{if(fail&&id===sayId&&!/interrupted|canceled/.test(e.error))fail()};window.__u=u;try{synth.speak(u)}catch(e){fail&&fail()}
+ if(fail)setTimeout(()=>{if(!began&&id===sayId)fail()},3500)},60)}
+const hush=()=>{sayId++;try{synth&&synth.cancel()}catch(e){}};
+let AC;function tone(list){if(S.sound!=='all')return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ for(const [f,t,d,ty='triangle',g=.12] of list){const o=AC.createOscillator(),a=AC.createGain();o.type=ty;o.frequency.value=f;const s=AC.currentTime+t;a.gain.setValueAtTime(0,s);a.gain.linearRampToValueAtTime(g,s+.02);a.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(a).connect(AC.destination);o.start(s);o.stop(s+d+.05)}}catch(e){}}
+const FX={shop:()=>tone([[1047,0,.18],[1319,.1,.3]]),bridge:()=>tone([[523,0,.14],[659,.1,.14],[784,.2,.3]]),train:()=>tone([[392,0,.28,'square',.04],[494,0,.28,'square',.04],[392,.36,.6,'square',.04],[494,.36,.6,'square',.04]]),fix:()=>tone([[440,0,.09,'square',.04],[660,.1,.09,'square',.04],[880,.2,.22,'square',.04]]),spy:()=>tone([[587,0,.16],[740,.14,.16],[880,.28,.3]]),tap:()=>tone([[300,0,.08,'sine',.14]]),end:()=>tone([[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.5]])};
+/* أدوات الرسم */
+const ch=(k,cl='')=>`<span class="ch ${cl}">${svg(CHAR[k])}</span>`;
+const IC={spk:p('M14 38H32L54 18V82L32 62H14Z',Y)+l('M66 36q12 14 0 28M78 24q22 26 0 52'),x:l('M24 24L76 76M76 24L24 76'),gear:star(50,50,42,A,9,.76)+c(50,50,14,W),star:star(50,52,42,Y,5,.5),home:p('M10 50L50 14L90 50H80V88H20V50Z',Y)+q(42,58,16,30,0,W),book:p('M50 24Q32 12 10 18V80Q34 74 50 86Q66 74 90 80V18Q68 12 50 24Z',W)+l('M50 24V86M20 34q12 -2 20 4M20 50q12 -2 20 4M60 38q8 -6 20 -4M60 54q8 -6 20 -4')};
+const eng=()=>p('M4 78V52Q4 46 12 46H46V18H88V78Z',ROSE)+q(54,26,24,18,2,LB)+p('M14 46V28H28V46Z',D)+q(40,10,54,10,2,K)+c(22,82,11,D)+c(48,82,11,D)+c(76,82,11,D);
+const stampSvg=(g,lvl)=>svg(star(50,50,48,lvl>1?Y:W,16,.88)+`<g transform="translate(20 20) scale(.6)">${CHAR[GAMES[g].ch]}</g>`);
+const btnX=`<button class="ico" data-go="home" aria-label="رجوع إلى الشاشة الأولى">${svg(IC.x)}</button>`;
+let view='home';
+function show(html,g='',v=''){hush();late=null;document.body.dataset.g=g;document.body.classList.toggle('mo',!!S.motion);app.innerHTML=html;window.scrollTo(0,0);view=v;const h=$('[data-f]');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+/* الشاشة الأولى */
+const seg=(name,cur,opts)=>`<div class="seg" role="group">${opts.map(([v,t])=>`<button data-set="${name}:${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</div>`;
+const unitGrid=cur=>`<div class="units" role="group" aria-label="الوحدة">${UNITS.map(u=>`<button data-set="unit:${u[0]}" aria-pressed="${u[0]===cur}">${u[1]}<small>${UAR[u[0]]}</small></button>`).join('')}</div>`;
+function home(){R=null;const P0=P(),n=Object.keys(P0.rev).length;
+ show(`<header class="top"><button class="ico" data-go="players" aria-label="تغيير اللاعب">${svg(ART[PL[S.cur]])}</button><h1 data-f>وادي الكلمات</h1><button class="stars" data-go="album" aria-label="نجوم وطوابع">${svg(IC.star)}<span>${P0.stars}</span></button><button class="ico" data-go="adult" aria-label="للأهل والمعلم">${svg(IC.gear)}</button></header>
+ ${unitGrid(P0.unit)}${seg('level',P0.level,[[1,'سهل'],[2,'متوسط'],[3,'صعب']])}
+ <main class="games">${Object.entries(GAMES).map(([k,g])=>{const st=P0.stamps[P0.unit+'-'+k];return`<button class="game" style="--c:${g.c}" data-play="${k}"><b>${g.n}</b><span>${g.d}</span><span class="pic">${svg(CHAR[g.ch])}</span>${st?`<span class="stamp">${stampSvg(k,st)}</span>`:''}</button>`}).join('')}
+ <button class="game" style="--c:#8DBDF2" data-go="learn"><b>الشرح</b><span>كلمات وقواعد الوحدة</span><span class="pic">${svg(IC.book)}</span></button></main>
+ ${n?`<div class="revbar"><button class="btn" data-go="review">راجع ما أخطأت فيه (${n})</button></div>`:''}${canSave?'':'<p class="note">هذا المتصفح لا يحفظ التقدّم. اللعبة تعمل، لكن النتائج تختفي عند الإغلاق.</p>'}`,'','home')}
+/* بناء الجولة */
+let R=null;
+function pool(g,u,lv){const db=DB[u];
+ if(g==='shop')return mix(db.words);
+ if(g==='bridge'){const s=[...db.words].filter(w=>w.w.replace(/ /g,'').length<=16).sort((a,b)=>a.w.length-b.w.length),n=s.length;return mix(lv===1?s.slice(0,Math.max(6,Math.ceil(n*.55))):lv===3?s.slice(Math.floor(n*.4)):s)}
+ const near=[lv,lv===1?2:lv-1,lv===3?1:lv===2?3:3];let out=[];
+ for(const L of near){const a=db[g].filter(x=>x.lv===L);if(g==='spy')out.push(...mix([...a.filter(x=>!x.read).map(x=>[x]),a.filter(x=>x.read)]).flat());else out.push(...mix(a))}return out}
+function start(g){const P0=P();R={g,u:P0.unit,lv:P0.level,q:pool(g,P0.unit,P0.level).slice(0,S.count).map(it=>({g,it})),i:0,miss:[],clean:0,first:0};step()}
+const ALL={};for(const u in DB)for(const k of ['words','fix','train','spy'])for(const it of DB[u][k])ALL[it.key]={it,k};
+function review(){const keys=mix(Object.keys(P().rev).filter(k=>ALL[k])).slice(0,S.count);if(!keys.length)return home();
+ R={g:'review',lv:P().level,q:keys.map(k=>{const {it,k:t}=ALL[k];return{g:t==='words'?(it.w.length<=16&&Math.random()<.5?'bridge':'shop'):t,it}}),i:0,miss:[],clean:0,first:0};step()}
+let T=null;
+function step(){if(R.i>=R.q.length)return finish();const t=R.q[R.i];T={g:t.g,it:t.it,again:t.again,tries:0,done:false};
+ const v=VIEWS[t.g](t.it,R.g==='review'?Math.min(R.lv,2):R.lv);
+ show(`<header class="top">${btnX}<div class="bar" role="img" aria-label="سؤال ${R.i+1} من ${R.q.length}"><i style="width:${R.i/R.q.length*100}%"></i></div><span class="count en">${R.i+1}/${R.q.length}</span></header><main class="task">${t.again?'<p class="note">نرجع إلى سؤال سابق. جرّبه مرة ثانية.</p>':''}${v.html}</main><section class="fb" aria-live="polite"></section>`,t.g,'round');v.bind&&v.bind()}
+function fb(kind,title,html,next){const f=$('.fb');f.className='fb '+kind;f.innerHTML=`<div><b class="t">${title}</b><p>${html}</p></div>${next?'<button class="btn" data-next>التالي</button>':''}`;if(next)$('[data-next]').focus({preventScroll:true});if(kind==='hint'&&f.getBoundingClientRect().bottom>innerHeight)f.scrollIntoView({block:'end'})}
+const hint=h=>{T.tries++;fb('hint','تلميح',h)};
+function done(html,skill){if(T.done)return;T.done=true;const clean=T.tries===0,P0=P(),k=T.it.key,sk=skill||T.g;
+ if(!T.again){R.first++;if(clean)R.clean++;const a=((P0.sk[T.it.u]=P0.sk[T.it.u]||{})[sk]=P0.sk[T.it.u][sk]||[]);a.push(clean?1:0);if(a.length>10)a.shift();P0.stars+=clean?2:1;
+  if(clean){if(P0.rev[k]&&--P0.rev[k]<=0)delete P0.rev[k];if(k[0]==='w')P0.ok[k]=(P0.ok[k]||0)+1}
+  else{P0.rev[k]=2;if(k[0]==='w')P0.ok[k]=0;R.miss.push(T.it);R.q.push({g:T.g,it:T.it,again:1})}}
+ save();if(T.ok!==false)FX[T.g]();fb(T.ok===false?'hint':'ok',T.ok===false?'الجواب الصحيح':clean?'أحسنت!':'صحيح!',html,true)}
+function lock(){$$('.opt').forEach(b=>b.disabled=true)}
+/* اختيار من متعدد مشترك */
+function choose(ans,onHint,onDone){$$('.opt').forEach(b=>b.onclick=()=>{if(T.done)return;if(b.dataset.v===ans){b.classList.add('yes','pop');lock();onDone(true)}else{b.classList.add('no');b.disabled=true;if(T.tries===0)onHint();else{T.ok=false;$$('.opt').find(x=>x.dataset.v===ans).classList.add('yes');lock();onDone(false)}}})}
+const optHtml=(o,pics,small)=>`<div class="opts ${pics?'pics '+(o.length===3?'n3':''):''} ${o.length===6?'six':''}">${o.map(x=>`<button class="opt en" data-v="${esc(x)}">${pics&&!small?svg(ART[x]):''}<span>${esc(x)}</span></button>`).join('')}</div>`;
+const spk=(t,label,cl='')=>canSay()?`<button class="spk ${cl}" data-say="${esc(t)}">${svg(IC.spk)}${label}</button>`:'';
+const markK=(t,k)=>esc(t).replace(esc(k),m=>`<mark>${m}</mark>`);
+const VIEWS={
+shop(it,lv){const n=[3,4,6][lv-1],ws=DB[it.u].words,ok=w=>w!==it&&!it.x.includes(w.w)&&!w.x.includes(it.w);const same=mix(ws.filter(w=>ok(w)&&w.g===it.g)),oth=mix(ws.filter(w=>ok(w)&&w.g!==it.g));
+ const o=mix([it,...[...same,...oth].slice(0,n-1)]).map(w=>w.w),cs=['hudhud','sulh','ramla','sanam'][R.i%4];
+ return{html:`<h2 class="ask" data-f>ماذا يصف الزبون؟ اختر من الرف.</h2><div class="who">${ch(cs)}<div class="say en" id="def">${esc(it.d)}</div></div><div class="row">${spk(it.d,'اسمع الوصف')}</div><div>${optHtml(o,lv<3)}<div class="shelf"></div></div>`,
+ bind(){choose(it.w,()=>{$('#def').innerHTML=markK(it.d,it.k);hint('اقرأ الجزء الملوّن في الوصف، ثم اختر مرة ثانية.')},good=>{$('#def').innerHTML=markK(it.d,it.k);$('.who .ch').classList.add('hop');done(`${en(it.w)} يعني: ${it.ar}.`+(good?'':` والدليل: ${`<span class="en" style="display:inline-block">${esc(it.k)}</span>`}`));say(it.w)})}}},
+bridge(it,lv){const L=it.w.split(''),need=L.map((c,i)=>/[a-z]/i.test(c)?i:-1).filter(i=>i>=0);const pre=new Set(lv===1?need.filter((x,i)=>i%2===1):[]);const todo=need.filter(i=>!pre.has(i));let pos=0,err=0,total=0,bad='';
+ let extra=[];if(lv===3){const cand=mix('aeioulnrst'.split('').filter(c=>!it.w.toLowerCase().includes(c)));extra=cand.slice(0,3)}
+ const keys=mix([...todo.map(i=>L[i]),...extra]);let ix=0;
+ const words=it.w.split(' ').map(w=>{const h=`<span>${w.split('').map(c=>{const i=ix++;return /[a-z]/i.test(c)?`<i class="slot ${pre.has(i)?'on':''}" data-s="${i}" style="font-style:normal">${pre.has(i)?c:''}</i>`:`<i class="slot on" style="font-style:normal">${c}</i>`}).join('')}</span>`;ix++;return h}).join('');
+ return{html:`<h2 class="ask" data-f>ابنِ الجسر: اكتب الكلمة حرفًا حرفًا.</h2><div class="pair"><span class="im">${svg(ART[it.w])}</span><span class="m">${it.ar}</span>${spk(it.w,'اسمع')}</div><div class="river"><div class="walk" style="--k:0">${ch('sulh')}</div><div class="slots" aria-label="الكلمة">${words}</div></div><div class="tray">${keys.map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('')}</div>`,
+ bind(){say(it.w);const now=()=>{$$('.slot.now').forEach(s=>s.classList.remove('now'));if(pos<todo.length)$(`[data-s="${todo[pos]}"]`).classList.add('now');$('.walk').style.setProperty('--k',pos/todo.length)};now();
+ const tap=b=>{if(T.done||b.classList.contains('used'))return;const want=L[todo[pos]];if(b.dataset.k===want){const s=$(`[data-s="${todo[pos]}"]`);s.textContent=want;s.classList.add('on','pop');b.classList.add('used');b.disabled=true;$$('.key').forEach(k=>k.classList.remove('glow','no'));pos++;err=0;now();if(total&&pos<todo.length){const f=$('.fb');f.className='fb';f.innerHTML=''}
+   if(pos===todo.length){$('.walk .ch').classList.add('hop');done(`${en(it.w)} يعني: ${it.ar}.`+(bad?` انتبه إلى حرف ${en(bad)} عند كتابتها.`:''));setTimeout(()=>say(it.w),350)}else FX.tap()}
+  else{total++;err++;if(!bad)bad=want;b.classList.add('no');if(err===1){hint(canSay()?'اسمع الكلمة مرة ثانية، ثم اختر الحرف التالي.':`هذا ليس الحرف التالي. جرّب حرفًا آخر للمكان رقم ${need.indexOf(todo[pos])+1}.`);const wr=$$('.key:not(.used):not(.no)').filter(k=>k.dataset.k!==want);mix(wr).slice(0,Math.floor(wr.length/2)).forEach(k=>k.classList.add('no'));say(it.w,.65)}
+   else{T.tries++;$$('.key:not(.used)').find(k=>k.dataset.k===want).classList.add('glow');fb('hint','الحرف الصحيح',`هنا نكتب حرف ${en(want)}. اضغط على الحرف الملوّن.`)}}};
+ $$('.key').forEach(b=>b.onclick=()=>tap(b));T.keydown=k=>{const b=$$('.key:not(.used)').find(x=>x.dataset.k.toLowerCase()===k)||null;if(b)tap(b)}}}},
+train(it,lv){const n=it.t.length;let cars=mix(it.t.map((t,i)=>({t,i})));if(cars.every((c,i)=>c.t===it.t[i]))cars=[...cars.slice(1),cars[0]];let on=[];
+ return{html:`<h2 class="ask" data-f>رتّب العربات لتصنع جملة صحيحة.</h2><p id="mean" ${lv===1?'':'hidden'}>${it.ar}</p><div class="track"></div><div class="pool"></div><button class="btn" id="chk" disabled>انطلق</button>`,
+ bind(){const draw=()=>{$('.track').innerHTML=`<span class="eng">${svg(eng())}</span>`+on.map(c=>`<button class="car" data-c="${c.i}">${esc(c.t)}</button>`).join('');$('.pool').innerHTML=cars.filter(c=>!on.includes(c)).map(c=>`<button class="car" data-c="${c.i}">${esc(c.t)}</button>`).join('');$('#chk').disabled=on.length<n;
+   $$('.car').forEach(b=>b.onclick=()=>{if(T.done)return;const c=cars.find(x=>x.i==b.dataset.c),was=on.includes(c);on=was?on.filter(x=>x!==c):[...on,c];FX.tap();draw();const nx=$('#chk').disabled?$('.pool .car')||$('.track .car'):$('#chk');nx&&nx.focus({preventScroll:true})})};draw();
+  const end=()=>{$('.track').classList.add('good');$$('.car').forEach(b=>b.disabled=true);$('#chk').hidden=true;$('#mean').hidden=false;say(it.t.join(' '))};
+  $('#chk').onclick=()=>{let k=0;while(k<n&&on[k].t===it.t[k])k++;if(k===n){end();$('.eng').classList.add('hop');done(md(it.r))}else if(T.tries===0){on=on.slice(0,k);draw();$('#mean').hidden=false;hint((k?'العربات الأولى صحيحة. ':'')+md(it.r))}else{T.ok=false;on=it.t.map((t,i)=>cars.find(c=>c.i===i));draw();end();done(md(it.r))}}}}},
+fix(it){const [a,b]=it.s.split('___');return{html:`<h2 class="ask" data-f>أي قطعة تصلّح الجملة؟</h2><div class="robot">${ch('zumb')}<div class="plate en">${esc(a)}<span class="gap" aria-label="فراغ">&nbsp;</span>${esc(b)}</div></div>${optHtml(mix(it.o))}`,
+ bind(){choose(it.a,()=>hint(md(it.h)),()=>{const g=$('.gap');g.textContent=it.a;g.classList.add('in');$('.robot .ch').classList.add('hop');done(md(it.e));say(it.s.replace('___',it.a))})}}},
+spy(it){const pics=it.o.every(x=>ART[x]);let seen=!!it.read||!canSay();const paper=(m)=>`<div class="paper">${it.title?`<b>${esc(it.title)}</b>`:''}<span id="txt">${m?markK(it.text,it.k):esc(it.text)}</span></div>`;
+ return{html:`<h2 class="ask" data-f>${it.read?'اقرأ الدليل، ثم أجب.':'اسمع الدليل، ثم أجب.'}</h2>${it.read?'':`<div id="ears">${canSay()?`<button class="spk big" data-say="${esc(it.text)}">${svg(IC.spk)}اسمع الدليل</button><div class="row" style="margin-top:8px"><button class="spk" data-slow="${esc(it.text)}">أبطأ</button><button class="spk" id="rd">اقرأ النص</button></div>`:'<p class="note">الصوت غير متاح الآن، فاقرأ الدليل بدلًا من سماعه.</p>'}</div>`}<div id="pp">${seen?paper():''}</div><p class="q">${esc(it.q)}</p>${optHtml(mix(it.o),pics)}`,
+ bind(){const open=m=>{if(!T.done&&!m)seen=true;$('#pp').innerHTML=paper(m)};if(!it.read){const f=()=>{if(view==='round'&&T&&T.it===it&&!T.done&&!seen)open()};T.fail=f;if($('#rd'))$('#rd').onclick=()=>open();if(canSay())say(it.text,.85,f)}
+  const sk=()=>it.read||seen?'read':'listen';choose(it.a,()=>{const k=sk();T.sk=k;open(true);hint(md('انظر إلى الجزء الملوّن في النص، ثم اختر مرة ثانية.'))},()=>{const k=T.sk||sk();open(true);$('#pp').firstChild.classList.add('pop');done(md(it.e),k)})}}}};
+/* نهاية الجولة */
+function finish(){const P0=P(),r=R,rev=r.g==='review',gold=r.clean/r.first>=.8;let won=false;if(!rev){const k=r.u+'-'+r.g,v=gold?2:1;won=(P0.stamps[k]||0)<v;P0.stamps[k]=Math.max(P0.stamps[k]||0,v);save()}FX.end();
+ const label=it=>it.w?`${en(it.w)} ${it.ar}`:it.t?en(it.t.join(' ')):it.s?en(it.s.replace('___',it.a)):en(it.q+' '+it.a);const left=Object.keys(P0.rev).length;
+ show(`<header class="top">${btnX}<h1></h1></header><main class="end"><span class="st pop">${rev?svg(IC.star):stampSvg(r.g,gold?2:1)}</span><h2 data-f>${rev?'أنهيتَ المراجعة':won?(gold?'حصلتَ على طابع ذهبي':'حصلتَ على طابع جديد'):'أنهيتَ الجولة'}</h2><p>أجبتَ عن ${r.clean} من ${r.first} من أول محاولة.</p>
+ ${r.miss.length?`<p>هذه سترجع إليك في المراجعة:</p><div class="chips">${r.miss.map(m=>`<span class="chip">${label(m)}</span>`).join('')}</div>`:''}</main>
+ <div class="nav">${rev?(left?'<button class="btn" data-go="review">راجع أكثر</button>':''):`<button class="btn" data-play="${r.g}">جولة ثانية</button>`}<button class="btn alt" data-go="home">لعبة أخرى</button></div>`,rev?'':r.g,'end');R=null}
+/* الشرح */
+function learn(){const u=P().unit,U=UNITS.find(x=>x[0]===u);show(`<header class="top">${btnX}<h1 data-f>شرح: ${U[1]}</h1></header><main><div class="list"><button class="btn" data-less="w:0">كلمات الوحدة (${DB[u].words.length})</button>${LESSONS[u].map((x,i)=>`<button class="btn alt" data-less="g:${i}">${md(x.t)}</button>`).join('')}</div></main>`,'learn','learn')}
+function less(k,i){const u=P().unit,ws=DB[u].words,L=LESSONS[u],w=k==='w',n=w?ws.length:L.length;if(i>=n||i<0)return learn();
+ const it=w?ws[i]:L[i];const body=w?`<div class="card flash"><span class="im">${svg(ART[it.w])}</span><span class="w en" data-f>${esc(it.w)}</span><span class="a">${it.ar}</span><p class="en">${esc(it.d)}</p>${spk(it.w,'اسمع الكلمة')}</div>`
+ :`<div class="card"><h2 data-f>${md(it.t)}</h2><p>${md(it.b)}</p>${it.ex.map(([a,b])=>`<button class="ex" ${canSay()?`data-say="${esc(a)}"`:'disabled'}>${canSay()?svg(IC.spk):''}<div><span class="en">${esc(a)}</span><span class="${/[a-z]/i.test(b)?'en':'a'}">${esc(b)}</span></div></button>`).join('')}${it.w?`<p class="warn"><strong>انتبه:</strong> ${md(it.w)}</p>`:''}</div>`;
+ show(`<header class="top"><button class="ico" data-go="learn" aria-label="رجوع إلى الشرح">${svg(IC.x)}</button><div class="bar" role="img" aria-label="${i+1} من ${n}"><i style="width:${(i+1)/n*100}%"></i></div><span class="count en">${i+1}/${n}</span></header><main class="task">${body}</main><div class="nav">${i?`<button class="btn alt" data-less="${k}:${i-1}">السابق</button>`:''}<button class="btn" data-less="${k}:${i+1}">${i+1<n?'التالي':'أنهيتُ الشرح'}</button></div>`,'learn','less');if(w)say(it.w)}
+/* طوابع ولاعبون */
+function album(){const P0=P();show(`<header class="top">${btnX}<h1 data-f>طوابعي ونجومي</h1><span class="stars">${svg(IC.star)}<span>${P0.stars}</span></span></header><main><p style="margin:12px 0">كل جولة تنهيها تعطيك طابعًا. الطابع الذهبي لمن يجيب عن أغلب الأسئلة من أول محاولة.</p>${UNITS.map(u=>`<div class="card"><h3>${u[1]}: ${UAR[u[0]]}</h3><div class="album" style="grid-template-columns:repeat(5,1fr)">${Object.keys(GAMES).map(g=>{const s=P0.stamps[u[0]+'-'+g];return`<span class="${s?'':'off'}" role="img" aria-label="${GAMES[g].n}: ${s?(s>1?'طابع ذهبي':'طابع'):'لا يوجد طابع بعد'}">${stampSvg(g,s||1)}</span>`}).join('')}</div></div>`).join('')}</main>`,'','album')}
+function players(){show(`<header class="top">${btnX}<h1 data-f>من يلعب الآن؟</h1></header><main><p style="margin-top:12px">إذا كان الجهاز لأكثر من طالب، يختار كل واحد حيوانًا ويرجع إليه كل مرة. لا نطلب أي اسم.</p><div class="players">${PL.map((a,i)=>`<button data-player="${i}" aria-pressed="${i===S.cur}" aria-label="اللاعب ${i+1}">${svg(ART[a])}<b>${S.p[i]?S.p[i].stars:0} نجمة</b></button>`).join('')}</div></main>`,'','players')}
+/* الأهل والمعلم */
+let tab='prog',ask=false;
+function stat(a){if(!a||!a.length)return['','لم يبدأ'];const s=a.reduce((x,y)=>x+y,0)/a.length;if(a.length<5)return['s1','بدأ'];return s>=.8?['s4','أتقن']:s<.6?['s2','يراجع']:['s3','يتقدّم']}
+function adult(){const P0=P();const rev=Object.keys(P0.rev).filter(k=>ALL[k]).map(k=>ALL[k].it),words=rev.filter(x=>x.w),oth=rev.filter(x=>!x.w),good=Object.keys(P0.ok).filter(k=>P0.ok[k]>=2&&!P0.rev[k]&&ALL[k]).map(k=>ALL[k].it);
+ const need=[];for(const u of UNITS)for(const k in SK){if(stat((P0.sk[u[0]]||{})[k])[0]==='s2')need.push(`${u[1]}، ${SK[k]}: كتاب الطالب صفحات <bdi class="pg">${u[3]}</bdi>، وكتاب التمارين صفحات <bdi class="pg">${u[4]}</bdi>`)}
+ const began=UNITS.filter(u=>P0.sk[u[0]]),rest=UNITS.filter(u=>!P0.sk[u[0]]);
+ const prows=began.map(u=>`<h3 class="uh">${u[1]}: ${UAR[u[0]]}</h3><div class="cells">${Object.keys(SK).map(k=>{const a=P0.sk[u[0]][k],s=stat(a);return`<span class="dot ${s[0]||'s0'}">${SK[k]}<b>${s[1]}${a&&a.length?` <bdi class="en">${a.reduce((x,y)=>x+y,0)}/${a.length}</bdi>`:''}</b></span>`}).join('')}</div>`).join('')+(rest.length?`<p>${began.length?'وحدات لم تبدأ بعد':'لم يبدأ اللعب بعد. الوحدات'}: ${rest.map(u=>u[1]).join('، ')}.</p>`:'');
+ const prog=`<div class="card"><h2>ماذا أتقن اللاعب؟</h2><p class="note">النتيجة من آخر 10 أسئلة، وتُحسب الإجابة من أول محاولة فقط.</p>${prows}</div>
+ <div class="card"><h2>ماذا يراجع؟</h2>${need.length?need.map(x=>`<p>${x}</p>`).join(''):'<p>لا توجد مهارة ضعيفة حتى الآن.</p>'}${words.length?`<p><strong>كلمات للمراجعة (${words.length}):</strong></p><div class="chips" style="justify-content:flex-start">${words.map(w=>`<span class="chip">${en(w.w)} ${w.ar}</span>`).join('')}</div>`:''}${oth.length?`<p><strong>جمل للمراجعة (${oth.length}):</strong></p>${oth.map(x=>`<p class="en" style="text-align:left">${esc(x.t?x.t.join(' '):x.s?x.s.replace('___',x.a):x.q+' '+x.a)}</p>`).join('')}`:''}</div>
+ <div class="card"><h2>كلمات أتقنها (${good.length})</h2>${good.length?`<div class="chips" style="justify-content:flex-start">${good.map(w=>`<span class="chip">${en(w.w)}</span>`).join('')}</div>`:'<p>تظهر الكلمة هنا بعد إجابتين صحيحتين من أول محاولة.</p>'}</div>`;
+ const set=`<div class="card"><h2>إعدادات اللعب</h2><div class="set"><h3>الوحدة</h3>${unitGrid(P0.unit)}</div><div class="set"><h3>المستوى</h3>${seg('level',P0.level,[[1,'سهل'],[2,'متوسط'],[3,'صعب']])}</div><div class="set"><h3>عدد الأسئلة في الجولة</h3>${seg('count',S.count,[[4,'4'],[6,'6'],[10,'10'],[14,'14']])}<p class="note">إذا انتهت أسئلة المستوى، نكمل من المستوى القريب منه.</p></div><div class="set"><h3>الصوت</h3>${seg('sound',S.sound,[['all','كل الأصوات'],['voice','اللفظ فقط'],['off','بدون صوت']])}<p class="note">${voice?'اللفظ الإنجليزي متوفر على هذا الجهاز.':'لا يوجد صوت إنجليزي على هذا الجهاز. اللعبة تعمل، ونصوص الاستماع تظهر مكتوبة.'}</p>${spk('Hello! Welcome to the game.','جرّب الصوت')}</div><div class="set"><h3>الحركة</h3>${seg('motion',S.motion?1:0,[[1,'مع حركة'],[0,'بدون حركة']])}</div></div>
+ <div class="card"><h2>الخصوصية والحفظ</h2><p>التقدّم محفوظ على هذا الجهاز وفي هذا المتصفح فقط. لا توجد إعلانات، ولا تُرسل أي معلومات.</p><p>مسح بيانات المتصفح يمسح التقدّم أيضًا.</p><p style="margin-top:12px">${ask?'<strong>سيُمسح تقدّم هذا اللاعب، ولا يمكن استرجاعه.</strong><span class="row" style="margin-top:8px"><button class="btn" data-go="wipe">امسح التقدّم</button><button class="btn alt" data-go="nowipe">تراجع</button></span>':'<button class="btn alt" data-go="askwipe">مسح تقدّم هذا اللاعب</button>'}</p></div>`;
+ show(`<header class="top">${btnX}<h1 data-f>للأهل والمعلم</h1><span class="ico" role="img" aria-label="اللاعب ${S.cur+1}">${svg(ART[PL[S.cur]])}</span></header><div class="seg" style="margin:12px 0 14px"><button data-tab="prog" aria-pressed="${tab==='prog'}">تقدّم الطالب</button><button data-tab="set" aria-pressed="${tab==='set'}">الإعدادات</button></div><main>${tab==='prog'?prog:set}</main>`,'','adult')}
+/* التنقل */
+const GO={home,learn,album,players,review,adult(){tab='prog';ask=false;adult()},askwipe(){ask=true;adult()},nowipe(){ask=false;adult()},wipe(){const o=P();S.p[S.cur]={...newP(),unit:o.unit,level:o.level};ask=false;save();adult()}};
+const deep=()=>{if(!(history.state&&history.state.in))try{history.pushState({in:1},'')}catch(e){}};
+window.addEventListener('popstate',()=>{if(view!=='home')home()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go){if(d.go==='home'&&history.state&&history.state.in){try{history.back();setTimeout(()=>{if(view!=='home')home()},150);return}catch(x){}}if(d.go!=='home')deep();GO[d.go]()}
+ else if(d.play){deep();start(d.play)}else if('next' in d){R.i++;step()}else if(d.less){deep();const [k,i]=d.less.split(':');less(k,+i)}
+ else if(d.say)say(d.say,.85,T&&view==='round'?T.fail:0);else if(d.slow)say(d.slow,.6,T&&T.fail)
+ else if(d.tab){tab=d.tab;ask=false;adult()}else if(d.player){S.cur=+d.player;P();save();GO.home();try{history.state&&history.state.in&&history.back()}catch(x){}}
+ else if(d.set){const [k,v]=d.set.split(':'),P0=P();if(k==='unit')P0.unit=v;else if(k==='level')P0.level=+v;else if(k==='count')S.count=+v;else if(k==='sound')S.sound=v;else if(k==='motion')S.motion=v==='1';save();const y=scrollY;view==='home'?home():adult();window.scrollTo(0,y);const f=$(`[data-set="${d.set}"]`);f&&f.focus({preventScroll:true})}});
+document.addEventListener('keydown',e=>{if(view==='round'&&T&&T.g==='bridge'&&!T.done&&T.keydown&&/^[a-z]$/i.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)T.keydown(e.key.toLowerCase())});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+try{history.replaceState({},'')}catch(e){}
+home();
+})();
+</script></body></html>
