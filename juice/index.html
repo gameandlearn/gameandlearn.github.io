@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>محل العصير · System Design</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#17141f;color:#f4efe6;font-family:"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+main{max-width:460px;margin:auto;padding:6px}
+#hud{display:flex;justify-content:space-between;gap:6px;font-size:13px;margin-bottom:6px}
+#hud span{background:#2a2537;border-radius:8px;padding:4px 10px;white-space:nowrap}
+canvas{width:100%;display:block;border-radius:12px;touch-action:manipulation}
+.card{background:#2a2537;border-radius:12px;padding:12px;margin-top:8px}
+.card h2{margin:0 0 6px;font-size:19px;color:#ffc857}
+.term{display:inline-block;background:#ffc857;color:#201a10;border-radius:6px;padding:0 8px;font-weight:bold;direction:ltr;margin:2px}
+.mute{color:#b9b2c9;font-size:13px;margin-top:6px}
+button{width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1px solid #4a4360;background:#332d45;color:inherit;font:inherit;text-align:right;cursor:pointer}
+button.main{background:#d9672f;border-color:#d9672f;text-align:center;font-weight:bold}
+button:disabled{opacity:.6}
+.bad{border-color:#e5484d}
+</style>
+</head>
+<body>
+<main>
+<div id="hud"></div>
+<canvas id="c" width="460" height="500"></canvas>
+<div id="panel"></div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const g=$("c").getContext("2d");
+const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const O=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const T=(s,x,y,c="#fff",size=13)=>{g.fillStyle=c;g.font="bold "+size+"px sans-serif";g.textAlign="center";g.direction="rtl";g.fillText(s,x,y)};
+let ac=null;
+function beep(f){try{ac=ac||new AudioContext();f.forEach((hz,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.08;o.frequency.value=hz;v.gain.setValueAtTime(.05,t);v.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.13)})}catch(e){}}
+function el(tag,attrs={},...kids){const e=document.createElement(tag);Object.assign(e,attrs);e.append(...kids);return e}
+const show=(...n)=>$("panel").replaceChildren(...n);
+const btn=(text,fn,cls="")=>el("button",{textContent:text,onclick:fn,className:cls});
+
+/* ---------- المراحل ---------- */
+/* opt: الأول هو الصحيح، ومعه السبب لكل خيار */
+const L=[
+{title:"محلك الصغير",story:"محل فيه إنت وخلاط واحد. الزبون بيطلب، وإنت بتجهّز وبتقدّم.",
+ how:"المس صندوق الفاكهة، ثم الخلاط، ولما يطلع ✅ المسه مرة ثانية، ثم المس الزبون.",
+ n:4,every:7,patience:28,blend:2,
+ terms:["client","server","request","response"],
+ lesson:"الزبون هو client: بيبعت طلب (request). إنت server: بتشتغل على الطلب وبترجّع رد (response).",
+ real:"لما تفتح يوتيوب: تلفونك client، وكبسة الفيديو request، وسيرفر يوتيوب بيرد."},
+{title:"الزحمة",story:"المحل انشهر، والزباين صاروا ييجوا ورا بعض. جرّب تلحّق.",
+ how:"نفس الطريقة. اللي ما بيلاقي طاولة بيوقف بالطابور برا. انتبه وين بتضل واقف تستنى.",
+ n:9,every:2.2,patience:15,blend:3.5,hard:true,
+ terms:["queue","bottleneck"],
+ lesson:"الطلبات اللي بتستنى دورها queue (طابور). وأبطأ إشي بالسلسلة، وهو هون الخلاط، اسمه bottleneck (عنق الزجاجة).",
+ real:"موقع التسجيل بالجامعة أول يوم: الطلبات أسرع من السيرفر، فبتستنى أو بيرجعلك خطأ."},
+{title:"خلاط أقوى",q:"الخلاط أبطأ إشي. شو بتعمل أول؟",
+ opt:[["أشتري خلاط أسرع","صح: بتقوّي نفس الجهاز، وهو أسهل حل وأول حل."],
+  ["أزيد طاولات للزباين","الطاولات بتطوّل الطابور بس، والعصير بيطلع بنفس البطء."],
+  ["أكبّر يافطة المحل","اليافطة بتجيب طلبات أكتر، فبتزيد الزحمة."]],
+ story:"معك خلاط قوي. بس الزباين زادوا كمان.",how:"لاحظ: الخلاط صار سريع، فمين صار أبطأ إشي؟",
+ n:10,every:1.8,patience:14,blend:.7,hard:true,
+ terms:["vertical scaling"],
+ lesson:"تقوية نفس الجهاز اسمها vertical scaling. سهلة، بس إلها سقف: هلأ صار الاختناق إنت، لأنك واحد.",
+ real:"ترقية السيرفر: رام أكتر ومعالج أسرع. بتنفع لحد ما ما يضل في أكبر منه تشتريه."},
+{title:"موظف تاني",q:"إنت لحالك ما بتلحّق. شو الحل؟",
+ opt:[["موظف وخلاط تاني، وموزّع للطلبات","صح: بتزيد عدد اللي بيشتغلوا، وواحد بيوزّع بينهم."],
+  ["خلاط أسرع من اللي عندي كمان مرة","الخلاط أصلاً سريع. إيديك ورجليك هم اللي مشغولين."],
+  ["موظف تاني بدون ما نقسّم الشغل","بتركضوا التنين لنفس الزبون، ووقت واحد منكم بيضيع."]],
+ story:"إجا سامر الموظف ومعه خلاط. الموزّع بيعطي زبون إلك (🟠) وزبون لسامر (🔵). وبنص الوردية خلاطك رح يخرب!",
+ how:"خدم زباينك 🟠 وسامر بيخدم 🔵. ولما يخرب خلاطك شوف مين بيضل شغّال.",
+ n:12,every:2.3,patience:18,blend:1,helper:true,breaks:true,
+ terms:["horizontal scaling","load balancer","availability"],
+ lesson:"زيادة عدد الأجهزة horizontal scaling، واللي بيوزّع بينهم load balancer. ولما خرب خلاطك ضل المحل شغّال: هاي availability.",
+ real:"المواقع الكبيرة عندها عشرات السيرفرات ورا load balancer، فإذا وقع واحد ما بتحس."},
+{title:"الثلاجة",q:"أغلب الزباين بيطلبوا مانجا. كيف بتوفّر وقت؟",
+ opt:[["أجهّز مانجا مسبقاً وأحطها بالثلاجة","صح: الطلب المتكرر بتجهّزه مرة وبتقدّمه فوراً."],
+  ["أجهّز كل الأنواع وأخزّنها لبكرا","الثلاجة صغيرة، والعصير القديم بيخرب."],
+  ["أمنع طلب المانجا وقت الزحمة","هيك بتخسر أغلب زباينك."]],
+ story:"الثلاجة بتسع 3 كاسات، وكل كاسة بتخرب بعد 25 ثانية. معك شوي وقت قبل أول زبون.",
+ how:"معك عصير؟ المس الثلاجة بتخزّنه. إيدك فاضية؟ المسها بتاخد الكاسة المطلوبة.",
+ n:14,every:1.2,patience:15,blend:3,helper:true,fridge:true,first:11,mango:.75,
+ terms:["cache","cache hit / miss","TTL"],
+ lesson:"الثلاجة cache: نسخة جاهزة وقريبة من الشي المطلوب كتير. لقيتها فيها hit، ما لقيتها miss. ومدة صلاحيتها TTL.",
+ real:"الصور المشهورة بتنحفظ قريب منك، فبتفتح أسرع، وبتتجدد كل مدة."},
+{title:"دفتر الحساب",q:"كل بيعة بتنكتب بدفتر، والقهوة ممكن تنكب عليه. شو بتعمل؟",
+ opt:[["دفتر تاني بينكتب فيه نفس الإشي","صح: لو راح الأول، التاني جاهز فوراً وما ضاع إشي."],
+  ["دفتر أكبر وورقه أسمك من الأول","لسا دفتر واحد. لو خرب راح كل إشي."],
+  ["أكتب المبيعات آخر اليوم من الذاكرة","أي إشي بتنساه أو بيقطعك بيضيع."]],
+ story:"هلأ عندك دفترين. بنص الوردية رح تنكب القهوة على الأول.",
+ how:"خدّم عادي، وراقب الدفتر 📒 على اليمين.",
+ n:14,every:1.9,patience:16,blend:1.6,helper:true,fridge:true,book:true,mango:.6,
+ terms:["database","replication","failover"],
+ lesson:"الدفتر database. النسخة التانية اللي بتتحدّث معه replication، والتحويل إلها لما يخرب الأول failover.",
+ real:"البنك ما بيحفظ رصيدك بمكان واحد. في نسخ، ولو وقعت وحدة بتشتغل الثانية."}
+];
+
+/* ---------- حالة اللعب ---------- */
+const FRUIT=[{n:"مانجا",c:"#ffb703",x:55},{n:"برتقال",c:"#fb5607",x:145},{n:"رمان",c:"#c1121f",x:235}];
+const BL=[325,410],SEAT=[80,230,380],SY=356,FRIDGE=[36,215],TRASH=[428,262],BOOK=[428,180];
+const KEY="juice-sd-v1";
+let at=0,sh=null,opened=0;
+try{opened=Math.min(L.length-1,+localStorage.getItem(KEY)||0)}catch(e){}
+function hud(){
+ const left=sh?sh.left+sh.queue.length+sh.cust.filter(c=>c.state!=="happy"&&c.state!=="angry").length:L[at].n;
+ $("hud").replaceChildren(el("span",{},`مرحلة ${at+1}/${L.length}`),el("span",{},`✅ ${sh?sh.served:0}`),el("span",{},`😠 ${sh?sh.lost:0}`),el("span",{},`باقي ${left}`));
+}
+function menu(){
+ sh=null;hud();
+ const list=L.slice(0,opened+1).map((l,i)=>btn(`${i+1}. ${l.title}`,()=>intro(i),i===opened?"main":""));
+ show(el("div",{className:"card"},el("h2",{},"🧃 محل العصير"),el("div",{},"كبّر محلك، وكل ما تعلق بمشكلة بتتعلم اسم من أسماء System Design.")),...list);
+}
+function intro(i){
+ at=i;sh=null;hud();window.scrollTo(0,0);
+ const l=L[i];
+ const go=()=>show(el("div",{className:"card"},el("h2",{},l.title),el("div",{},l.story),el("div",{className:"mute"},l.how)),btn("ابدأ الوردية",()=>start(i),"main"),btn("المراحل",menu));
+ if(!l.opt)return go();
+ const box=el("div",{className:"card"},el("h2",{},l.title),el("div",{},l.q));
+ const why=el("div",{className:"card",hidden:true});
+ const order=l.opt.map((o,k)=>k).sort(()=>Math.random()-.5);
+ const bs=order.map(k=>{const b=btn(l.opt[k][0],()=>{
+   why.hidden=false;why.textContent=l.opt[k][1];
+   if(k){b.disabled=true;b.className="bad";beep([220,160])}
+   else{beep([523,784]);bs.forEach(x=>x.disabled=true);$("panel").append(btn("كمّل",go,"main"))}
+ });return b});
+ show(box,...bs,why);
+}
+function start(i){
+ const l=L[at=i];
+ sh={l,me:{x:230,y:230,q:[],hand:null,msg:""},bot:l.helper?{x:330,y:200,q:[],hand:null}:null,
+  blend:[null,null],fridge:[],cust:[],queue:[],left:l.n,spawn:l.first||.4,served:0,lost:0,time:0,turn:0,
+  broken:0,broke:false,spilled:0,hit:0,miss:0,msg:"يلا!",over:false,made:0};
+ show(el("div",{className:"card"},el("div",{},l.how)),btn("إعادة المرحلة",()=>start(i)),btn("المراحل",menu));
+ window.scrollTo(0,0);hud();
+}
+
+/* ---------- المنطق ---------- */
+function pickFruit(){const m=sh.l.mango;if(m)return Math.random()<m?0:1+(Math.random()*2|0);return Math.random()*3|0}
+function update(dt){
+ if(!sh||sh.over)return;
+ const l=sh.l;sh.time+=dt;
+ for(const b of sh.blend)if(b&&b.t>0){b.t-=dt;if(b.t<=0)beep([990,1320])}
+ sh.spawn-=dt;
+ if(sh.left&&sh.spawn<=0){sh.left--;sh.spawn=l.every;sh.queue.push({want:pickFruit(),p:l.patience,max:l.patience,i:sh.made++});hud()}
+ if(sh.queue.length){
+  const seat=[0,1,2].find(s=>!sh.cust.some(c=>c.seat===s));
+  if(seat!==undefined){const c=sh.queue.shift();Object.assign(c,{seat,x:500,state:"in",owner:l.helper?sh.turn++%2:0});sh.cust.push(c)}
+ }
+ for(const c of sh.queue){c.p-=dt*.4;if(c.p<=0)leave(c)}
+ sh.queue=sh.queue.filter(c=>c.p>0);
+ for(const c of sh.cust){
+  const tx=SEAT[c.seat];
+  if(c.state==="in"){c.x-=300*dt;if(c.x<=tx){c.x=tx;c.state="wait"}}
+  else if(c.state==="wait"){c.p-=dt;if(c.p<=0){c.state="angry";leave(c)}}
+  else c.x+=(c.state==="angry"?-260:260)*dt;
+ }
+ sh.cust=sh.cust.filter(c=>c.x>-40&&c.x<520);
+ for(const f of sh.fridge)f.t-=dt;
+ if(sh.fridge.some(f=>f.t<=0)){sh.fridge=sh.fridge.filter(f=>f.t>0);sh.msg="كاسة بالثلاجة خربت (TTL)";beep([250])}
+ const done=sh.served+sh.lost;
+ if(l.breaks&&!sh.broke&&done>=l.n/3){sh.broke=true;sh.broken=9;sh.blend[0]=null;sh.msg="⚠️ خلاطك خرب! سامر لسا شغّال";beep([180,120,180])}
+ if(sh.broken>0){sh.broken-=dt;if(sh.broken<=0)sh.msg="خلاطك رجع اشتغل"}
+ if(l.book&&!sh.spilled&&done>=l.n/2){sh.spilled=sh.served||1;sh.msg="☕ انكب القهوة! حوّلنا للدفتر التاني";beep([180,520,780])}
+ move(sh.me,dt,false);
+ if(sh.bot){think(sh.bot);move(sh.bot,dt,true)}
+ if(!sh.left&&!sh.queue.length&&!sh.cust.length)finish();
+}
+function leave(c){sh.lost++;sh.msg="زبون زهق ومشي";beep([200,140]);hud()}
+function move(w,dt,isBot){
+ const q=w.q[0];if(!q)return;
+ const dx=q.x-w.x,dy=q.y-w.y,d=Math.hypot(dx,dy),v=(isBot?230:290)*dt;
+ if(d<=v){w.x=q.x;w.y=q.y;w.q.shift();act(w,q,isBot)}else{w.x+=dx/d*v;w.y+=dy/d*v}
+}
+const task={
+ fruit:f=>({k:"fruit",f,x:FRUIT[f].x,y:112}),
+ blend:b=>({k:"blend",b,x:BL[b],y:112}),
+ seat:s=>({k:"seat",seat:s,x:SEAT[s],y:SY-74}),
+ fridge:()=>({k:"fridge",x:FRIDGE[0]+44,y:FRIDGE[1]}),
+ trash:()=>({k:"trash",x:TRASH[0]-34,y:TRASH[1]})
+};
+/* سامر: نفس خطواتك، على الزباين اللي الموزّع أعطاهم إله */
+function think(w){
+ if(w.q.length)return;
+ const mine=sh.cust.filter(c=>c.state==="wait"&&c.owner===1).sort((a,b)=>a.p-b.p)[0];
+ const b=sh.blend[1];
+ if(!mine){if(w.hand&&w.hand.t==="juice")w.q.push(sh.l.fridge&&sh.fridge.length<3?task.fridge():task.trash());return}
+ if(w.hand&&w.hand.t==="juice"){w.q.push(w.hand.f===mine.want?task.seat(mine.seat):(sh.l.fridge&&sh.fridge.length<3?task.fridge():task.trash()));return}
+ if(sh.l.fridge&&!w.hand&&sh.fridge.some(f=>f.f===mine.want)){w.q.push(task.fridge());return}
+ if(w.hand){if(!b)w.q.push(task.blend(1));return}
+ if(!b)w.q.push(task.fruit(mine.want));
+ else if(b.t<=0)w.q.push(task.blend(1));
+}
+function act(w,q,isBot){
+ const say=s=>{if(!isBot)sh.msg=s};
+ if(q.k==="fruit"){w.hand={t:"fruit",f:q.f};if(!isBot)beep([600])}
+ else if(q.k==="trash"){w.hand=null}
+ else if(q.k==="blend"){
+  const b=sh.blend[q.b];
+  if(q.b===0&&sh.broken>0)say("خلاطك خربان، استنى شوي");
+  else if(w.hand&&w.hand.t==="fruit"&&!b){sh.blend[q.b]={f:w.hand.f,t:sh.l.blend};w.hand=null;say("الخلاط شغّال…")}
+  else if(b&&b.t<=0&&!w.hand){w.hand={t:"juice",f:b.f};sh.blend[q.b]=null;say("العصير بإيدك")}
+  else if(b&&b.t>0)say("استنى الخلاط يخلص");
+  else say("جيب فاكهة أول");
+ }else if(q.k==="fridge"){
+  if(w.hand&&w.hand.t==="juice"){
+   if(sh.fridge.length<3){sh.fridge.push({f:w.hand.f,t:25});w.hand=null;say("خزّنتها بالثلاجة")}else say("الثلاجة مليانة")
+  }else if(!w.hand){
+   const want=sh.cust.filter(c=>c.state==="wait"&&(!isBot||c.owner===1)).sort((a,b)=>a.p-b.p).map(c=>c.want).find(f=>sh.fridge.some(x=>x.f===f));
+   const i=want===undefined?-1:sh.fridge.findIndex(x=>x.f===want);
+   if(i>=0){w.hand={t:"juice",f:want};sh.fridge.splice(i,1);sh.hit++;say("hit ✅ من الثلاجة")}
+   else{sh.miss++;say("miss: مش موجود بالثلاجة")}
+  }else say("الثلاجة للعصير الجاهز");
+ }else{
+  const c=sh.cust.find(c=>c.seat===q.seat&&c.state==="wait");if(!c)return;
+  if(!w.hand||w.hand.t!=="juice")say("طلبه: "+FRUIT[c.want].n);
+  else if(w.hand.f!==c.want){say("مش هاد طلبه!");if(!isBot)beep([220])}
+  else{c.state="happy";w.hand=null;sh.served++;say("تسلم إيدك!");beep([523,659,784]);hud()}
+ }
+}
+function tap(x,y){
+ if(!sh||sh.over||sh.me.q.length>5)return;
+ const near=(a,b,r)=>Math.hypot(x-a,y-b)<r,q=sh.me.q,l=sh.l;
+ const f=FRUIT.findIndex(f=>near(f.x,56,45));
+ if(f>=0)return void q.push(task.fruit(f));
+ if(near(BL[0],56,42))return void q.push(task.blend(0));
+ if(l.fridge&&near(...FRIDGE,48))return void q.push(task.fridge());
+ if(near(...TRASH,34))return void q.push(task.trash());
+ const s=SEAT.findIndex(sx=>near(sx,SY-18,68));
+ if(s>=0)return void q.push(task.seat(s));
+ sh.me.q=[{k:"walk",x:Math.max(20,Math.min(440,x)),y:Math.max(110,Math.min(300,y))}];
+}
+function finish(){
+ sh.over=true;hud();
+ const l=sh.l,i=at,ok=l.hard||sh.served>=Math.ceil(l.n*.6);
+ if(ok&&i+1<L.length&&i+1>opened){opened=i+1;try{localStorage.setItem(KEY,opened)}catch(e){}}
+ const lines=[el("h2",{},ok?"خلصت الوردية 👏":"راحوا زباين كتير"),el("div",{},`خدمت ${sh.served} من ${l.n}، وراح ${sh.lost}.`)];
+ if(l.fridge)lines.push(el("div",{},`الثلاجة: ${sh.hit} hit و ${sh.miss} miss.`));
+ if(l.book)lines.push(el("div",{},`الدفتر الأول خرب، والثاني ضل فيه كل المبيعات (${sh.served}).`));
+ if(!ok)return show(el("div",{className:"card"},...lines),btn("جرّب كمان مرة",()=>start(i),"main"),btn("المراحل",menu));
+ const card=el("div",{className:"card"},el("h2",{},"شو تعلّمت"),el("div",{},...l.terms.map(t=>el("span",{className:"term"},t))),el("div",{},l.lesson),el("div",{className:"mute"},"بالواقع: "+l.real));
+ show(el("div",{className:"card"},...lines),card,i+1<L.length?btn("المرحلة اللي بعدها",()=>intro(i+1),"main"):btn("دفتر المفاهيم",notebook,"main"),btn("المراحل",menu));
+}
+function notebook(){
+ window.scrollTo(0,0);
+ show(...L.map(l=>el("div",{className:"card"},el("div",{},...l.terms.map(t=>el("span",{className:"term"},t))),el("div",{},l.lesson))),btn("المراحل",menu,"main"));
+}
+
+/* ---------- الرسم ---------- */
+function cup(x,y,col){R(x-8,y-10,16,20,"#ffffffdd");R(x-6,y-5,12,13,col);R(x+2,y-18,3,10,"#e63946")}
+function fruit(x,y,f,r){O(x,y,r,FRUIT[f].c);O(x-r/3,y-r/3,r/4,"#ffffff88");R(x-1,y-r-4,3,6,"#3a7d2c")}
+function man(x,y,shirt,cap){O(x,y+28,14,"#0003");R(x-8,y+14,6,14,"#2d3250");R(x+2,y+14,6,14,"#2d3250");R(x-12,y-8,24,24,shirt);O(x,y-18,11,"#f0c49a");if(cap)R(x-12,y-32,24,9,cap);O(x-4,y-18,1.6,"#222");O(x+4,y-18,1.6,"#222")}
+const SHIRT=["#457b9d","#6a4c93","#2a9d8f","#e76f51","#588157"];
+function draw(t){
+ for(let y=0;y<500;y+=46)for(let x=0;x<460;x+=46)R(x,y,46,46,((x+y)/46)%2?"#d8b98a":"#d0ae7c");
+ R(0,0,460,92,"#7a4e2d");R(0,84,460,10,"#a9734a");
+ FRUIT.forEach((f,i)=>{R(f.x-40,28,80,50,"#5b3a1f");for(const[a,b]of[[-20,42],[4,38],[22,46],[-4,52]])fruit(f.x+a,b,i,11);T(f.n,f.x,21)});
+ const l=sh?sh.l:L[at];
+ BL.forEach((x,i)=>{
+  if(i&&!l.helper)return;
+  R(x-34,26,68,54,i?"#1d4e89":"#8a4b23");R(x-14,32,28,34,"#dff3ff");R(x-18,64,36,12,"#222");T(i?"خلاط سامر":"خلاطك",x,20);
+  const b=sh&&sh.blend[i];
+  if(b){R(x-11,42+(b.t>0?Math.sin(t/30)*3:0),22,22,FRUIT[b.f].c);if(b.t<=0)T("✅",x+25,46,"#fff",18)}
+  if(!i&&sh&&sh.broken>0){R(x-34,26,68,54,"#000a");T("خربان",x,58,"#ff8a80",15)}
+ });
+ const[tx,ty]=TRASH;R(tx-13,ty-16,26,34,"#666");R(tx-17,ty-20,34,6,"#888");T("سلة",tx,ty+33,"#333",12);
+ if(l.fridge){const[x,y]=FRIDGE;R(x-28,y-52,56,104,"#e8f4fb");R(x-28,y-52,56,4,"#8bb8d0");T("ثلاجة",x,y+68,"#333",12);
+  (sh?sh.fridge:[]).forEach((f,i)=>{const cy=y-28+i*30;cup(x-8,cy,FRUIT[f.f].c);R(x+8,cy-10,5,20,"#0002");R(x+8,cy+10-20*f.t/25,5,20*f.t/25,f.t<7?"#d62828":"#2a9d4f")})}
+ if(l.book){const[x,y]=BOOK;const sp=sh&&sh.spilled;R(x-18,y-24,36,26,sp?"#6f4e37":"#fdf6e3");T(sp?"☕":"1",x,y-6,"#333",15);R(x-18,y+8,36,26,"#fdf6e3");T("2",x,y+26,sp?"#2a9d4f":"#333",15);T(sp?"شغّال: 2":"شغّال: 1",x,y+48,"#333",11)}
+ for(const x of SEAT){O(x,SY+22,30,"#8a5a36");O(x,SY+19,30,"#a9734a")}
+ if(sh){
+  for(const c of sh.cust){
+   man(c.x,SY-14,SHIRT[c.i%5]);
+   if(l.helper)O(c.x,SY+54,7,c.owner?"#1d7ae5":"#f4801f");
+   if(c.state==="wait"){R(c.x-30,SY-94,60,40,"#fff");cup(c.x-12,SY-72,FRUIT[c.want].c);fruit(c.x+14,SY-72,c.want,9);
+    const k=Math.max(0,c.p/c.max);R(c.x-30,SY-52,60,7,"#0004");R(c.x-30,SY-52,60*k,7,k>.5?"#2a9d4f":k>.25?"#e9a100":"#d62828")}
+   else if(c.state!=="in")T(c.state==="happy"?"😄":"😠",c.x,SY-52,"#000",24);
+  }
+  if(sh.queue.length){T("الطابور "+sh.queue.length,412,446,"#3b2200");sh.queue.slice(0,10).forEach((c,i)=>{O(350-i*30,438,9,"#f0c49a");R(340-i*30,448,20,16,SHIRT[c.i%5])})}
+  const hand=w=>{if(w.hand){w.hand.t==="fruit"?fruit(w.x+22,w.y+2,w.hand.f,10):cup(w.x+22,w.y+2,FRUIT[w.hand.f].c)}};
+  if(sh.bot){man(sh.bot.x,sh.bot.y,"#1d7ae5","#14467a");T("سامر",sh.bot.x,sh.bot.y-38,"#14467a",12);hand(sh.bot)}
+  man(sh.me.x,sh.me.y,"#f4801f","#e63946");if(sh.bot)T("إنت",sh.me.x,sh.me.y-38,"#8a3b00",12);hand(sh.me);
+ }else man(230,220,"#f4801f","#e63946");
+ R(0,474,460,26,"#000b");T(sh?sh.msg:"محل العصير",230,492,"#fff",14);
+}
+$("c").onpointerdown=e=>{const r=$("c").getBoundingClientRect();tap((e.clientX-r.left)/r.width*460,(e.clientY-r.top)/r.height*500)};
+let last=0;
+(function loop(t=0){const dt=Math.min(.05,(t-last)/1000);last=t;if(sh){update(dt)}draw(t);requestAnimationFrame(loop)})();
+menu();
+</script>
+</body>
+</html>

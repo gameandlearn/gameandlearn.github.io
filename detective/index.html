@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المحقق · Data Design</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#17141c;color:#f1ece2;font-family:"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+main{max-width:520px;margin:auto;padding:8px 8px 40px}
+h1{margin:14px 0 0;font-size:30px;color:#ffc14d;text-align:center}
+h2{margin:0 0 4px;font-size:19px;color:#ffc14d}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:bold}
+.card{background:#26212e;border-radius:12px;padding:12px;margin-top:10px}
+.say{display:flex;gap:10px;align-items:flex-start}
+.say>span{font-size:38px;line-height:1.2}
+.mute{color:#b9afc4;font-size:14px}
+.term{display:inline-block;background:#ffc14d;color:#2b1d00;border-radius:6px;padding:0 8px;font-weight:bold;direction:ltr;margin:2px}
+.paper{background:#fbf6e8;color:#2a2530;border-radius:6px;padding:8px;margin-top:12px;box-shadow:0 3px 10px #0007;overflow-x:auto}
+.paper b{font-size:15px}
+.paper b small{color:#776b58;font-weight:normal;direction:ltr;unicode-bidi:isolate}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+td,th{border:1px solid #cdbf9f;padding:0;text-align:center}
+td{padding:7px 3px}
+th{background:#ece1c5}
+th button{all:unset;box-sizing:border-box;width:100%;padding:5px 2px;text-align:center;cursor:pointer;font-size:12px;line-height:1.35}
+th button:focus-visible{outline:3px solid #b5651d;outline-offset:-3px}
+th span{display:block;padding:5px 2px;font-size:12px;line-height:1.35}
+th small{display:block;direction:ltr;color:#776b58;font-weight:normal;font-size:10.5px}
+.live td{cursor:pointer}
+.sel{background:#ffe08a!important}
+.ok{color:#8b8371}
+.guilty{background:#f7b6ae!important}
+.new{background:#bfe8c6!important}
+button.b{width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1px solid #4b4257;background:#332c3d;color:inherit;font:inherit;text-align:right;cursor:pointer}
+button.main{background:#ffc14d;border-color:#ffc14d;color:#2b1d00;text-align:center;font-weight:bold}
+button.b:disabled{opacity:.55;cursor:default}
+button.bad{border-color:#ff7a6e}
+.res{border-right:5px solid #ff7a6e;padding-right:10px;margin-top:8px}
+.res.good{border-color:#6fd388}
+.dock{position:sticky;bottom:0;background:#17141c;padding-bottom:8px}
+.dock .card{border:1px solid #4b4257}
+.shake{animation:s .3s}
+@keyframes s{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+"use strict";
+const el=(tag,a={},...kids)=>{const e=document.createElement(tag);Object.assign(e,a);e.append(...kids);return e};
+const line=(t,c="")=>el("div",{textContent:t,className:c});
+const btn=(t,fn,c="")=>el("button",{textContent:t,onclick:fn,className:"b "+c});
+const card=(t,...k)=>el("div",{className:"card"},...(t?[el("h2",{},t)]:[]),...k);
+const terms=a=>el("div",{},...a.map(t=>el("span",{className:"term"},t)));
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let ac=null;
+function beep(f){try{ac=ac||new AudioContext();f.forEach((hz,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.09;o.frequency.value=hz;v.gain.setValueAtTime(.05,t);v.gain.exponentialRampToValueAtTime(.001,t+.13);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.14)})}catch(e){}}
+const GOOD=[523,659,784],BAD=[220,160];
+
+/* الجدول: T(عربي، إنجليزي، أعمدة[عربي، إنجليزي]، صفوف، أعمدة جديدة) */
+const T=(ar,en,cols,rows,fresh=[])=>({ar,en,cols,rows,fresh});
+const ID=["الرقم","Id"],PID=["رقم المريض","PatientId"],IID=["رقم الفاتورة","InvoiceId"],DATE=["التاريخ","Date"],NAME=["الاسم","Name"];
+const WHY={
+ Id:"رقم مميّز لكل صف وما بيتكرر. بريء.",
+ PatientId:"رقم بيأشّر على المريض، وكل الأرقام إلها أصحاب. بريء.",
+ InvoiceId:"رقم بيأشّر على الفاتورة. وطبيعي يتكرر، لأن الفاتورة إلها أكتر من صف. بريء.",
+ Date:"تاريخ واحد بكل خانة، وتابع لهاد الصف. بريء.",
+ Name:"الاسم مكتوب مرة وحدة، بجدول صاحبه. بريء."
+};
+
+/* bad: الأعمدة المذنبة "Table.Column" ← الاعتراف. fix: الأول هو الصح */
+const C=[
+{title:"الخانة المحشية",who:"👩‍💼",
+ say:"بدي أعرف كم «تنظيف» عملنا هالشهر. البرنامج بيقول واحد، وأنا متأكدة إنهم تلاتة!",
+ ask:"كم فاتورة إجراؤها «تنظيف»؟",before:"1 (لقى بس الخانة المكتوب فيها «تنظيف» لحالها)",after:"3 ✅",
+ t:[T("الفواتير","Invoice",[ID,PID,DATE,["الإجراءات","Treatments"],["المجموع","Total"]],[[1,7,"12-01","حشوة، تنظيف",40],[2,8,"12-03","تنظيف",15],[3,9,"12-04","تنظيف، خلع، أشعة",45]])],
+ why:{Total:"رقم واحد بكل خانة، وبينجمع عادي. بريء."},
+ bad:{"Invoice.Treatments":"كذا إجراء محشورين بخانة وحدة. البرنامج شايفهم جملة وحدة، فما بيعرف يعدّهم."},
+ hint:"دوّر على خانة فيها أكتر من معلومة.",
+ fix:[["كل إجراء بصف لحاله، بجدول بنود","صح: كل خانة فيها قيمة وحدة، فالعدّ صار سهل."],
+  ["أفصل بينهم بشرطة بدل الفاصلة","لسا جملة وحدة بخانة وحدة. غيّرت الشكل بس."],
+  ["أعمل فاتورة لكل إجراء","المريض بيطلع بتلات فواتير لنفس الزيارة!"]],
+ out:[T("الفواتير","Invoice",[ID,PID,DATE,["المجموع","Total"]],[[1,7,"12-01",40],[2,8,"12-03",15],[3,9,"12-04",45]]),
+  T("البنود","InvoiceItem",[ID,IID,["الإجراء","Treatment"]],[[1,1,"حشوة"],[2,1,"تنظيف"],[3,2,"تنظيف"],[4,3,"تنظيف"],[5,3,"خلع"],[6,3,"أشعة"]],["InvoiceId","Treatment"])],
+ terms:["atomic value","1NF"],
+ lesson:"كل خانة لازم تحمل قيمة وحدة بس. هاي اسمها atomic value، وهي أول قاعدة بالترتيب (1NF).",
+ real:"بمشروعك: كل إجراء صف لحاله بجدول InvoiceTreatmentItem."},
+
+{title:"الأعمدة المرقّمة",who:"👨‍⚕️",
+ say:"تعلمت أعمل زراعة أسنان وبدي أضيفها لخدماتي. الموظفة قالتلي: «ما ضل محل، ارجع بعد ما نعدّل البرنامج»!",
+ ask:"ضيف «زراعة» للدكتور سامي",before:"❌ ما في عمود فاضي",after:"انضاف صف جديد ✅",
+ t:[T("الدكاترة","Doctor",[ID,NAME,["خدمة 1","Service1"],["خدمة 2","Service2"],["خدمة 3","Service3"]],[[1,"سامي","حشوة","خلع","تقويم"],[2,"ليلى","تقويم","—","—"],[3,"رامي","خلع","حشوة","—"]])],
+ why:{},
+ bad:Object.fromEntries([1,2,3].map(n=>["Doctor.Service"+n,"نفس المعلومة مكررة بأعمدة 1 و2 و3. اللي عنده أكتر ما إله محل، واللي عنده أقل بيترك فراغ."])),
+ hint:"في أعمدة أساميها بتشبه بعض كتير.",
+ fix:[["جدول خدمات، وجدول وصل بين الدكتور والخدمة","صح: كل خدمة لدكتور هي صف. ضيف قد ما بدك بدون ما تلمس تصميم الجداول."],
+  ["أضيف Service4 وService5","حل لشهر. بعدها بييجي دكتور عنده ست خدمات."],
+  ["أكتب كل الخدمات بخانة وحدة","رجعنا لقضية الخانة المحشية!"]],
+ out:[T("الدكاترة","Doctor",[ID,NAME],[[1,"سامي"],[2,"ليلى"],[3,"رامي"]]),
+  T("الخدمات","Service",[ID,NAME],[[1,"حشوة"],[2,"خلع"],[3,"تقويم"],[4,"زراعة"]],["Name"]),
+  T("خدمات الدكاترة (جدول الوصل)","DoctorService",[["رقم الدكتور","DoctorId"],["رقم الخدمة","ServiceId"]],[[1,1],[1,2],[1,3],[1,4],[2,3],[3,2],[3,1]],["DoctorId","ServiceId"])],
+ terms:["many-to-many","junction table"],
+ lesson:"الدكتور إله خدمات كتير، والخدمة بيعملها دكاترة كتير. هاي many-to-many، وحلّها جدول بالنص فيه رقم من هون ورقم من هون، اسمه junction table.",
+ real:"بمشروعك: InvoiceTreatmentItem واقف بالنص بين الفاتورة وقائمة الإجراءات (TreatmentCatalog)."},
+
+{title:"رقمين لنفس الدكتورة",who:"🧑",
+ say:"اتصلت بالدكتورة ليلى على الرقم اللي عندكم، وردّ عليّ واحد ببيع بطيخ!",
+ ask:"شو رقم الدكتورة ليلى؟",before:"0791111 ولا 0792222؟ 🤷",after:"0792222 ✅",
+ t:[T("المواعيد","Appointment",[ID,PID,DATE,["الدكتور","DoctorName"],["تلفون الدكتور","DoctorPhone"]],[[1,7,"12-20","ليلى","0791111"],[2,8,"12-21","سامي","0795555"],[3,9,"12-22","ليلى","0792222"],[4,7,"12-23","ليلى","0791111"]])],
+ why:{},
+ bad:{"Appointment.DoctorPhone":"رقم ليلى منسوخ بكل موعد. لما غيّرته، تعدّل بصف واحد وضلّ القديم بالباقي.",
+  "Appointment.DoctorName":"معلومات الدكتورة (اسمها ورقمها) منسوخة بكل موعد. لما تغيّر الرقم، تعدّل بصف واحد بس."},
+ hint:"معلومة بتوصف الدكتورة، مش الموعد.",
+ fix:[["جدول دكاترة، والموعد يحمل DoctorId","صح: الرقم مكتوب مرة وحدة، فبتعدّله مرة وحدة."],
+  ["أعدّل الرقم القديم بكل الصفوف","بتزبط اليوم، وبترجع أول ما يتغير الرقم كمان مرة."],
+  ["أحذف تلفون الدكتور من البرنامج","هيك ما ضل عنا رقم أصلاً، والمريض لسا بده يتصل."]],
+ out:[T("المواعيد","Appointment",[ID,PID,DATE,["رقم الدكتور","DoctorId"]],[[1,7,"12-20",2],[2,8,"12-21",1],[3,9,"12-22",2],[4,7,"12-23",2]],["DoctorId"]),
+  T("الدكاترة","Doctor",[ID,NAME,["التلفون","Phone"]],[[1,"سامي","0795555"],[2,"ليلى","0792222"]],["Phone"])],
+ terms:["redundancy","update anomaly"],
+ lesson:"تكرار نفس المعلومة اسمه redundancy. ولما تعدّل نسخة وتنسى الباقي بيصير تناقض، واسمه update anomaly.",
+ real:"بمشروعك: الموعد فيه DoctorId بس، ومعلومات الدكتور بمكان واحد."},
+
+{title:"الموعد اليتيم",who:"👩‍💼",
+ say:"في موعد بكرا الساعة 11، بفتحه بيطلعلي بدون اسم. مين هاد المريض؟!",
+ ask:"مين صاحب الموعد رقم 3؟",before:"❌ ما في مريض بهالرقم",after:"ما بينحفظ موعد إلا لمريض موجود ✅",
+ t:[T("المرضى","Patient",[ID,NAME,["التلفون","Phone"]],[[7,"أحمد","0781234"],[8,"هبة","0785678"]]),
+  T("المواعيد","Appointment",[ID,PID,DATE,["الساعة","Time"]],[[1,7,"12-26","09:00"],[2,8,"12-26","10:00"],[3,9,"12-26","11:00"]])],
+ why:{Phone:"رقم المريض مكتوب بجدول المريض، مرة وحدة. بريء.",Time:"الساعة بتوصف الموعد. بريء."},
+ bad:{"Appointment.PatientId":"الموعد 3 بيأشّر على المريض 9، والمريض 9 مش موجود! حدا حذفه، وضلّ موعده يتيم."},
+ hint:"قارن الأرقام بين الجدولين.",
+ fix:[["قاعدة بتمنع أي رقم مريض مش موجود","صح: قاعدة البيانات نفسها بترفض. طبعاً بتنظّف اليتيم القديم أول، وبعدها بتركّب القاعدة."],
+  ["أحذف الموعد 3 وخلص","راح هاد، وبكرا بيطلع غيره. ما في إشي بيمنع يتكرر."],
+  ["أكتب اسم المريض جوّا الموعد","رجع التكرار تبع قضية الدكتورة ليلى."]],
+ out:[T("المرضى","Patient",[ID,NAME],[[7,"أحمد"],[8,"هبة"]]),
+  T("المواعيد","Appointment",[ID,["رقم المريض 🔒","PatientId"],DATE],[[1,7,"12-26"],[2,8,"12-26"]],["PatientId"])],
+ terms:["foreign key constraint","orphan row"],
+ lesson:"إنك تكتب PatientId ما بيكفي. الـ foreign key constraint هي القفل اللي بيخلّي قاعدة البيانات ترفض رقم ما إله صاحب. والصف اللي ضاع صاحبه اسمه orphan row.",
+ real:"بمشروعك: الفاتورة عليها هالقفل، بس الموعد لأ! وفي تعليق بملف DentalClinicDbContext بيشرح السبب: القفل بيفشل إذا في مواعيد يتيمة قديمة."},
+
+{title:"مين دخل؟",who:"👨‍💻",
+ say:"سارة سجّلت دخول بإيميلها، ففتحلها حساب رنا وشافت ملفات مش إلها!",
+ ask:"مين صاحب الإيميل info@clinic.jo؟",before:"سارة ورنا، التنتين! 😱",after:"سارة بس ✅",
+ t:[T("المستخدمين","User",[ID,NAME,["الإيميل","Email"],["الدور","Role"]],[[1,"سارة","info@clinic.jo","موظفة"],[2,"سامي","sami@clinic.jo","دكتور"],[3,"رنا","info@clinic.jo","مديرة"],[4,"هدى","huda@clinic.jo","موظفة"]])],
+ why:{Role:"طبيعي يتكرر: ممكن يكون عندك عشر موظفات. بريء."},
+ bad:{"User.Email":"نفس الإيميل لحسابين. الإيميل هو اللي بنعرف منه الشخص، فممنوع يتكرر."},
+ hint:"في تكرار عادي، وفي تكرار مصيبة. مين فيهم بنعرف منه الشخص؟",
+ fix:[["قاعدة unique على الإيميل","صح: ثاني مرة ينكتب فيها نفس الإيميل، قاعدة البيانات بترفض."],
+  ["أنبّه الموظفين ما يكرروا الإيميل","الناس بتنسى. القاعدة ما بتنسى."],
+  ["أخلي الاسم هو تسجيل الدخول","الأسماء بتتكرر أكتر من الإيميلات!"]],
+ out:[T("المستخدمين","User",[ID,NAME,["الإيميل 🔒","Email"],["الدور","Role"]],[[1,"سارة","info@clinic.jo","موظفة"],[2,"سامي","sami@clinic.jo","دكتور"],[3,"رنا","rana@clinic.jo","مديرة"],[4,"هدى","huda@clinic.jo","موظفة"]],["Email"])],
+ terms:["unique constraint"],
+ lesson:"مش كل تكرار غلط. بس الإشي اللي بيميّز الشخص لازم تحط عليه unique constraint، فبيصير مستحيل يتكرر.",
+ real:"بمشروعك: HasIndex(u => u.Email).IsUnique()"},
+
+{title:"الولد اللي ما بيكبر",who:"👨‍⚕️",
+ say:"الملف بيقول إن كريم عمره 8 سنين. أمه بتقول 10! كنت رح أحسب الدوا غلط.",
+ ask:"قديش عمر كريم اليوم (2026-12-25)؟",before:"8 ❌",after:"10 ✅ محسوب من تاريخ ميلاده",
+ t:[T("المرضى","Patient",[ID,NAME,["الميلاد","BirthDate"],["العمر","Age"],["تاريخ التسجيل","RegisteredAt"]],[[1,"كريم","2016-03-10",8,"2024-05-02"],[2,"هبة","1990-07-01",36,"2026-08-11"],[3,"أحمد","1985-02-20",39,"2024-11-30"]])],
+ why:{BirthDate:"تاريخ الميلاد ما بيتغير طول العمر. بريء، وشاهد مهم كمان!",RegisteredAt:"يوم التسجيل صار وخلص، ما بيتغير. بريء."},
+ bad:{"Patient.Age":"انكتب 8 يوم التسجيل بـ2024، وضلّ 8. العمر بيتغير لحاله، والخانة لأ."},
+ hint:"أي معلومة بتصير غلط لحالها مع الوقت؟",
+ fix:[["أحذف العمود، وأحسب العمر من الميلاد","صح: الحساب دايماً طازة، وما في إشي ينتسى."],
+  ["الموظفة تحدّث الأعمار كل سنة","آلاف المرضى، وكل واحد عيد ميلاده بيوم غير."],
+  ["أحذف الميلاد وأخلّي العمر","حذفت الشاهد الوحيد! هيك ما بنعرف العمر أبداً."]],
+ out:[T("المرضى","Patient",[ID,NAME,["الميلاد","BirthDate"],["تاريخ التسجيل","RegisteredAt"]],[[1,"كريم","2016-03-10","2024-05-02"],[2,"هبة","1990-07-01","2026-08-11"],[3,"أحمد","1985-02-20","2024-11-30"]],["BirthDate"])],
+ terms:["derived data"],
+ lesson:"المعلومة اللي بتقدر تحسبها من غيرها اسمها derived data، والأصل إنك ما تخزّنها. أحياناً بنخزّنها عن قصد للسرعة، بس وقتها لازم الكود يحدّثها كل مرة.",
+ real:"بمشروعك: Patient.Age محسوب. وبالعكس، Invoice.PaidAmount مخزّن، والكود بيزيده مع كل دفعة."},
+
+{title:"الصندوق الناقص",who:"🧾",
+ say:"قبضنا اليوم 60 دينار بإيدي، والبرنامج مش قادر يجمعهم!",
+ ask:"كم مجموع الدفعات؟",before:"❌ ما بقدر أجمع «عشرة» مع 25",after:"60 ✅",
+ t:[T("الدفعات","Payment",[ID,IID,DATE,["المبلغ","Amount"]],[[1,1,"12-25","25"],[2,2,"12-25","25 دينار"],[3,1,"12-25","عشرة"]])],
+ why:{},
+ bad:{"Payment.Amount":"العمود بيقبل أي كلام: رقم، أو كلمة، أو رقم معه عملة. والكلام ما بينجمع."},
+ hint:"جرّب تجمع كل عمود بالآلة الحاسبة.",
+ fix:[["نوع العمود رقم عشري (decimal)","صح: قاعدة البيانات ما بتقبل غير رقم، فالجمع دايماً زابط."],
+  ["أكتب للموظفين: «أرقام بس لو سمحتوا»","أول يوم زحمة بيرجع حدا يكتب «عشرة»."],
+  ["أعمل عمود تاني اسمه المبلغ الصحيح","صار عندك مبلغين لنفس الدفعة. مين تصدّق؟"]],
+ out:[T("الدفعات","Payment",[ID,IID,DATE,["المبلغ (decimal)","Amount"]],[[1,1,"12-25","25.00"],[2,2,"12-25","25.00"],[3,1,"12-25","10.00"]],["Amount"])],
+ terms:["data type","decimal"],
+ lesson:"كل عمود إله data type بيحدد شو مسموح ينكتب فيه. والمصاري دايماً decimal، لأنه دقيق بالقروش.",
+ real:"بمشروعك: HasPrecision(18, 2) على كل مبلغ، يعني رقمين بعد الفاصلة."},
+
+{title:"الملف الكبير",who:"🕵️",final:true,
+ say:"ما في شاكي هالمرة. عيادة جديدة بدها تشتري برنامج، وطلبوا منك تفحصه. في 4 مذنبين، وفي واحد شكله مذنب بس بريء. انتبه!",
+ t:[T("المرضى","Patient",[ID,NAME,["الميلاد","BirthDate"],["العمر","Age"]],[[1,"كريم","2016-03-10",8],[2,"هبة","1990-07-01",36]]),
+  T("المواعيد","Appointment",[ID,PID,["رقم الدكتور","DoctorId"],["تلفون الدكتور","DoctorPhone"]],[[1,1,2,"0791111"],[2,5,1,"0795555"],[3,2,2,"0792222"]]),
+  T("البنود","InvoiceItem",[ID,IID,["الإجراء","TreatmentId"],["السعر","UnitPrice"]],[[1,1,"4 (حشوة)",25],[2,2,"4 (حشوة)",35],[3,2,"6 (تنظيف)",15]]),
+  T("الدفعات","Payment",[ID,IID,DATE,["المبلغ","Amount"]],[[1,1,"11-02","25"],[2,2,"12-10","خمسين"]])],
+ why:{BirthDate:"الميلاد ثابت، ومنه بنحسب العمر. بريء.",DoctorId:"رقم بيأشّر على الدكتور، وهاد هو الصح. بريء.",TreatmentId:"بيأشّر على الإجراء، وطبيعي يتكرر. بريء.",
+  UnitPrice:"وقعت بالفخ! الحشوة مرة 25 ومرة 35، لأن السعر ارتفع. هاي لقطة السعر (price snapshot) اللي تعلمتها بعيادة البيانات. بريء."},
+ bad:{"Patient.Age":"derived data: بينحسب من الميلاد. كريم صار 10 والملف لسا 8.",
+  "Appointment.PatientId":"orphan row: الموعد 2 للمريض 5، وما في مريض 5. ناقص foreign key constraint.",
+  "Appointment.DoctorPhone":"redundancy: الدكتور 2 إله رقمين مختلفين. مكان الرقم بجدول الدكاترة.",
+  "Payment.Amount":"data type غلط: «خمسين» كلمة ما بتنجمع. لازم decimal."},
+ hint:"افحص كل عمود بأربع أسئلة: بينحسب؟ إله صاحب؟ مكرر؟ نوعه صح؟",
+ terms:["schema review"],
+ lesson:"اللي عملته هلأ اسمه schema review: بتفحص تصميم الجداول قبل ما توقع المشكلة، مش بعدها.",
+ real:"الأسئلة: الخانة فيها قيمة وحدة؟ في أعمدة مرقّمة؟ في إشي مكرر؟ كل رقم إله صاحب؟ اللي لازم يتميّز عليه unique؟ في إشي بينحسب؟ النوع صح؟"}
+];
+
+/* ---------- الحالة ---------- */
+const KEY="detective-data-v1";
+let stars=[];
+try{const s=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(s))stars=s.slice(0,C.length).map(n=>Math.min(3,Math.max(1,n|0)))}catch(e){}
+let S=null;
+const st=n=>"⭐".repeat(n)+"☆".repeat(3-n);
+const page=(...n)=>{document.getElementById("m").replaceChildren(...n);window.scrollTo(0,0)};
+const head=()=>el("div",{className:"top"},el("span",{},`القضية ${S.i+1} من ${C.length}`),el("span",{id:"st"},st(S.s)));
+const lose=()=>{S.s=Math.max(1,S.s-1);const e=document.getElementById("st");if(e)e.textContent=st(S.s)};
+
+function menu(){
+ S=null;
+ const open=Math.min(C.length-1,stars.length),sum=stars.reduce((a,b)=>a+b,0);
+ page(el("h1",{},"🕵️ المحقق"),
+  card("",line("كل قضية فيها شكوى من العيادة، وعمود واحد أو أكتر هو السبب. لاقي المذنب، وبعدين صلّح التصميم."),line(`نجومك: ${sum} من ${C.length*3}`,"mute")),
+  ...C.slice(0,open+1).map((c,i)=>btn(`${i+1}. ${c.title}  ${stars[i]?st(stars[i]):""}`,()=>start(i),i===open&&!stars[i]?"main":"")),
+  ...(stars.length?[btn("📒 دفتر المحقق",notebook)]:[]));
+}
+function notebook(){
+ page(el("h1",{},"📒 دفتر المحقق"),...C.slice(0,stars.length).map(c=>card(c.title,terms(c.terms),line(c.lesson),line(c.real,"mute"))),btn("القضايا",menu,"main"));
+}
+
+/* يرسم جدول. pick موجودة = الأعمدة بتنكبس */
+function sheet(t,pick){
+ const mark=c=>{const k=t.en+"."+c[1];return pick?(S.found.includes(k)?"guilty":S.sel===k?"sel":S.clear.includes(k)?"ok":""):t.fresh.includes(c[1])?"new":""};
+ const tap=c=>pick?()=>pick(t.en+"."+c[1]):null;
+ const label=c=>[c[0],el("small",{},c[1])];
+ return el("div",{className:"paper"+(pick?" live":"")},el("b",{},t.ar+" ",el("small",{},t.en)),
+  el("table",{},el("tr",{},...t.cols.map(c=>el("th",{className:mark(c)},pick?el("button",{onclick:tap(c)},...label(c)):el("span",{},...label(c))))),
+   ...t.rows.map(r=>el("tr",{},...r.map((v,i)=>el("td",{className:mark(t.cols[i]),onclick:tap(t.cols[i])},el("bdi",{},String(v))))))));
+}
+const complaint=c=>card(c.title,el("div",{className:"say"},el("span",{},c.who),line(c.say)));
+
+function start(i){
+ S={i,s:3,sel:null,found:[],clear:[],hinted:false};
+ const c=C[i],tables=el("div"),note=el("div",{className:"card"}),go=btn("هاد هو المذنب!",accuse,"main");
+ note.setAttribute("aria-live","polite");
+ const total=c.final?Object.keys(c.bad).length:1;
+ const name=k=>{const[a,b]=k.split(".");const t=c.t.find(t=>t.en===a);return`«${t.cols.find(x=>x[1]===b)[0]}» بجدول ${t.ar}`};
+ const draw=()=>{tables.replaceChildren(...c.t.map(t=>sheet(t,pick)));go.disabled=!S.sel;go.textContent=S.sel?`أتّهم ${name(S.sel)}`:"اختار عمود أول"};
+ const tell=(t,bad)=>{note.className="card"+(bad?" shake":"");note.replaceChildren(line(t))};
+ function pick(k){if(S.found.includes(k)||S.found.length===total)return;S.sel=k;beep([600]);draw()}
+ function accuse(){
+  const k=S.sel;if(!k)return;S.sel=null;
+  if(c.bad[k]){
+   S.found.push(k);beep(GOOD);draw();
+   if(S.found.length<total)return tell(`مذنب! ${c.bad[k]} لقيت ${S.found.length} من ${total}.`);
+   go.remove();hint.remove();
+   note.className="card";
+   note.replaceChildren(el("h2",{},"انمسك المذنب 🔨"),line(c.bad[k]),
+    ...(c.final?[]:[el("div",{className:"res"},line("🔎 "+c.ask),line(c.before))]),
+    btn(c.final?"سكّر الملف":"كيف نصلّحه؟",()=>c.final?done():repair(),"main"));
+  }else{
+   if(!S.clear.includes(k)){S.clear.push(k);lose()}
+   beep(BAD);draw();tell(c.why[k.split(".")[1]]||WHY[k.split(".")[1]],true);
+  }
+ }
+ const hint=btn("💡 أعطيني دليل (بنجمة)",()=>{if(!S.hinted){S.hinted=true;lose()}hint.disabled=true;tell("💡 "+c.hint)});
+ tell("المس أي عمود لتشك فيه، وبعدين اتّهمه. كل تهمة غلط بتخسّرك نجمة.");
+ draw();
+ page(head(),complaint(c),tables,el("div",{className:"dock"},note,go),hint,btn("القضايا",menu));
+}
+function repair(){
+ const c=C[S.i],why=el("div",{className:"card",hidden:true});
+ why.setAttribute("aria-live","polite");
+ const bs=mix([0,1,2]).map(k=>{const b=btn(c.fix[k][0],()=>{
+  if(k){b.disabled=true;b.classList.add("bad");lose();beep(BAD);why.hidden=false;why.textContent=c.fix[k][1]}
+  else{beep(GOOD);fixed()}
+ });return b});
+ page(head(),card("كيف بتصلّح التصميم؟",line(c.bad[S.found[0]])),...bs,why,btn("القضايا",menu));
+}
+function fixed(){
+ const c=C[S.i];
+ page(head(),card("تصليح مزبوط 👏",line(c.fix[0][1]),line("الأخضر هو اللي تغيّر.","mute")),...c.out.map(t=>sheet(t)),
+  card("نعيد السؤال",line("🔎 "+c.ask),el("div",{className:"res"},line("قبل: "+c.before)),el("div",{className:"res good"},line("بعد: "+c.after))),
+  btn("سكّر القضية",done,"main"));
+}
+function done(){
+ const i=S.i,c=C[i],last=i===C.length-1;
+ stars[i]=Math.max(stars[i]||0,S.s);
+ try{localStorage.setItem(KEY,JSON.stringify(stars))}catch(e){}
+ beep([523,659,784,1046]);
+ page(head(),card("القضية مسكّرة "+st(S.s),terms(c.terms),line(c.lesson),line(c.real,"mute")),
+  ...(last?[card("🏅 صرت محقق بيانات",line(`نجومك: ${stars.reduce((a,b)=>a+b,0)} من ${C.length*3}`)),btn("📒 دفتر المحقق",notebook,"main")]:[btn("القضية اللي بعدها",()=>start(i+1),"main")]),
+  btn("العب القضية من جديد",()=>start(i)),btn("القضايا",menu));
+}
+menu();
+</script>
+</body>
+</html>

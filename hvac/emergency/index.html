@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>طوارئ الدكت · HVAC</title>
+<style>:root{--bg:#1c1a22;--card:#2a2733;--ink:#f6f2ff;--mut:#b9b2c9;--ac:#ffb020;--on:#1c1a22;--line:#4b4559;--pg:#7cc4ff;--cv:#34303f;--ok:#74dd9b;--bad:#ff8f80;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Segoe UI",Tahoma,Arial,sans-serif}
+#w{max-width:520px;margin:auto;padding:8px}canvas{width:100%;display:block;border-radius:14px;touch-action:none;background:var(--cv)}
+.card{background:var(--card);border-radius:14px;padding:12px 16px;margin-top:8px}h2{margin:0 0 6px;font-size:21px;color:var(--ac)}p{margin:6px 0}
+button{display:block;width:100%;min-height:48px;margin-top:8px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:right;cursor:pointer}
+button.go{background:var(--ac);color:var(--on);border-color:var(--ac);text-align:center;font-weight:700}button.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}button:focus-visible{outline:3px solid var(--ink)}
+.row{display:flex;gap:8px}.row button{text-align:center;padding:8px 4px}
+.eq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.f{display:inline-block;vertical-align:middle;border:1.5px solid var(--line);border-radius:9px;padding:3px 9px;text-align:center;line-height:1.35}.f small{display:block;font-size:13px;color:var(--mut)}.f.k{border-color:var(--pg)}.f .pg,.pg{color:var(--pg);font-size:13px}.f.r{background:var(--ac);color:var(--on)}.f.r small{color:var(--on)}
+.name{border-right:5px solid var(--ac);padding:4px 12px;margin:10px 0}.ok{color:var(--ok)}.no{color:var(--bad)}.mut{color:var(--mut);font-size:15px}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}td,th{border:1px solid var(--line);padding:5px;text-align:center}</style></head>
+<body><div id="w"><canvas id="cv" width="920" height="840" aria-label="ساحة اللعب"></canvas><div id="panel"></div></div>
+<script>
+const KEY='duct4';
+const $=i=>document.getElementById(i),CV=$('cv'),c=CV.getContext('2d');c.scale(2,2);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+let sv={};try{sv=JSON.parse(localStorage[KEY]||'{}')}catch(e){}
+const keep=()=>{try{localStorage[KEY]=JSON.stringify(sv)}catch(e){}};
+const T=(n,k=0)=>'<bdi dir="ltr">'+(+n).toLocaleString('en',{minimumFractionDigits:0,maximumFractionDigits:k})+'</bdi>';
+const pg=p=>`<span class="pg">ص${p}</span>`;
+// قيمة من الكتاب / محسوبة / نتيجة / مثال
+const K=(v,l,p)=>`<span class="f k"><b>${v}</b><small>${l}</small><span class="pg">ص${p}</span></span>`;
+const M=(v,l)=>`<span class="f"><b>${v}</b><small>${l}</small></span>`,Z=(v,l)=>`<span class="f r"><b>${v}</b><small>${l}</small></span>`;
+const eq=(...a)=>`<div class="eq">${a.join('')}</div>`,nm=(a,b)=>`<div class="name">اسمها بالشغل: <b dir="ltr">${a}</b><br>${b}</div>`;
+// فيزيا
+const area=d=>Math.PI*d*d/4,vel=(V,d)=>V/area(d),PV=v=>(v/1.29)**2;
+const dp=(V,d)=>{const v=vel(V,d),Re=1.2*v*d/1.8e-5,f=.25/Math.log10(1.5e-4/d/3.7+5.74/Re**.9)**2;return f/d*.6*v*v};
+// شاشة
+let s=null,G=null,lv=0,now=0;
+function card(h,bs=[]){const p=$('panel');p.innerHTML=h?`<div class="card">${h}</div>`:'';let row=null;for(const b of bs){if(!b)continue;const e=document.createElement('button');e.innerHTML=b[0];e.className=b[2]||'';e.onclick=b[1];if(b[3]){if(!row){row=document.createElement('div');row.className='row';p.append(row)}row.append(e)}else{row=null;p.append(e)}}}
+const live=h=>{const e=$('live');if(e&&e.innerHTML!==h)e.innerHTML=h};
+const MB=['المراحل',()=>menu()];
+function menu(){s=null;G=COVER;card(`<h2>${NAME}</h2><p>${TAG}</p>`,[...LV.map((l,i)=>[(sv[i]?'✅ ':i+1+'. ')+l.t,()=>intro(i),sv[i]||(i&&!sv[i-1])?'':'on']),['📘 من وين الأرقام؟',src]])}
+function src(){card(`<h2>📘 من وين الأرقام؟</h2><p>المرجع: كتاب <bdi>Heating and Air Conditioning for Residential Buildings</bdi>، الطبعة الخامسة، د. محمد السعد ود. محمود حمّاد، الجامعة الأردنية.</p><p>إطار أزرق ومعه «ص»: من الكتاب، وهاد رقم الصفحة المطبوع. بملف الـ PDF زيد عليه 14.</p><p>بدون إطار أزرق: محسوب أو مثال للعبة.</p>${SRC}`,[['رجوع',menu,'go']])}
+function intro(i){lv=i;const l=LV[i];G=null;s={};l.go(l);card(`<h2>${l.t}</h2><p>${l.p}</p><p class="mut">${l.h}</p>`,[['يلا',()=>{s.on=1;l.play(l)},'go'],MB]);s.on=0}
+function win(t,h){sv[lv]=1;keep();if(s)s.on=0;card(`<h2>😎 ${t}</h2>${h}`,[lv<LV.length-1?['المرحلة التالية',()=>intro(lv+1),'go']:['🏆 خلصت اللعبة',menu,'go'],['عيدها',()=>intro(lv)],MB])}
+function fail(t,h,f,b='جرّب كمان مرة'){if(s)s.on=0;card(`<h2>🥵 ${t}</h2>${h}`,[[b,f||(()=>{intro(lv);s.on=1;LV[lv].play(LV[lv])}),'go'],MB])}
+// رسم
+function E(t,x,y,z=30){c.font=z+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.fillText(t,x,y)}
+function W(t,x,y,z=14,col='#fff',al='center'){c.font=`600 ${z}px "Segoe UI",Tahoma,Arial`;c.textAlign=al;c.textBaseline='middle';c.direction=/[\u0600-\u06ff]/.test(t)?'rtl':'ltr';c.fillStyle=col;c.fillText(t,x,y);c.direction='ltr'}
+function box(x,y,w,h,col,r=8,st){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);if(col){c.fillStyle=col;c.fill()}if(st){c.strokeStyle=st;c.lineWidth=2;c.stroke()}}
+function line(ps,w,col,dash){c.beginPath();ps.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineWidth=w;c.strokeStyle=col;c.lineJoin='round';c.lineCap='round';c.setLineDash(dash||[]);c.stroke();c.setLineDash([])}
+function man(x,y,shirt,hat,mv){const b=mv?Math.sin(now*14)*2.5:0;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+17,12,4,0,0,7);c.fill();line([[x-4,y+8],[x-4+b,y+16]],4,'#2b2b33');line([[x+4,y+8],[x+4-b,y+16]],4,'#2b2b33');box(x-8,y-6,16,16,shirt,5);c.fillStyle='#e9b58c';c.beginPath();c.arc(x,y-13,8,0,7);c.fill();c.fillStyle=hat;c.beginPath();c.arc(x,y-15,8.5,Math.PI,0);c.fill();c.fillRect(x-11,y-16,22,3)}
+// مشي حر
+let P={x:230,y:300,tx:230,ty:300,v:190};
+const put=(x,y)=>{P.x=P.tx=x;P.y=P.ty=y},near=(x,y,r=26)=>Math.hypot(P.x-x,P.y-y)<r;
+function walk(dt){const a=P.tx-P.x,b=P.ty-P.y,d=Math.hypot(a,b),m=P.v*dt;P.mv=d>2;if(d<=m){P.x=P.tx;P.y=P.ty}else{P.x+=a/d*m;P.y+=b/d*m}}
+let down=0;const pt=e=>{const r=CV.getBoundingClientRect();return[(e.clientX-r.left)*460/r.width,(e.clientY-r.top)*420/r.height]};
+const send=(x,y,k)=>{if(!s||!s.on)return;if(G&&G.tap)G.tap(x,y,k);else{P.tx=Math.max(14,Math.min(446,x));P.ty=Math.max(20,Math.min(400,y))}};
+CV.onpointerdown=e=>{down=1;try{CV.setPointerCapture(e.pointerId)}catch(_){}send(...pt(e),'down')};CV.onpointermove=e=>down&&send(...pt(e),'move');CV.onpointerup=CV.onpointercancel=()=>down=0;
+onkeydown=e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k&&s&&s.on){e.preventDefault();if(G&&G.key)G.key(...k);else send(P.x+k[0]*45,P.y+k[1]*45,'down')}};
+let last=0;function step(dt){now+=dt;if(s&&s.on&&G&&G.step)G.step(dt)}
+function draw(){c.clearRect(0,0,460,420);if(G&&G.draw)G.draw()}
+function loop(t){step(Math.min(.05,(t-last)/1000||0));last=t;draw();requestAnimationFrame(loop)}
+
+const NAME='طوارئ الدكت',TAG='عمارة كلها شكاوي. معك جهاز قياس وشنطة عدّة. لاقي العطل وصلّحه.';
+const SRC='<p class="mut">مكان العطل بيتغيّر كل مرة. أرقام القياس أمثلة محسوبة بمعادلات الكتاب؛ وسبب كل عطل وعلاجه من الصفحات المكتوبة عنده.</p>';
+const TOOLS=[['tape','🩹','سكّر الشقوق'],['wide','📏','وسّع الدكت'],['damp','🔘','دمبر'],['ins','🧥','عزل'],['elb','🌀','كوع بريش']];
+const rnd=n=>Math.floor(Math.random()*n);
+const MAIN=[[95,110],[200,110],[305,110],[410,110]];
+const LV=[
+{t:'ما بيوصلني هوا!',p:'أم خالد بآخر الخط: «المكيف شغّال والهوا يا دوب نسمة». المكيف بيبعت كفاية، بس في إشي بالطريق.',h:'امشي على القطع واقرأ الجهاز. القياس على أول كل قطعة. قارن قبل وبعد، وبعدها خد العدّة المناسبة للقطعة العطلانة.',tool:'tape',n:3,read(i,f){return[`${i<=f?214:128}`,'لتر/ث']},
+ why:f=>`<p>الهوا كان 214 لتر/ث وصار 128 بعد القطعة ${f+1}. يعني ضاع 86 لتر بالطريق: في شق.</p>`,nm:nm('Air Leakage','الكتاب بيقول الدكت لازم يكون محكم لأقصى حد لنمنع التسريب '+pg(449)+'.')},
+{t:'مين بيصفّر؟',p:'أبو سامي: «في صفير فوق راسي طول الليل!» كمية الهوا نفسها بكل الخط، بس في مكان الهوا بيركض فيه.',h:'الجهاز هالمرة بيقيس السرعة. الفرع بالبيوت المنصوح 3 م/ث.',tool:'wide',n:4,read(i,f){return[(i===f?vel(.127,.15):vel(.127,.25)).toFixed(1),'م/ث']},thin:1,
+ why:f=>`${eq(M('0.127','م³ بالثانية'),'÷',M('مساحة قطر 150',''),'=',Z('7.2','م/ث'))}<p>القطعة ${f+1} قطرها 150 والباقي 250. الأقصى للفرع بالبيوت 5 م/ث ${pg(436)}.</p>`,nm:nm('Air Velocity Noise','نفس الهوا بمكان أضيق = أسرع = صوت.')},
+{t:'واحد متجمّد وواحد مولّع',p:'ثلاث غرف على نفس المكيف. وحدة لابسين فيها جاكيتات، والباقي بيحموا. الدكت سليم ومش مسرّب.',h:'قيس الهوا عند كل غرفة وقارنه مع المطلوب المكتوب على بابها.',tool:'damp',br:1,n:3,need:[127,214,127],read(i,f){return[(i===f?this.need[i]*1.6:(this.need[i]*(468-this.need[f]*1.6)/(468-this.need[f]))).toFixed(0),'لتر/ث']},
+ why:(f,l)=>`<p>الغرفة ${f+1} بدها ${l.need[f]} وبتاخد ${T(l.need[f]*1.6)}. الزيادة مسروقة من الباقي. لما خنقناها رجع الهوا لغيرها.</p>`,nm:nm('Damper / Balancing','بدون دمبر، غرف بتاخد زيادة وغرف ما بيوصلها المطلوب '+pg(438)+'.')},
+{t:'السقف بينقّط مي',p:'أبو محمد: «في ماسورة مي مكسورة بالسقف!» كشفت، وما في مواسير فوق. بس في دكت بارد...',h:'الجهاز بيقيس حرارة الجو حوالين الدكت. وشوف القطع اللابسة جاكيت (عزل) واللي بدون.',tool:'ins',n:4,two:1,read(i,f){return[s.hot.includes(i)?'44':'24','مئوي']},
+ why:f=>`<p>القطعة ${f+1} باردة، وماشية بمكان حامي 44°، وبدون عزل. بخار الجو بيلزق عليها ويصير مي، زي كاسة المي الباردة. القطع اللي بالجو المكيّف 24° ما بتنقّط حتى بدون عزل.</p>`,nm:nm('Condensation / Duct Insulation','لازم نعزل الدكت لما يمر بمكان مش مكيّف '+pg(449)+'.')},
+{t:'كل العمارة ضعيفة',p:'المروحة جديدة وقوية، ومع هيك آخر الخط ميّت. في مكان بيبلع الضغط بلع.',h:'الجهاز بيقيس الضغط بأول كل قطعة. النزول الطبيعي بين قطعة وقطعة 14 تقريباً. إذا شفت نزلة كبيرة، العطل بالكوع اللي بآخر القطعة اللي قبلها.',tool:'elb',n:3,zig:1,read(i,f){return[(160-14*i-(i>f?36:0)).toFixed(0),'باسكال']},
+ why:f=>`${eq(K('1.20','كوع حاد',459),'×',M(T(PV(8),1),'ضغط السرعة عند 8 م/ث'),'=',Z(T(1.2*PV(8)),'باسكال ضاعوا'))}<p>كوع حاد بدون ريش بعد القطعة ${f+1}. مع ريش بيصير المعامل 0.15 (ص459)، يعني ${T(.15*PV(8))} باسكال بس.</p>`,nm:nm('Dynamic Loss (K)','اللفّات والقطع ممكن تبلع ضغط أكتر من الدكت المستقيم '+pg(450)+'.')}];
+for(const l of LV){l.go=start;l.play=play}
+function start(l){G=GAME;const f=rnd(l.n);s={l,f,seen:{},ct:0,tool:null,bad:0,done:0};if(l.two){let o;do o=rnd(4);while(o===f);s.hot=[f,o];s.ins=[o]}s.seg=l.br?[[90,215],[230,215],[370,215]]:l.zig?[[80,80],[190,190],[300,80],[410,190]]:MAIN;put(230,320)}
+const TX=i=>46+i*92;
+function play(){s.on=1;hud()}
+function hud(){card(`<div id="live"></div>`,[s.tool&&s.at!=null?[`🔨 ركّب «${s.tool[2]}» هون (قطعة ${s.at+1})`,fixit,'go']:0,MB])}
+const thing=()=>s.l.br?'الفرع':'القطعة';
+const GAME={step(dt){walk(dt);if(s.done){s.done+=dt;if(s.done>1.8)end();return}const a=s.seg.findIndex(p=>near(p[0],p[1]+(s.l.br?0:22),44)),at=a<0?null:a;let ch=at!==s.at;s.at=at;if(at!=null&&!s.seen[at]){s.seen[at]=s.l.read(at,s.f);s.ct++;ch=1}
+ if(P.y>355){const i=TOOLS.findIndex((_,i)=>Math.abs(P.x-TX(i))<34);if(i>=0&&s.tool!==TOOLS[i]&&!P.mv){s.tool=TOOLS[i];ch=1}}if(ch||!$('live'))hud();
+ live((at!=null?`📟 ${thing()} ${at+1}: <b><bdi>${s.seen[at][0]}</bdi> ${s.seen[at][1]}</b>`:'امشي لعند الدكت لتقيس.')+`<br>معك: ${s.tool?s.tool[1]+' '+s.tool[2]:'ولا إشي. العدّة تحت.'}`+(s.msg?`<br><span class="no">${s.msg}</span>`:''))},
+draw(){if(!s||!s.l)return;const l=s.l;scene();if(l.br){line([[30,60],[430,60]],34,'#9aa3ad');for(const[x]of s.seg)line([[x,60],[x,265]],24,'#b9c2cb');s.seg.forEach(([x],i)=>{box(x-52,262,104,62,'#4a4458',10);const m=s.done?'😀':i===s.f?'🥶':'🥵';E(m,x-24,292,30);W('بدها',x+22,282,13,'#d8d0ea');W(l.need[i]+'',x+22,303,17,'#fff')})}
+ else{if(l.two)for(const h of s.hot)if(s.seen[h])box(s.seg[h][0]-52,62,104,96,'#7a3b2a',10);if(l.zig){const p=s.seg,q=[[30,80]];p.forEach((a,i)=>{q.push([a[0]+50,a[1]]);if(p[i+1])q.push([a[0]+50,p[i+1][1]])});line(q,30,'#9aa3ad')}
+  s.seg.forEach(([x,y],i)=>{const h=l.thin&&s.seen[i]&&i===s.f&&!s.done?20:32;if(!l.zig){box(x-51,y-h/2,102,h,s.ins&&s.ins.includes(i)||s.done&&l.two&&i===s.f?'#d9a441':'#b9c2cb',4,'#6b7480')}else box(x-28,y-17,50,34,'#b9c2cb',4,'#6b7480')});
+  if(l.two&&!s.done)for(let k=0;k<2;k++){const y=(now*70+k*60)%150;c.fillStyle='#7cc4ff';c.beginPath();c.arc(150+k*160,170+y,3,0,7);c.fill()}
+  if(s.done&&l.tool==='tape')E('🩹',s.seg[s.f][0],s.seg[s.f][1],26);if(!l.zig){E(s.done?'😀':l.two?'😟':'😫',410,250,42);if(l.tool==='tape')W('آخر الخط',410,285,14,'#d8d0ea')}else E(s.done?'😀':'😫',420,285,42)}
+ s.seg.forEach(([x,y],i)=>{const o=l.br?-60:l.zig?(y<100?38:38):-36;W(i+1+'',x-(l.br?26:l.zig?0:0),y+(l.br?-60:0),17,l.br?'#fff':'#1c1a22');if(s.seen[i]){const Y=y+(l.br?-8:o);box(x-46,Y-13,92,26,'#0d1f14',6,'#74dd9b');W(s.seen[i][0]+' ',x-18,Y,16,'#74dd9b');W(s.seen[i][1],x+20,Y,11,'#74dd9b')}else E('❔',x,y+(l.br?-8:o),20)});
+ box(0,356,460,64,'#201d28',0);TOOLS.forEach((t,i)=>{box(TX(i)-42,360,84,56,s.tool===t?'#ffb020':'#46405a',8);E(t[1],TX(i),378,24);W(t[2],TX(i),404,12,s.tool===t?'#1c1a22':'#fff')});
+ man(P.x,P.y,'#e23b3b','#ffb020',P.mv);if(s.tool)E(s.tool[1],P.x+18,P.y-4,18)}};
+function scene(){c.fillStyle='#34303f';c.fillRect(0,0,460,420);c.strokeStyle='#3f3a4c';c.lineWidth=2;for(let i=0;i<460;i+=58){c.beginPath();c.moveTo(i,0);c.lineTo(i,356);c.stroke()}}
+const COVER={draw(){scene();line([[0,120],[460,120]],56,'#9aa3ad');for(const x of[90,200,310,420])line([[x,92],[x,148]],3,'#6b7480');E('💧',200,180+(now*60)%120,28);E('😫',340,300,64);const k=Math.sin(now*6)>0;c.fillStyle=k?'#e23b3b':'#ffb020';c.beginPath();c.arc(230,45,18,0,7);c.fill();man(130,230,'#e23b3b','#ffb020',1);E('🔧',152,222,26)}};
+function fixit(){if(s.done||s.at==null)return;const okT=s.tool[0]===s.l.tool,okP=s.at===s.f;if(okT&&okP){s.done=.01;s.msg='';card('<h2>ركّبتها. نشوف...</h2>');return}s.bad++;s.msg=okP?'المكان مزبوط، بس العدّة مش هي الحل.':okT?'العدّة منيحة، بس مش هون العطل. قارن القراءات.':'ما تغيّر إشي. قيس كل القطع وقارنهم.';s.tool=null;hud()}
+function end(){const l=s.l;s.done=9;win(s.bad?'انحلّت!':'من أول تركيبة!',`<p class="mut">${T(s.ct)} قياسات، و${T(s.bad)} تركيبات غلط.</p>${l.why(s.f,l)}${l.nm}`)}
+
+menu();requestAnimationFrame(loop);
+</script></body></html>

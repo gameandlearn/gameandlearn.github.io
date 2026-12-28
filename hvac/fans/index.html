@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سباق المراوح · HVAC</title>
+<style>:root{--bg:#10261b;--card:#18382a;--ink:#f3fff7;--mut:#a9cbb8;--ac:#ff6b4a;--on:#1a0d08;--line:#35634d;--pg:#86cfff;--cv:#1d4632;--ok:#8bea9c;--bad:#ffb09c;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Segoe UI",Tahoma,Arial,sans-serif}
+#w{max-width:520px;margin:auto;padding:8px}canvas{width:100%;display:block;border-radius:14px;touch-action:none;background:var(--cv)}
+.card{background:var(--card);border-radius:14px;padding:12px 16px;margin-top:8px}h2{margin:0 0 6px;font-size:21px;color:var(--ac)}p{margin:6px 0}
+button{display:block;width:100%;min-height:48px;margin-top:8px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:right;cursor:pointer}
+button.go{background:var(--ac);color:var(--on);border-color:var(--ac);text-align:center;font-weight:700}button.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}button:focus-visible{outline:3px solid var(--ink)}
+.row{display:flex;gap:8px}.row button{text-align:center;padding:8px 4px}
+.eq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.f{display:inline-block;vertical-align:middle;border:1.5px solid var(--line);border-radius:9px;padding:3px 9px;text-align:center;line-height:1.35}.f small{display:block;font-size:13px;color:var(--mut)}.f.k{border-color:var(--pg)}.f .pg,.pg{color:var(--pg);font-size:13px}.f.r{background:var(--ac);color:var(--on)}.f.r small{color:var(--on)}
+.name{border-right:5px solid var(--ac);padding:4px 12px;margin:10px 0}.ok{color:var(--ok)}.no{color:var(--bad)}.mut{color:var(--mut);font-size:15px}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}td,th{border:1px solid var(--line);padding:5px;text-align:center}</style></head>
+<body><div id="w"><canvas id="cv" width="920" height="840" aria-label="ساحة اللعب"></canvas><div id="panel"></div></div>
+<script>
+const KEY='duct5';
+const $=i=>document.getElementById(i),CV=$('cv'),c=CV.getContext('2d');c.scale(2,2);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+let sv={};try{sv=JSON.parse(localStorage[KEY]||'{}')}catch(e){}
+const keep=()=>{try{localStorage[KEY]=JSON.stringify(sv)}catch(e){}};
+const T=(n,k=0)=>'<bdi dir="ltr">'+(+n).toLocaleString('en',{minimumFractionDigits:0,maximumFractionDigits:k})+'</bdi>';
+const pg=p=>`<span class="pg">ص${p}</span>`;
+// قيمة من الكتاب / محسوبة / نتيجة / مثال
+const K=(v,l,p)=>`<span class="f k"><b>${v}</b><small>${l}</small><span class="pg">ص${p}</span></span>`;
+const M=(v,l)=>`<span class="f"><b>${v}</b><small>${l}</small></span>`,Z=(v,l)=>`<span class="f r"><b>${v}</b><small>${l}</small></span>`;
+const eq=(...a)=>`<div class="eq">${a.join('')}</div>`,nm=(a,b)=>`<div class="name">اسمها بالشغل: <b dir="ltr">${a}</b><br>${b}</div>`;
+// فيزيا
+const area=d=>Math.PI*d*d/4,vel=(V,d)=>V/area(d),PV=v=>(v/1.29)**2;
+const dp=(V,d)=>{const v=vel(V,d),Re=1.2*v*d/1.8e-5,f=.25/Math.log10(1.5e-4/d/3.7+5.74/Re**.9)**2;return f/d*.6*v*v};
+// شاشة
+let s=null,G=null,lv=0,now=0;
+function card(h,bs=[]){const p=$('panel');p.innerHTML=h?`<div class="card">${h}</div>`:'';let row=null;for(const b of bs){if(!b)continue;const e=document.createElement('button');e.innerHTML=b[0];e.className=b[2]||'';e.onclick=b[1];if(b[3]){if(!row){row=document.createElement('div');row.className='row';p.append(row)}row.append(e)}else{row=null;p.append(e)}}}
+const live=h=>{const e=$('live');if(e&&e.innerHTML!==h)e.innerHTML=h};
+const MB=['المراحل',()=>menu()];
+function menu(){s=null;G=COVER;card(`<h2>${NAME}</h2><p>${TAG}</p>`,[...LV.map((l,i)=>[(sv[i]?'✅ ':i+1+'. ')+l.t,()=>intro(i),sv[i]||(i&&!sv[i-1])?'':'on']),['📘 من وين الأرقام؟',src]])}
+function src(){card(`<h2>📘 من وين الأرقام؟</h2><p>المرجع: كتاب <bdi>Heating and Air Conditioning for Residential Buildings</bdi>، الطبعة الخامسة، د. محمد السعد ود. محمود حمّاد، الجامعة الأردنية.</p><p>إطار أزرق ومعه «ص»: من الكتاب، وهاد رقم الصفحة المطبوع. بملف الـ PDF زيد عليه 14.</p><p>بدون إطار أزرق: محسوب أو مثال للعبة.</p>${SRC}`,[['رجوع',menu,'go']])}
+function intro(i){lv=i;const l=LV[i];G=null;s={};l.go(l);card(`<h2>${l.t}</h2><p>${l.p}</p><p class="mut">${l.h}</p>`,[['يلا',()=>{s.on=1;l.play(l)},'go'],MB]);s.on=0}
+function win(t,h){sv[lv]=1;keep();if(s)s.on=0;card(`<h2>😎 ${t}</h2>${h}`,[lv<LV.length-1?['المرحلة التالية',()=>intro(lv+1),'go']:['🏆 خلصت اللعبة',menu,'go'],['عيدها',()=>intro(lv)],MB])}
+function fail(t,h,f,b='جرّب كمان مرة'){if(s)s.on=0;card(`<h2>🥵 ${t}</h2>${h}`,[[b,f||(()=>{intro(lv);s.on=1;LV[lv].play(LV[lv])}),'go'],MB])}
+// رسم
+function E(t,x,y,z=30){c.font=z+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.fillText(t,x,y)}
+function W(t,x,y,z=14,col='#fff',al='center'){c.font=`600 ${z}px "Segoe UI",Tahoma,Arial`;c.textAlign=al;c.textBaseline='middle';c.direction=/[\u0600-\u06ff]/.test(t)?'rtl':'ltr';c.fillStyle=col;c.fillText(t,x,y);c.direction='ltr'}
+function box(x,y,w,h,col,r=8,st){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);if(col){c.fillStyle=col;c.fill()}if(st){c.strokeStyle=st;c.lineWidth=2;c.stroke()}}
+function line(ps,w,col,dash){c.beginPath();ps.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineWidth=w;c.strokeStyle=col;c.lineJoin='round';c.lineCap='round';c.setLineDash(dash||[]);c.stroke();c.setLineDash([])}
+function man(x,y,shirt,hat,mv){const b=mv?Math.sin(now*14)*2.5:0;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+17,12,4,0,0,7);c.fill();line([[x-4,y+8],[x-4+b,y+16]],4,'#2b2b33');line([[x+4,y+8],[x+4-b,y+16]],4,'#2b2b33');box(x-8,y-6,16,16,shirt,5);c.fillStyle='#e9b58c';c.beginPath();c.arc(x,y-13,8,0,7);c.fill();c.fillStyle=hat;c.beginPath();c.arc(x,y-15,8.5,Math.PI,0);c.fill();c.fillRect(x-11,y-16,22,3)}
+// مشي حر
+let P={x:230,y:300,tx:230,ty:300,v:190};
+const put=(x,y)=>{P.x=P.tx=x;P.y=P.ty=y},near=(x,y,r=26)=>Math.hypot(P.x-x,P.y-y)<r;
+function walk(dt){const a=P.tx-P.x,b=P.ty-P.y,d=Math.hypot(a,b),m=P.v*dt;P.mv=d>2;if(d<=m){P.x=P.tx;P.y=P.ty}else{P.x+=a/d*m;P.y+=b/d*m}}
+let down=0;const pt=e=>{const r=CV.getBoundingClientRect();return[(e.clientX-r.left)*460/r.width,(e.clientY-r.top)*420/r.height]};
+const send=(x,y,k)=>{if(!s||!s.on)return;if(G&&G.tap)G.tap(x,y,k);else{P.tx=Math.max(14,Math.min(446,x));P.ty=Math.max(20,Math.min(400,y))}};
+CV.onpointerdown=e=>{down=1;try{CV.setPointerCapture(e.pointerId)}catch(_){}send(...pt(e),'down')};CV.onpointermove=e=>down&&send(...pt(e),'move');CV.onpointerup=CV.onpointercancel=()=>down=0;
+onkeydown=e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k&&s&&s.on){e.preventDefault();if(G&&G.key)G.key(...k);else send(P.x+k[0]*45,P.y+k[1]*45,'down')}};
+let last=0;function step(dt){now+=dt;if(s&&s.on&&G&&G.step)G.step(dt)}
+function draw(){c.clearRect(0,0,460,420);if(G&&G.draw)G.draw()}
+function loop(t){step(Math.min(.05,(t-last)/1000||0));last=t;draw();requestAnimationFrame(loop)}
+
+const NAME='سباق المراوح',TAG='كل مروحة إلها قوة، وكل دكت إله عناد. وين بيلتقوا؟';
+const SRC='<p class="mut">أرقام المروحة والدكت من مثال 10-13 (ص470-471)، والمرحلة 4 من مثال 10-12 (ص468)، والمرحلة 5 من مثال 10-11 (ص463-464). بين نقاط الجدول بنوصل خط مستقيم، فبتطلع نقطة التشغيل 2.66 والكتاب قرأها من الرسم 2.7. خيارات تصليح الدكت بالمرحلة 3 مثال محسوب بمعاملات ص459.</p>';
+const FP=[350,385,410,427,433,424,400,343],fan=(V,n=1)=>{const v=Math.min(6.9,V/n/.5),i=Math.min(6,Math.floor(v));return(FP[i]+(FP[i+1]-FP[i])*(v-i))*n*n};
+const meet=(k,n=1)=>{let a=0,b=3.5*n;for(let i=0;i<40;i++){const m=(a+b)/2;fan(m,n)>k*m*m?a=m:b=m}return a};
+const K0=531/9;
+const LV=[
+{t:'وين بيوقف الهوا؟',p:'المهندس حسب: بدنا 3.0 م³ بالثانية، والدكت بيقاوم بـ 531 باسكال. ركّبوا مروحة 600 لفة. كم هوا رح يطلع فعلياً؟',h:'امشي يمين وشمال على خط الهوا. شوف دفشة المروحة 🔴 ومقاومة الدكت 🔵. دوّر وين بيتساووا، وثبّت.',go(){G=GRAPH;s={V:.6,tr:{},t:0};P.x=P.tx=X(.6);P.y=P.ty=352},play:gplay},
+{t:'دوّرها أسرع',p:'الزبون بده 3.0، والمروحة بتعطي أقل. أول فكرة: نزيد سرعة المروحة. بس في فاتورة كهربا...',h:'دوس عالبدّال 🚴 لتزيد اللفّات (بتنزل لحالها). خلّي الهوا بين 2.93 و3.07 لمدة 3 ثواني.',go(){G=RACE;s={n:600,t:0,hold:0,me:0,he:0,tgt:()=>3}},play(){s.on=1;card('<div id="live"></div>',[['🚴 دوس!',()=>s.n=Math.min(900,s.n+12),'go'],MB])}},
+{t:'ولا نصلّح الدكت؟',p:'نفس المشكلة، بس هالمرة المروحة ثابتة على 600. بدل ما ندفش أكتر، خلّينا نقلّل عناد الدكت.',h:'امشي على تصليحتين وخدهم، وبعدها اكبس شغّل. بدنا 2.95 أو أكتر.',go(){G=PICK;s={it:[[90,110,'🌀','ريش لكوع 1',63.1],[230,80,'🎨','دهان من برّا',0],[370,110,'🌀','ريش لكوع 2',63.1],[120,250,'📏','وسّع 5 م دكت',4],[340,250,'❄️','هوا أبرد',0]],on2:[],max:2};put(230,330)},play:pplay},
+{t:'سباق الليل',p:'بالليل المبنى بيفضى، والمطلوب من الهوا بينزل. المروحة هاي على 3,500 لفة بتعطي 3.8 وبتسحب 8 كيلوواط. بتضلها عالآخر؟',h:'خلّي عدّاءك جنب عدّاء «المطلوب» 👻. نزّل وارفع اللفّات. ابقَ قريب منه 70% من الوقت.',go(){G=RACE;s={night:1,n:3500,t:0,good:0,kwh:0,me:0,he:0,tgt:()=>s.t<6?3.8:s.t<15?3.257:s.t<24?2.5:3.257}},play(){s.on=1;card('<div id="live"></div>',[['➕ 100 لفة',()=>s.n=Math.min(3500,s.n+100),'',1],['➖ 100 لفة',()=>s.n=Math.max(1500,s.n-100),'',1],MB])}},
+{t:'اشتري المروحة الصح',p:'بدنا نشتري مروحة جديدة لدكت بفرعين. قبل ما نشتري، لازم نجمع كل إشي الهوا رح يدفعه بأطول طريق.',h:'امشي على الخسارات اللي بتنجمع وخدهم. في وحدة ما بتنجمع، انتبه! (امشي عليها مرة تانية بترجّعها.)',go(){G=PICK;s={it:[[90,100,'📦','الدكت الرئيسي',22],[230,70,'🐍','الفرع الأطول',163.2],[370,100,'🚪','الفرع القصير',90],[120,240,'💨','مخرج الهوا',35],[340,240,'🏃','ضغط السرعة',60.1]],on2:[],max:5,buy:1};put(230,330)},play:pplay}];
+const X=V=>45+V*110,Y=p=>320-p*.45,V_=x=>(x-45)/110;
+function track(){c.fillStyle='#1d4632';c.fillRect(0,0,460,420);for(let i=0;i<460;i+=46)for(let j=0;j<2;j++){c.fillStyle=(i/46+j)%2?'#f3fff7':'#10261b';c.fillRect(i,398+j*11,46,11)}}
+function propel(x,y,r,a,col='#ff6b4a'){c.save();c.translate(x,y);c.rotate(a);for(let i=0;i<4;i++){c.rotate(Math.PI/2);c.fillStyle=col;c.beginPath();c.ellipse(r*.55,0,r*.5,r*.22,.3,0,7);c.fill()}c.restore();c.fillStyle='#f3fff7';c.beginPath();c.arc(x,y,r*.16,0,7);c.fill()}
+const COVER={draw(){track();propel(150,180,105,now*7);propel(340,240,70,-now*4,'#ffd166');}};
+function gplay(){s.on=1;card('<div id="live"></div>',[['📍 هون بيوقف الهوا',()=>{const v=s.V;if(Math.abs(v-2.67)<=.1){s.all=1;win('لقيتها!',`<p>بس ${T(v,2)}، مش 3.0! لأن المروحة ما بتقدر تدفش 531. بتلتقي مع الدكت عند ${K('420','باسكال',471)} و${K('2.7','م³ بالثانية',471)}.</p>${nm('Operating Point','النقطة اللي دفشة المروحة فيها بتساوي مقاومة الدكت.')}`)}else{s.msg=v<2.67?'هون المروحة أقوى من الدكت، فالهوا بيزيد وما بيوقف. كمّل لقدّام.':'هون الدكت أقوى من المروحة، فالهوا بينقص. ارجع لورا.'}},'go'],MB])}
+const GRAPH={tap(x){P.tx=Math.max(X(0),Math.min(X(3.5),x))},key(a){P.tx=Math.max(X(0),Math.min(X(3.5),P.x+a*11))},
+step(dt){P.v=150;walk(dt);s.V=V_(P.x);s.tr[Math.round(P.x/4)]=1;live(`الهوا: <b>${T(s.V,2)}</b> م³/ث<br>🔴 المروحة بتدفش <b>${T(fan(s.V))}</b> · 🔵 الدكت بيقاوم <b>${T(K0*s.V**2)}</b>${s.msg?'<br><span class="no">'+s.msg+'</span>':''}`)},
+draw(){if(!s||!s.tr)return;c.fillStyle='#1d4632';c.fillRect(0,0,460,420);for(let p=0;p<=600;p+=100){line([[45,Y(p)],[440,Y(p)]],1,'#2f6148');W(p+'',24,Y(p),12,'#a9cbb8')}for(let v=0;v<=3.5;v+=.5)W(v+'',X(v),382,13,'#a9cbb8');W('باسكال',32,18,12,'#a9cbb8');W('م³ بالثانية',400,403,13,'#a9cbb8');
+ for(let i=11;i<=110;i++)if(s.tr[i]||s.all){const v=V_(i*4);if(v<0||v>3.5)continue;c.fillStyle='#ff6b4a';c.beginPath();c.arc(i*4,Y(fan(v)),4,0,7);c.fill();const d=K0*v*v;if(d<690){c.fillStyle='#86cfff';c.beginPath();c.arc(i*4,Y(d),4,0,7);c.fill()}}
+ const a=fan(s.V),b=K0*s.V**2;line([[P.x-5,320],[P.x-5,Y(a)]],7,'#ff6b4a');line([[P.x+5,320],[P.x+5,Math.max(4,Y(b))]],7,'#86cfff');man(P.x,350,'#ff6b4a','#ffd166',P.mv)}};
+const vn=()=>s.night?3.8*s.n/3500:meet(K0,s.n/600);
+const RACE={tap(){},step(dt){s.t+=dt;if(!s.night)s.n=Math.max(500,s.n-11*dt);const v=vn(),g=s.tgt();s.v=v;s.me+=v*dt;s.he+=g*dt;s.gap=(s.gap||0)+((v-g)*150-(s.gap||0))*Math.min(1,dt*6);
+ if(s.night){s.kwh+=8*(s.n/3500)**3*dt;if(Math.abs(v-g)<=.15)s.good+=dt;live(`لفّات: <b>${T(s.n)}</b> · هوا <b>${T(v,2)}</b> · المطلوب <b>${T(g,2)}</b><br><span class="mut">الكهربا هلأ ${T(8*(s.n/3500)**3,1)} كيلوواط · قريب منه ${T(s.good/s.t*100)}% · باقي ${T(Math.ceil(33-s.t))} ث</span>`);if(s.t>=33){const q=s.good/33*100,e=(1-s.kwh/264)*100;if(q<70)return fail('بعدت عن المطلوب',`<p>كنت قريب ${T(q)}% من الوقت. راقب 👻 وغيّر اللفّات أول ما يغيّر سرعته.</p>`);win('وفّرت '+T(e)+'% كهربا',`<table><tr><th></th><th>3,500</th><th>3,000</th></tr><tr><td>هوا م³/ث</td><td>3.8</td><td>3.26</td></tr><tr><td>ضغط باسكال</td><td>600</td><td>441</td></tr><tr><td>كيلوواط</td><td>8</td><td>5.04</td></tr></table><p class="mut">الجدول من ${pg(468)}.</p><p>نزّلت الهوا 14% بس، والكهربا نزلت 37%! لأن الكهربا بتمشي مع <b>مكعّب</b> السرعة ${pg(465)}.</p>${nm('Fan Laws + VFD','VFD جهاز بيغيّر سرعة المروحة بدل ما تضل عالآخر. (الاسم VFD إضافة مني، مش من الفصل.)')}`)}return}
+ const ok=v>=2.93&&v<=3.07;s.hold=ok?s.hold+dt:0;const w=(s.n/600)**3*100;live(`لفّات: <b>${T(s.n)}</b> · هوا <b>${T(v,2)}</b> · ثابت ${T(s.hold,1)} من 3 ث<br><span class="mut">الكهربا: ${T(w)}% من الأول${v>3.07?' · سريع زيادة، خفّف!':''}</span>`);if(s.hold>=3)win('وصلنا 3.0',`${eq(K('600','لفة',470),'×',M('3.0 ÷ 2.7','المطلوب ÷ الموجود'),'≈',Z('667','لفة'))}<p>زدنا الهوا 11% تقريباً، بس الكهربا بتزيد حوالي <b>37%</b>: (667÷600)³. الهوا بيمشي مع السرعة، والكهربا مع مكعّبها ${pg(465)}.</p>${nm('Fan Laws','حل سريع، بس فاتورته بتضل كل شهر. المرحلة الجاية في حل تاني.')}`)},
+draw(){if(!s||!s.tgt)return;track();for(const y of[70,190,310])line([[0,y],[460,y]],3,'#f3fff7');for(let i=0;i<8;i++){const x=460-((s.me*90+i*66)%528);line([[x,130],[x+24,130]],3,'#3f7a5a');line([[x,250],[x+24,250]],3,'#3f7a5a')}
+ const m=Math.max(-190,Math.min(190,s.gap||0));c.globalAlpha=.75;man(230,135,'#cfd8d3','#fff',1);c.globalAlpha=1;W('المطلوب',230,88,15,'#f3fff7');man(230+m,255,'#ff6b4a','#ffd166',1);W('هواك',230+m,212,15,'#ffd166');propel(60,360,34,now*(s.v||0)*3);W(Math.round(s.n)+'',140,360,24,'#fff');W('لفة بالدقيقة',215,360,13,'#a9cbb8')}};
+function pplay(){s.on=1;phud()}
+const sum=()=>s.on2.reduce((a,i)=>a+s.it[i][4],0);
+function phud(){card('<div id="live"></div>',[s.buy?(s.on2.length?['🛒 روح اشتري المروحة',shop5,'go']:0):s.on2.length===2?['▶ شغّل المروحة',test3,'go']:0,MB]);live(s.buy?`المجموع: <b>${T(sum(),1)}</b> باسكال<br><span class="mut">${s.on2.map(i=>s.it[i][3]).join(' + ')||'لسا ما أخدت إشي'}</span>`:`أخدت ${T(s.on2.length)} من 2: ${s.on2.map(i=>s.it[i][3]).join('، ')||'لسا ولا إشي'}`)}
+const PICK={step(dt){walk(dt);const i=s.it.findIndex(q=>near(q[0],q[1],34));if(i!==s.li){s.li=i;if(i>=0){if(s.on2.includes(i))s.on2=s.on2.filter(k=>k!==i);else if(s.on2.length<s.max)s.on2.push(i);phud()}}},
+draw(){if(!s||!s.it)return;track();s.it.forEach((q,i)=>{const o=s.on2.includes(i);box(q[0]-62,q[1]-40,124,80,o?'#ffd166':'#2c5d45',14,o?'#fff':'#4d8a6b');E(q[2],q[0],q[1]-14,28);W(q[3],q[0],q[1]+(s.buy?10:16),14,o?'#1a0d08':'#fff');if(s.buy)W(q[4]+' Pa',q[0],q[1]+28,13,o?'#1a0d08':'#a9cbb8')});man(P.x,P.y,'#ff6b4a','#ffd166',P.mv)}};
+const back=()=>{s.on=1;phud()};
+function test3(){const R3=531-sum(),v=meet(R3/9);const t=`<p>مقاومة الدكت عند 3.0 نزلت من 531 لـ ${T(R3)}، والهوا صار <b>${T(v,2)}</b> م³/ث.</p>`;if(v<2.95)return fail('لسا مش كفاية',t+'<p>الدهان وحرارة الهوا ما بيخففوا احتكاك الدكت. دوّر على إشي كان خانق الهوا.</p>',()=>{s.on2=[];put(230,330);back()},'غيّر التصليحات');win('نفس الهوا وببلاش',`${t}${eq('(',K('1.20','كوع حاد',459),'−',K('0.15','مع ريش',459),')×',M(T(PV(10),1),'ضغط السرعة عند 10 م/ث'),'=',Z(T(1.05*PV(10)),'باسكال لكل كوع'))}<p>بدون ما نزيد اللفّات، يعني بدون الـ 37% كهربا زيادة. ${nm('System Curve','كل دكت إله خط مقاومة. لما تصلّح الدكت بينزل الخط، ونفس المروحة بتعطي أكتر.')}</p>`)}
+function shop5(){s.on=0;const x=sum();card(`<h2>مجموعك ${T(x,1)} باسكال</h2><p>أي مروحة بتشتري لـ 2 م³ بالثانية؟</p>`,[200,300,900].map(p=>[`مروحة ${T(p)} باسكال`,()=>buy(p)]).concat([['ارجع عدّل المجموع',back]]))}
+function buy(p){const ok=Math.abs(sum()-280.3)<.2;if(s.on2.includes(2))return fail('جمعت فرع زيادة','<p>الهوا بينقسم على الفرعين بنفس الوقت، ما بيمشي فيهم ورا بعض. بنحسب أطول طريق بس (ص463).</p>',back,'عدّل المجموع');if(!ok)return fail('نسيت إشي',`<p>جمعت ${T(sum(),1)} بس. المروحة بتدفع الدكت، والفرع الأطول، والمخرج، وضغط السرعة. الناقص رح ينقص من الهوا.</p>`,back,'عدّل المجموع');if(p<280)return fail('المروحة ضعيفة','<p>200 أقل من 280.3، فالهوا رح يطلع أقل من المطلوب.</p>',back,'ارجع');if(p>300)return fail('مروحة طيّارة!','<p>900 باسكال ثلاث أضعاف المطلوب. ثمنها أغلى وكهربتها وصوتها أعلى.</p>',back,'ارجع');win('شروة صح',`${eq(K('22','الرئيسي',464),'+',K('163.2','الأطول',464),'+',K('35','المخرج',463),'+',K('60.1','ضغط السرعة',464),'=',Z('280.3','باسكال'))}${nm('Fan Selection','بنختار المروحة برقمين: كم هوا، وكم ضغط لأصعب طريق.')}`)}
+
+menu();requestAnimationFrame(loop);
+</script></body></html>

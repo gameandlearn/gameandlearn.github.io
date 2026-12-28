@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- يمنع أي اتصال بالإنترنت من داخل اللعبة -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="theme-color" content="#dfe9e6">
+<title>العب مع توتة</title>
+<style>
+:root{
+  --bg:#dfe9e6; --card:#f5f9f7; --line:#b4c8c3; --ink:#2b4245; --soft:#50686a;
+  --main:#3a6b70; --hint:#c08a3e;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:500 1.125rem/1.5 "Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,sans-serif;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:4px solid var(--main);outline-offset:3px}
+svg{display:block}
+#app{height:100vh;height:100dvh;max-width:760px;margin:auto;
+  padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
+.screen{height:100%;display:flex;flex-direction:column;gap:12px}
+.motion .fade{animation:fade .45s ease-out}
+@keyframes fade{from{opacity:0}}
+
+.big{background:var(--main);color:#fff;border-radius:22px;min-height:72px;padding:12px 36px;font-size:1.5rem;font-weight:700}
+.plain{background:var(--card);border:2px solid var(--line);border-radius:18px;min-height:56px;padding:8px 20px;font-weight:600}
+.icon{flex:none;width:60px;height:60px;padding:12px;border-radius:18px;background:var(--card);border:2px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+
+.home{align-items:center;text-align:center}
+.home .bar{width:100%}
+.home h1{font-size:2rem;line-height:1.3}
+.scene{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.scene svg{width:100%;height:100%;max-height:380px}
+.hold{position:relative;overflow:hidden;min-height:52px;padding:8px 22px;border-radius:16px;color:var(--soft);font-size:1rem;touch-action:none}
+.hold i{position:absolute;inset:0;background:var(--line);transform:scaleX(0);transform-origin:right;opacity:.7}
+.hold.on i{transform:scaleX(1);transition:transform 2s linear}
+.hold span{position:relative}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+
+.steps{display:flex;gap:4px;min-width:0}
+#stop{flex:none}
+.steps svg{flex:0 1 26px;min-width:0;height:26px}
+.ask{text-align:center;font-size:1.25rem;font-weight:700;flex:none}
+.stage{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,4fr) minmax(0,5fr);gap:16px}
+.top{min-height:0;display:flex;justify-content:center;gap:14px}
+.pic{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:10px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;min-width:0;min-height:0;position:relative;color:var(--ink)}
+.pic svg.art{flex:1;min-height:0;width:100%;max-height:220px}
+.pic b{font-size:1.2rem;line-height:1.35;text-align:center}
+.top .pic{width:min(100%,280px);border-color:var(--main)}
+.top.pair .pic{flex:1}
+.pic .ok{position:absolute;top:8px;inset-inline-start:8px;width:32px;height:32px}
+.opts{min-height:0;display:grid;gap:14px;grid-auto-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.n3{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opts.n3 .pic{padding:8px 3px}
+.opts.n2,.opts.n3{max-height:250px}
+.opts.wordy{grid-template-columns:minmax(0,1fr);max-height:none}
+.opts.wordy .pic b{font-size:1.5rem}
+.opts .pic:active{background:#e9f1ee}
+.opts.hinted .pic{opacity:.55}
+.opts.hinted .pic.hint{opacity:1;border:6px solid var(--hint);background:#fff}
+.opts.n6{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opts.n6 .pic{padding:6px 3px;border-radius:18px}
+.opts.n6 .pic b{font-size:1.05rem}
+.opts.n9{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opts.n9 .pic{padding:5px 3px;border-radius:16px;gap:0}
+.opts.n9 .pic b{font-size:1rem}
+.opts .pic.got,.opts.hinted .pic.got{opacity:1;border-color:var(--main);background:#dcebe6}
+.seek .ok{width:28px;height:28px;top:5px;inset-inline-start:5px}
+@media (orientation:portrait){.stage:has(.n9){grid-template-rows:minmax(0,3fr) minmax(0,7fr)}}
+.top .look{border-color:var(--line)}
+.low{display:flex;flex-direction:column;gap:10px;min-height:0;align-items:center}
+.low .opts{flex:1;width:100%}
+@media (orientation:portrait){.stage:has(.low){grid-template-rows:minmax(0,3fr) minmax(0,7fr)}}
+.top.slots{gap:8px;align-items:center}
+.slot{flex:1;min-width:0;max-width:170px;aspect-ratio:3/4;max-height:100%;background:#e9f1ee;border:3px dashed var(--line);border-radius:18px;padding:6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}
+.slot.now{border-color:var(--main)}
+.slot svg.art{flex:1;min-height:0;width:100%}
+.slot i{font-style:normal;font-weight:700;font-size:1.25rem;line-height:1.3}
+.ghost{flex:1;min-height:0;width:100%;opacity:.3;display:flex}
+.menu{flex:1;min-height:0;width:100%;max-width:520px;max-height:640px;margin-block:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px}
+.menu .pic{padding:8px 6px}
+.menu .pic svg.art{max-height:96px}
+.menu .pic b{font-size:1.2rem}
+.nextbox{display:flex;align-items:center;justify-content:center}
+
+.set{height:auto;min-height:100%;gap:18px;padding-bottom:24px;user-select:text;-webkit-user-select:text}
+.set h1{font-size:1.5rem}
+fieldset{border:0;padding:0;min-width:0}
+legend{font-weight:700;padding:0;margin-bottom:6px}
+.note{color:var(--soft);font-size:1rem}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.seg span{display:block;min-height:48px;padding:9px 18px;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.seg input:checked+span{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
+.seg input:focus-visible+span{outline:4px solid var(--main);outline-offset:3px}
+.code{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.code output{font-size:1.8rem;font-weight:700;letter-spacing:.12em;direction:ltr}
+.code input{width:8.5em;min-height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;padding:0 14px;direction:ltr;text-align:center;font-size:1.25rem}
+
+@media (min-height:850px){.stage{max-height:700px;margin-block:auto;width:100%}.opts.n2,.opts.n3{max-height:300px}}
+@media (orientation:landscape) and (max-height:560px){
+  .menu{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}.menu .pic{padding:4px 6px;gap:0}.menu .pic b{font-size:1.05rem}
+  .stage{grid-template-rows:minmax(0,1fr);grid-template-columns:2fr 3fr}
+  .opts.n2,.opts.n3{max-height:none}
+  .ask{display:none}
+  .home{gap:6px}.home h1{font-size:1.5rem}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+'use strict';
+/* ---------- الرسومات (كلها مرسومة لهاي اللعبة) ---------- */
+const K='#33474a';
+const art=(s,label)=>`<svg class="art" viewBox="0 0 100 100" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${s}</svg>`;
+const L=`stroke="${K}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`;
+const blob=c=>`<path d="M50 10C72 8 90 24 89 47c-1 24-14 43-39 43S10 74 11 50 28 12 50 10Z" fill="${c}"/>`;
+const face=(x)=>`<circle cx="50" cy="53" r="36" fill="#e3b990"/>
+<path d="M13 51C11 20 31 8 51 8s38 14 36 43C72 44 62 39 53 31 44 41 31 46 13 51Z" fill="#5b4a42"/><g fill="none" ${L}>${x}</g>`;
+const eyes=(r=3.6)=>`<g fill="${K}" stroke="none"><circle cx="37" cy="56" r="${r}"/><circle cx="63" cy="56" r="${r}"/></g>`;
+
+const SKILLS=[
+ { items:[
+  ['أحمر','هذا لون أحمر',blob('#c4524f')],
+  ['أزرق','هذا لون أزرق',blob('#4a7fb5')],
+  ['أصفر','هذا لون أصفر',blob('#e6c34a')],
+  ['أخضر','هذا لون أخضر',blob('#5f9a5e')],
+  ['بنفسجي','هذا لون بنفسجي',blob('#8a6bab')],
+  ['بنّي','هذا لون بنّي',blob('#7d5a42')]]},
+ { items:[
+  ['دائرة','هاي دائرة','<circle cx="50" cy="50" r="38" fill="#5b87a6"/>'],
+  ['مربّع','هذا مربّع','<rect x="15" y="15" width="70" height="70" rx="3" fill="#5b87a6"/>'],
+  ['مثلّث','هذا مثلّث','<path d="M50 12 91 85H9Z" fill="#5b87a6"/>'],
+  ['نجمة','هاي نجمة','<path d="m50 8 12.3 27.1 29.5 3.3-22 19.9 6.1 29.1L50 72.6 24.1 87.4l6.1-29.1-22-19.9 29.5-3.3Z" fill="#5b87a6"/>'],
+  ['قلب','هذا قلب','<path d="M50 88C22 66 9 52 9 34 9 20 19 12 30 12c9 0 16 5 20 13 4-8 11-13 20-13 11 0 21 8 21 22 0 18-13 32-41 54Z" fill="#5b87a6"/>'],
+  ['مستطيل','هذا مستطيل','<rect x="6" y="29" width="88" height="42" rx="3" fill="#5b87a6"/>']]},
+ { items:[
+  ['مبسوط','أنا مبسوط',face(eyes()+`<path d="M34 67c5 14 27 14 32 0Z" fill="#fff"/>`)],
+  ['زعلان','أنا زعلان',face(eyes()+`<path d="M38 78c5-9 19-9 24 0M30 48l11-5M70 48l-11-5"/><path d="M35 63c-4 6-4 10 0 10s4-4 0-10Z" fill="#7fb0cf" stroke="none"/>`)],
+  ['معصّب','أنا معصّب',face(eyes()+`<path d="M28 43l14 7M72 43l-14 7M37 75h26" stroke-width="4"/>`)],
+  ['خايف','أنا خايف',face(`<g fill="#fff"><circle cx="37" cy="56" r="7"/><circle cx="63" cy="56" r="7"/></g><g fill="${K}" stroke="none"><circle cx="37" cy="56" r="2.5"/><circle cx="63" cy="56" r="2.5"/></g><path d="M28 45l12-6M72 45l-12-6M34 76l6-5 6 5 6-5 6 5 6-5"/>`)],
+  ['متفاجئ','أنا متفاجئ',face(eyes(4.5)+`<path d="M30 42c3-4 9-4 12 0M58 42c3-4 9-4 12 0"/><ellipse cx="50" cy="75" rx="7" ry="9" fill="#8c4a47"/>`)],
+  ['هادي','أنا هادي',face(`<path d="M31 56c3 4 9 4 12 0M57 56c3 4 9 4 12 0M41 72c5 4 13 4 18 0"/>`)]]},
+ { items:[
+  ['أغسل إيدي','أنا بغسل إيدي',`<g ${L}><path d="M12 24h40c14 0 22 8 22 22v6H58v-5c0-5-2-7-7-7H12Z" fill="#a9bcc0"/><path d="M30 24V13M20 12h20" fill="none"/></g><g fill="#6fa5c9"><path d="M66 58c-5 8-5 13 0 13s5-5 0-13ZM58 73c-5 8-5 13 0 13s5-5 0-13ZM74 73c-5 8-5 13 0 13s5-5 0-13Z"/></g><rect x="12" y="66" width="34" height="20" rx="9" fill="#d9a3a8" ${L}/>`],
+  ['أفرّشي أسناني','أنا بفرّشي أسناني',`<g ${L}><rect x="6" y="54" width="88" height="13" rx="6.5" fill="#5f9a8e"/><path d="M10 54V38h30v16Z" fill="#fff"/><path d="M18 40v12M25 40v12M32 40v12" fill="none" stroke-width="2"/><path d="M9 37c0-9 8-6 11-11 4 6 21 0 21 11Z" fill="#a8cfe0"/></g>`],
+  ['ألبس','أنا بلبس',`<path d="M35 14 10 30l9 20 11-6v43h40V44l11 6 9-20-25-16c-4 9-26 9-30 0Z" fill="#7899c0" ${L}/><path d="M30 58h40M30 70h40" stroke="#f5f9f7" stroke-width="5"/>`],
+  ['آكل','أنا باكل',`<g ${L}><circle cx="50" cy="52" r="29" fill="#fff"/><circle cx="50" cy="52" r="18" fill="#e4c78d"/><path d="M10 20v14c0 8 5 9 5 9v42M5 20v13M15 20v14M10 43" fill="none"/><path d="M89 48v37" fill="none"/><ellipse cx="89" cy="33" rx="6.5" ry="14" fill="#a9bcc0"/></g>`],
+  ['ألبس الحذاء','أنا بلبس الحذاء',`<g ${L}><path d="M12 28h28c3 14 14 21 32 24 13 2 18 8 18 18H12Z" fill="#b57b5a"/><path d="M8 70h84v9H8Z" fill="#f5f9f7"/><path d="m40 42 9-6M48 50l8-7" fill="none"/></g>`],
+  ['أنام','أنا بنام',`<g ${L}><path d="M8 22v62M92 52v32" fill="none" stroke-width="6"/><rect x="8" y="56" width="84" height="17" fill="#d8c1a2"/><rect x="13" y="42" width="25" height="14" rx="6" fill="#fff"/><path d="M38 56c0-11 6-15 16-15h28c7 0 10 5 10 15v9H38Z" fill="#7f8fb8"/></g>`]]},
+ { items:[
+  ['مي','بدي مي',`<path d="M24 14h52l-7 74H31Z" fill="#fff" ${L}/><path d="M28 38h44l-4.500 47h-35Z" fill="#8bbbd8"/>`],
+  ['تفاحة','بدي تفاحة',`<path d="M50 32c-9-8-36-7-36 20 0 22 16 38 26 38 5 0 6-2 10-2s5 2 10 2c10 0 26-16 26-38 0-27-27-28-36-20Z" fill="#c4524f" ${L}/><path d="M50 32c0-9 2-15 7-20" fill="none" ${L}/><path d="M58 22c4-9 13-11 21-9-2 9-11 13-21 9Z" fill="#5f9a5e" ${L}/>`],
+  ['طابة','بدي ألعب بالطابة',`<circle cx="50" cy="50" r="38" fill="#e6c34a" ${L}/><path d="M50 12c-20 22-20 54 0 76 20-22 20-54 0-76Z" fill="#5b87a6" ${L}/>`],
+  ['كتاب','بدي كتاب',`<g ${L}><path d="M50 26C38 17 22 16 8 19v60c14-3 30-2 42 7 12-9 28-10 42-7V19c-14-3-30-2-42 7Z" fill="#fff"/><path d="M50 26v60" fill="none"/><path d="M18 35c8-1 15 0 22 3M18 48c8-1 15 0 22 3M82 35c-8-1-15 0-22 3M82 48c-8-1-15 0-22 3" fill="none" stroke="#5f9a8e"/></g>`],
+  ['حمّام','بدي أروح عالحمّام',`<g ${L}><rect x="16" y="10" width="26" height="40" rx="4" fill="#fff"/><path d="M24 20h8" fill="none"/><path d="M20 50h64c0 17-10 25-24 27l3 13H30l2-16c-8-5-12-13-12-24Z" fill="#fff"/><rect x="16" y="46" width="72" height="9" rx="4.500" fill="#a8cfe0"/></g>`],
+  ['مساعدة','بدي مساعدة',`<path d="M33 90V70L17 52c-5-6 3-13 9-7l8 8V21c0-8 10-8 10 0v-6c0-8 11-8 11 0v6c0-8 10-8 10 0v9c0-7 10-7 10 0v33c0 9-4 14-8 18v9Z" fill="#e3b990" ${L}/><path d="M44 21v24M55 21v24M65 30v17" fill="none" ${L}/>`]]}
+];
+
+const flower=(c,x=0,y=0,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><g fill="${c}">${[0,72,144,216,288].map(a=>`<circle cx="0" cy="-7" r="6" transform="rotate(${a})"/>`).join('')}</g><circle r="4.500" fill="${c==='#c3d3cf'?'#dfe9e6':'#f0dc9a'}"/></g>`;
+const FC=['#c98d95','#8a94c4','#d3a45f','#7fa9b8','#a98bbb','#c98d95'];
+/* توتة: السلحفاة، شخصية اللعبة */
+const garden=n=>{
+  let f='';
+  for(let i=0;i<n;i++){const x=150+(i-(n-1)/2)*44,y=i%2?212:222;
+    f+=`<path d="M${x} ${y}v34" stroke="#5f8f6a" stroke-width="4" stroke-linecap="round"/>`+flower(FC[i],x,y,1.15);}
+  return `<svg viewBox="0 0 300 270" aria-hidden="true"><ellipse cx="150" cy="196" rx="146" ry="${n?72:40}" fill="#c3d9c6"/>
+  <g stroke="#3f5f50" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M84 168h28v20c0 6-24 6-24 0ZM170 168h28l-4 20c0 6-24 6-24 0Z" fill="#a9c48c"/>
+  <path d="M66 164c-10 0-18 4-24 12 12 4 22 2 30-4Z" fill="#a9c48c"/>
+  <path d="M196 160c8-14 6-30 6-44 0-20 13-31 29-31s29 11 29 28c0 18-13 27-26 29-3 16-12 29-26 30Z" fill="#a9c48c"/>
+  <path d="M62 168c0-54 32-88 74-88s76 34 76 88c0 6-150 6-150 0Z" fill="#6f9c80"/>
+  <path d="M112 112h48l16 28-16 28h-48l-16-28ZM112 112l-8-22M160 112l8-22M96 140l-31 2M176 140l33 2" fill="none"/>
+  <path d="M230 124c6 5 13 4 18-1" fill="none"/></g>
+  <circle cx="236" cy="107" r="4.500" fill="#2b4245"/>${f}</svg>`;
+};
+const I={
+  on:`<svg viewBox="0 0 24 24" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l6 5V4L7 9Z" fill="${K}"/><path d="M17 9c1.500 2 1.500 4 0 6M20 6c3 4 3 8 0 12"/></svg>`,
+  off:`<svg viewBox="0 0 24 24" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l6 5V4L7 9Z" fill="${K}"/><path d="m17 9 5 6M22 9l-5 6"/></svg>`,
+  ok:`<svg class="ok" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#3a6b70"/><path d="m9 16 5 5 9-10" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+
+/* ---------- رسومات طرق اللعب التانية ---------- */
+const at=(s,x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+const pic=(s,i)=>SKILLS[s].items[i][2];
+const HAND=pic(4,5),GLASS=pic(4,0),BRUSH=pic(3,1),PLATE=pic(3,3),BED=pic(3,5);
+const TAP=`<g ${L}><path d="M12 24h40c14 0 22 8 22 22v6H58v-5c0-5-2-7-7-7H12Z" fill="#a9bcc0"/><path d="M30 24V13M20 12h20" fill="none"/></g>`;
+const SOAP=`<rect x="0" y="0" width="38" height="22" rx="10" fill="#d9a3a8" ${L}/>`;
+const TOWEL=`<path d="M18 10h64v78H18Z" fill="#a9c4d6" ${L}/><path d="M18 72h64M18 79h64" stroke="#f5f9f7" stroke-width="4"/>`;
+const ROUTINES=[
+ /* الخطوات الأربعة، وأي خطوات منها إذا اخترنا 2 أو 3 */
+ {pick:[[2,3],[1,2,3],[0,1,2,3]],s:[
+  ['أفتح المي','بفتح المي',TAP+`<path d="M59 53h14v38H59Z" fill="#8bbbd8"/>`],
+  ['أحط صابون','بحط صابون على إيدي',at(HAND,22,0,.78)+at(SOAP,6,70,1.1)],
+  ['أغسل إيدي','بغسل إيدي بالمي',at(HAND,31,40,.6)+at(TAP,2,-8,.85)+`<path d="M52 37h12v24H52Z" fill="#8bbbd8"/>`],
+  ['أنشّف إيدي','بنشّف إيدي',TOWEL+at(HAND,20,10,.6)]]},
+ {pick:[[0,1],[0,1,2],[0,1,2,3]],s:[
+  ['أحط معجون','بحط معجون عالفرشاة',at(BRUSH,0,26,1)+`<g ${L}><path d="M36 14h46v26H36Z" fill="#d9a3a8"/><path d="M82 11h8v32h-8Z" fill="#fff"/><path d="M26 20h10v14H26Z" fill="#fff"/><path d="M24 27c-6 0-5 8-4 14" fill="none" stroke="#a8cfe0" stroke-width="6"/></g>`],
+  ['أفرّشي أسناني','بفرّشي أسناني',face(eyes()+`<path d="M32 66c5 16 31 16 36 0Z" fill="#fff"/>`)+at(BRUSH,35,40,.62)],
+  ['أتمضمض','بتمضمض بالمي',face(eyes()+`<circle cx="42" cy="75" r="4" fill="#8c4a47"/>`)+at(GLASS,46,50,.5)],
+  ['أنشّف تمّي','بنشّف تمّي',face(`<path d="M31 54c3 4 9 4 12 0M57 54c3 4 9 4 12 0"/>`)+at(TOWEL,20,62,.6)]]},
+ {pick:[[0,2],[0,2,3],[0,1,2,3]],s:[
+  ['أغسل إيدي','بغسل إيدي',pic(3,0)],
+  ['أقعد','بقعد عالكرسي',`<g ${L}><path d="M28 8v82M72 56v34" fill="none" stroke-width="7"/><path d="M28 14h9v34h-9Z" fill="#b57b5a"/><rect x="24" y="48" width="54" height="11" rx="4" fill="#b57b5a"/></g>`],
+  ['آكل','باكل',PLATE],
+  ['أرجّع الصحن','برجّع الصحن عالمجلى',`<g ${L}><circle cx="42" cy="44" r="26" fill="#fff"/><circle cx="42" cy="44" r="15" fill="none"/><path d="M80 56V30c0-14-18-14-18 0" fill="none" stroke-width="5"/><path d="M8 56h84l-7 34H15Z" fill="#a9bcc0"/></g>`]]},
+ {pick:[[1,2],[1,2,3],[0,1,2,3]],s:[
+  ['ألبس البنطلون','بلبس البنطلون',`<path d="M26 10h48l8 80H58l-8-48-8 48H18Z" fill="#6d86ad" ${L}/><path d="M25 21h50" ${L}/>`],
+  ['ألبس الجرابات','بلبس الجرابات',`<g ${L}><path d="M50 10h24v40l14 18c8 12-10 22-19 12L50 58Z" fill="#c9b36a"/><path d="M50 20h24" fill="none"/><path d="M16 18h24v40l14 16c8 12-10 22-19 12L16 66Z" fill="#dcc77e"/><path d="M16 28h24" fill="none"/></g>`],
+  ['ألبس الحذاء','بلبس الحذاء',pic(3,4)],
+  ['أطلع من البيت','بطلع من البيت',`<g ${L}><rect x="20" y="8" width="56" height="82" fill="#cfe3ea"/><path d="M20 72h56v18H20Z" fill="#a9c48c"/><path d="M20 8l34 10v80L20 90Z" fill="#b57b5a"/></g><circle cx="46" cy="58" r="3.500" fill="${K}"/>`]]}
+];
+const UMB=`<g ${L}><path d="M50 14v66c0 12-16 12-16 1" fill="none" stroke-width="4"/><path d="M8 52C10 26 28 14 50 14s40 12 42 38c-7-7-15-7-21 0-6-7-14-7-21 0-7-7-15-7-21 0-6-7-14-7-21 0Z" fill="#8a6bab"/></g>`;
+const BLANKET=`<g ${L}><path d="M12 24h76v54H12Z" fill="#c98d95"/><path d="M12 38h76M12 64h76" stroke="#f5f9f7" stroke-width="5"/><path d="M12 24h76v54H12Z" fill="none"/><path d="M20 78v9M32 78v9M44 78v9M56 78v9M68 78v9M80 78v9" fill="none"/></g>`;
+const HUG=`<g ${L}><path d="M14 92c0-26 8-38 22-38s18 14 18 38Z" fill="#7899c0"/><path d="M48 92c0-24 5-36 18-36s22 12 22 36Z" fill="#d3a45f"/><circle cx="37" cy="34" r="18" fill="#e3b990"/><circle cx="66" cy="38" r="16" fill="#c99a70"/><path d="M27 68c12 9 28 10 46 3" fill="none" stroke="#7899c0" stroke-width="10"/><path d="M27 63c12 8 28 9 44 3M29 74c12 7 28 8 44 2" fill="none" stroke-width="2.500"/><path d="M29 35c2 3 5 3 7 0M67 39c2 3 5 3 7 0M31 43c3 3 6 3 9 1M64 47c3 2 6 2 8 0" fill="none" stroke-width="2.500"/></g>`;
+const BALLOON=`<path d="M50 66c-3 10 5 14 0 28" fill="none" ${L}/><path d="M50 66C32 58 22 46 22 32a28 26 0 0 1 56 0c0 14-10 26-28 34Z" fill="#c98d95" ${L}/><path d="m50 65-5 8h10Z" fill="#c98d95" ${L}/>`;
+const HAT=`<g ${L}><path d="M24 66c0-34 8-46 26-46s26 12 26 46Z" fill="#dcc77e"/><path d="M24 54h52v12H24Z" fill="#5f9a8e"/><ellipse cx="50" cy="70" rx="44" ry="10" fill="#dcc77e"/></g>`;
+const ROSE=`<path d="M50 48v44" stroke="#5f8f6a" stroke-width="6" stroke-linecap="round"/><path d="M50 78c4-12 14-14 22-12-2 10-12 14-22 12Z" fill="#5f8f6a"/>`+flower('#c98d95',50,34,2.2);
+/* شو بدك؟ */
+const GIFTS=[
+ ['طابة','بدي طابة','هاي الطابة',pic(4,2)],['كتاب','بدي كتاب','هذا الكتاب',pic(4,3)],['تفاحة','بدي تفاحة','هاي التفاحة',pic(4,1)],
+ ['وردة','بدي وردة','هاي الوردة',ROSE],['بالون','بدي بالون','هذا البالون',BALLOON],['طاقية','بدي طاقية','هاي الطاقية',HAT]];
+/* ساعد توتة */
+const AID={water:['مي',GLASS],apple:['تفاحة',pic(4,1)],bed:['سرير',BED],blanket:['حرام',BLANKET],umb:['شمسية',UMB],hug:['حضن',HUG]};
+const SUN=`<circle cx="42" cy="40" r="20" fill="#e9cf73"/>`,MOON=`<path d="M48 14a24 24 0 1 0 14 40A26 26 0 0 1 48 14Z" fill="#e9dba6" stroke="#8f8a66" stroke-width="2"/>`;
+const flake=(x,y)=>`<path d="M${x-9} ${y}h18M${x-5} ${y-8}l10 16M${x+5} ${y-8}l-10 16" stroke="#7fa3ba" stroke-width="3" stroke-linecap="round"/>`;
+const RAIN=`<path d="M60 48h150c22 0 22-28 0-28-6-16-34-18-44-6-14-16-48-14-54 4-14-8-34-2-34 8-24-2-34 22-18 22Z" fill="#a9bcc0"/><path d="M58 60v12M90 58v12M124 58v10M160 58v10M196 58v12M218 60v10M44 88v12M30 120v12M268 70v12M282 104v12" stroke="#6fa5c9" stroke-width="4" stroke-linecap="round"/>`;
+const NEEDS=[
+ {t:'عطشانة',d:'هاي المي لتوتة',r:'water',no:['bed','umb','blanket'],o:{sky:SUN,mouth:'flat',prop:`<path d="M24 14h52l-7 74H31Z" fill="#fff" ${L}/>`}},
+ {t:'جوعانة',d:'هاي التفاحة لتوتة',r:'apple',no:['bed','umb','blanket'],o:{mouth:'flat',prop:`<g ${L}><ellipse cx="50" cy="66" rx="42" ry="18" fill="#fff"/><ellipse cx="50" cy="66" rx="24" ry="9" fill="none"/></g>`}},
+ {t:'نعسانة',d:'هذا السرير لتوتة',r:'bed',no:['umb','apple','water'],o:{sky:MOON,eye:'shut',mouth:'yawn'}},
+ {t:'بردانة',d:'هذا الحرام لتوتة',r:'blanket',no:['apple','water','umb'],o:{sky:flake(30,40)+flake(72,24)+flake(120,48)+flake(276,60)+flake(200,30),mouth:'zig'}},
+ {t:'تحت المطر',d:'هاي الشمسية لتوتة',r:'umb',no:['apple','bed','water'],o:{sky:RAIN,mouth:'flat'}},
+ {t:'زعلانة',d:'هذا حضن لتوتة',r:'hug',no:['umb','bed','water'],o:{mouth:'sad',tear:1}}
+];
+/* توتة بمواقف مختلفة */
+function toota({sky='',eye='open',mouth='happy',tear=0,prop='',items=[],flowers=0}={}){
+  const m={happy:'M230 124c6 5 13 4 18-1',flat:'M231 126h16',sad:'M231 129c4-6 12-6 16-1',zig:'M229 126l5-4 5 4 5-4 5 4',yawn:''}[mouth];
+  const extra=(eye==='shut'?`<path d="M229 106c3 4 10 4 13 0" fill="none" stroke="#2b4245" stroke-width="4" stroke-linecap="round"/>`:'<circle cx="236" cy="107" r="4.500" fill="#2b4245"/>')
+   +(mouth==='yawn'?'<ellipse cx="242" cy="124" rx="6" ry="8" fill="#8c4a47"/>':'')+(tear?'<path d="M233 114c-5 8-5 12 0 12s5-4 0-12Z" fill="#6fa5c9"/>':'');
+  const n=items.length;
+  return garden(flowers).replace('M230 124c6 5 13 4 18-1',m||'M0 0').replace('<circle cx="236" cy="107" r="4.500" fill="#2b4245"/>',extra)
+   .replace('aria-hidden="true">','class="art" aria-hidden="true">'+sky)
+   .replace('</svg>',(prop?at(prop,206,176,.86):'')+items.map((s,i)=>at(s,150+(i-(n-1)/2)*47-21,212,.43)).join('')+'</svg>');
+}
+
+/* ---------- الإعدادات ---------- */
+const MODES=['طابق الصورة','رتّب الخطوات','شو بدك؟','ساعد توتة','المس واكتشف','دوّر على الصور','تذكّر الصورة'];
+const NOTES=['الطفل بيلمس الصورة اللي مثل الصورة الكبيرة.','الطفل بيلمس شو بييجي أول، وبعدين اللي بعده.','الطفل بيختار إشي، وتوتة بتعطيه إياه باللعبة. ما في جواب غلط.','توتة بدها إشي، والطفل بيختار شو بيساعدها.','الطفل بيلمس الصور وبيتفرّج عليها. بدون أسئلة.','للتركيز: الطفل بيدوّر على كل الصور اللي مثل الصورة الكبيرة. بدون مؤقت.','للذاكرة: الطفل بيشوف الصورة على مهله، بتتخبّى، وبعدين بيلاقيها. وبيقدر يشوفها كمان مرة.'];
+/* الاسم، العنوان، الاختيارات، ملاحظة، بأي طرق لعب بيظهر */
+const DEFS=[
+ ['mode','طريقة اللعب',MODES],
+ ['menu','أول شاشة للطفل',['كل الألعاب','لعبة وحدة بس'],'«لعبة وحدة بس»: الطفل بيشوف اللعبة اللي اخترتها فوق، وما بيشوف غيرها.'],
+ ['skill','المهارة',['ألوان','أشكال','مشاعر','روتين يومي','أطلب شو بدي'],'',[0,4,5,6]],
+ ['match','شو بيطابق الطفل',['صورة مع صورة','صورة مع كلمة'],'«صورة مع كلمة» للطفل اللي بيقرأ.',[0]],
+ ['routine','أي روتين',['غسل الإيدين','تفريش الأسنان','الأكل','الطلعة من البيت'],'',[1]],
+ ['words','الكلام على الشاشة',['صور بس','كلمة','جملة قصيرة']],
+ ['choices','عدد الاختيارات',['2','3','4'],'',[0,1,2,3,5,6]],
+ ['help','المساعدة',['كتير','قليل','بدون'],'كتير: الجواب مبيّن من الأول. قليل: بيبيّن إذا لمس صورة تانية. بدون: ما بيبيّن.',[0,1,3,5,6]],
+ ['count','عدد المرات بكل لعبة',['3','5','6'],'',[0,2,3,5,6]],
+ ['sound','الصوت',['مسكّر','واطي','متوسط']],
+ ['voice','قراءة الكلمات بصوت',['لأ','آه']],
+ ['motion','الحركة',['بدون','قليلة']]
+];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let set={mode:0,menu:0,skill:1,match:0,routine:0,words:1,choices:0,help:1,count:0,sound:1,voice:0,motion:calm?0:1};
+let canSave=true;
+const KEY='toota-settings';
+const valid=o=>o&&DEFS.every(([k,,v])=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<v.length);
+try{const o={...set,...JSON.parse(localStorage.getItem(KEY))};if(valid(o))set=o;}catch(e){canSave=false;}
+let lastSound=set.sound||1;
+function save(){
+  if(set.sound)lastSound=set.sound;
+  try{localStorage.setItem(KEY,JSON.stringify(set));}catch(e){canSave=false;}
+  document.body.classList.toggle('motion',set.motion===1);
+}
+/* رمز من 7 أرقام: فيه الإعدادات بس */
+const checkDigit=s=>[...s].reduce((a,d,i)=>a+d*[1,3,7,9,1,3][i],4)%10;
+function toCode(){const s=String(DEFS.reduce((n,[k,,v])=>n*v.length+set[k],0)).padStart(6,'0');return s+checkDigit(s);}
+function fromCode(t){
+  t=t.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/\s/g,'');
+  if(!/^\d{7}$/.test(t)||checkDigit(t.slice(0,6))!=t[6])return null;
+  let n=+t.slice(0,6);const o={};
+  for(const [k,,v] of [...DEFS].reverse()){o[k]=n%v.length;n=Math.floor(n/v.length);}
+  return n===0?o:null;
+}
+
+/* ---------- الصوت: نغمات ناعمة مصنوعة هون ---------- */
+let ac;
+function tone(notes){
+  if(!set.sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const vol=[0,.05,.11][set.sound];
+    notes.forEach((f,i)=>{
+      const t=ac.currentTime+.03+i*.2,o=ac.createOscillator(),g=ac.createGain();
+      o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.06);g.gain.linearRampToValueAtTime(0,t+.6);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.65);
+    });
+  }catch(e){}
+}
+/* قراءة الكلمات: بس بصوت عربي موجود على الجهاز نفسه، بدون إنترنت */
+const synth=window.speechSynthesis;let sayT;
+const arVoice=()=>{try{return synth.getVoices().find(v=>/^ar/i.test(v.lang)&&v.localService);}catch(e){}};
+function hush(){clearTimeout(sayT);try{synth.cancel();}catch(e){}}
+function say(text,wait=0){
+  hush();
+  const v=arVoice();if(!set.voice||!set.sound||!v)return;
+  sayT=setTimeout(()=>{const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.8;u.volume=[0,.5,.9][set.sound];synth.speak(u);},wait);
+}
+const voiceNote=()=>arVoice()?'بيقرأ بالصوت الموجود على الجهاز.':'ما لقينا صوت عربي على هذا الجهاز، فاللعبة ما رح تقرأ الكلمات عليه.';
+try{synth.addEventListener('voiceschanged',()=>{const e=document.getElementById('vnote');if(e)e.textContent=voiceNote();});}catch(e){}
+
+/* ---------- أدوات الشاشات ---------- */
+const app=document.getElementById('app');
+const $=s=>app.querySelector(s);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const soundBtn=()=>`<button class="icon" id="snd"></button>`;
+function wireSound(){
+  const b=$('#snd');
+  const draw=()=>{b.innerHTML=set.sound?I.on:I.off;b.setAttribute('aria-label',set.sound?'سكّر الصوت':'شغّل الصوت');};
+  b.onclick=()=>{set.sound=set.sound?0:lastSound;if(!set.sound)hush();save();draw();};
+  draw();
+}
+function show(html){app.innerHTML=html;scrollTo(0,0);}
+const word=w=>set.words?`<b>${w}</b>`:'';
+const card=(inner,cls='')=>`<div class="pic ${cls}">${inner}</div>`;
+let game;
+/* شكل واحد ثابت لكل شاشات اللعب */
+function frame({done=0,ask='',top,low,cls='',still=false}){
+  const st=game.n?`<div class="steps" role="img" aria-label="${done} من ${game.n}">${Array.from({length:game.n},(_,i)=>`<svg viewBox="-15 -15 30 30">${flower(i<done?FC[i]:'#c3d3cf')}</svg>`).join('')}</div>`:'<span></span>';
+  show(`<div class="screen ${still?'':'fade'}"><div class="bar"><button class="plain" id="stop">خلص</button>${st}${soundBtn()}</div>
+  ${set.words&&ask?`<p class="ask">${ask}</p>`:''}<div class="stage"><div class="top ${cls}" aria-live="polite">${top}</div>${low}</div></div>`);
+  $('#stop').onclick=home;wireSound();
+}
+/* list: [رقم، صورة، كلمة، مخفي] */
+const optsHtml=(list,cls='')=>`<div class="opts n${list.length} ${cls}">${list.map(([id,a,w,gone])=>`<button class="pic" data-o="${id}" aria-label="${w}" ${gone?'style="visibility:hidden"':''}>${a?art(a):''}${cls==='wordy'?`<b>${w}</b>`:word(w)}</button>`).join('')}</div>`;
+function wireOpts(right,yes){
+  const box=$('.opts');
+  const hint=()=>{box.classList.add('hinted');box.querySelector(`[data-o="${right}"]`).classList.add('hint');};
+  if(set.help===0)hint();
+  box.onclick=e=>{
+    const b=e.target.closest('[data-o]');if(!b)return;
+    if(b.dataset.o===String(right))yes();
+    else if(set.help===1)hint();   /* بدون صوت غلط وبدون خسارة */
+  };
+}
+function doneFrame(o,next){
+  frame({...o,still:true,low:`<div class="nextbox"><button class="big" id="next">التالي</button></div>`});
+  const born=performance.now(),b=$('#next');
+  b.focus({preventScroll:true});
+  b.onclick=()=>{if(performance.now()-born>=500)next();};  /* حتى ما تنحسب لمستين بالغلط */
+}
+function advance(round){if(++game.i>=game.n)finish();else round();}
+
+/* ---------- أول شاشة وآخر شاشة ---------- */
+const ICONS=[at(pic(1,3),0,26,.48)+at(pic(1,3),52,26,.48),TAP+`<path d="M59 53h14v38H59Z" fill="#8bbbd8"/>`,BALLOON,UMB,pic(4,3),`<circle cx="42" cy="42" r="30" fill="#cfe3ea" stroke="${K}" stroke-width="6"/><path d="m65 65 24 24" stroke="${K}" stroke-width="11" stroke-linecap="round"/>`,`<g ${L}><rect x="5" y="18" width="42" height="64" rx="7" fill="#5f9a8e"/><path d="M17 38h18M17 50h18M17 62h18" stroke="#f5f9f7" fill="none"/><rect x="53" y="18" width="42" height="64" rx="7" fill="#fff"/></g>`+at(pic(1,3),58,34,.32)];
+const EYE=`<g ${L}><path d="M8 50c22-34 62-34 84 0-22 34-62 34-84 0Z" fill="#fff"/><circle cx="50" cy="50" r="14" fill="#5b87a6"/></g>`;
+function home(){
+  hush();
+  show(`<div class="screen home fade"><div class="bar"><span></span>${soundBtn()}</div>
+  <h1>العب مع توتة</h1>${set.menu?`<p class="ask">${MODES[set.mode]}</p><div class="scene">${toota()}</div>
+  <button class="big" id="go">يلا نلعب</button>`:`<div class="menu">${MODES.map((m,k)=>`<button class="pic" data-m="${k}">${art(ICONS[k])}<b>${m}</b></button>`).join('')}</div>`}
+  <button class="hold" id="adult"><i></i><span>للكبار: اضغط ثانيتين</span></button></div>`);
+  wireSound();
+  if(set.menu)$('#go').onclick=start;
+  else $('.menu').onclick=e=>{const b=e.target.closest('[data-m]');if(b){set.mode=+b.dataset.m;save();start();}};
+  const h=$('#adult');let t;
+  const down=e=>{if(e.type==='keydown'&&(e.repeat||!['Enter',' '].includes(e.key)))return;clearTimeout(t);h.classList.add('on');t=setTimeout(settings,2000);};
+  const up=()=>{clearTimeout(t);h.classList.remove('on');};
+  h.onpointerdown=h.onkeydown=down;
+  h.onpointerup=h.onpointerleave=h.onpointercancel=h.onkeyup=h.onblur=up;
+  h.oncontextmenu=e=>e.preventDefault();
+}
+function finish(){
+  tone([392,494,587]);
+  show(`<div class="screen home fade"><div class="bar"><span></span>${soundBtn()}</div>
+  <h1>خلصنا اللعبة</h1><div class="scene">${game.got?toota({items:game.got}):toota({flowers:game.n})}</div>
+  <div class="actions"><button class="big" id="again">كمان مرة</button><button class="plain" id="end">خلص</button></div></div>`);
+  wireSound();$('#again').onclick=start;$('#end').onclick=home;
+}
+function start(){[startMatch,startOrder,startWant,startAid,startLook,startSeek,startRecall][set.mode]();}
+const times=()=>[3,5,6][set.count];
+
+/* ---------- 1. طابق الصورة ---------- */
+function startMatch(){
+  const items=SKILLS[set.skill].items;
+  game={items,order:shuffle(items.keys()).slice(0,times()),i:0,n:times()};
+  matchRound();
+}
+function matchRound(){
+  const {items,order,i}=game,right=order[i],it=items[right],wordy=set.match===1;
+  const opts=shuffle([right,...shuffle([...items.keys()].filter(x=>x!==right)).slice(0,set.choices+1)]);
+  frame({done:i,ask:wordy?'المس الكلمة':'المس نفس الصورة',
+    top:card(art(it[2],wordy?'الصورة':it[0])+(wordy?'':word(set.words===2?it[1]:it[0]))),
+    low:optsHtml(opts.map(o=>[o,wordy?'':items[o][2],items[o][0]]),wordy?'wordy':'')});
+  if(!wordy)say(it[0],300);
+  wireOpts(right,()=>{
+    tone([392,523]);say(set.words===2?it[1]:it[0],600);
+    const same=art(it[2],it[0])+word(it[0]);
+    doneFrame({done:i+1,ask:wordy?it[1]:'نفس الصورة',cls:'pair',
+      top:wordy?card(I.ok+art(it[2],it[0])+`<b>${it[0]}</b>`):card(same)+card(I.ok+same)},()=>advance(matchRound));
+  });
+}
+
+/* ---------- 2. رتّب الخطوات ---------- */
+function startOrder(){
+  const r=ROUTINES[set.routine],seq=r.pick[set.choices].map(k=>r.s[k]);
+  game={seq,mix:shuffle(seq.keys()),i:0,n:seq.length};
+  orderRound();
+}
+const slots=(i,all)=>game.seq.map((s,k)=>`<div class="slot ${k===i?'now':''}">${k<i||all?art(s[2],s[0]):set.help===0?`<div class="ghost">${art(s[2])}</div>`:''}<i>${k+1}</i></div>`).join('');
+function orderRound(still){
+  const {seq,mix,i}=game;
+  frame({done:i,still,cls:'slots',ask:i?'شو بعده؟':'شو أول إشي؟',top:slots(i),
+    low:optsHtml(mix.map(k=>[k,seq[k][2],seq[k][0],k<i]))});
+  wireOpts(i,()=>{
+    const s=seq[i];tone([392,523]);say(set.words===2?s[1]:s[0],600);
+    if(++game.i<game.n)orderRound(true);
+    else doneFrame({done:game.n,cls:'slots',ask:'هيك الترتيب',top:slots(-1,true)},finish);
+  });
+}
+
+/* ---------- 3. شو بدك؟ ---------- */
+function startWant(){game={i:0,n:times(),got:[]};wantRound();}
+function wantRound(){
+  const opts=shuffle(GIFTS.keys()).slice(0,set.choices+2);
+  frame({done:game.i,ask:'شو بدك؟',top:card(toota()),
+    low:`<div class="low">${optsHtml(opts.map(o=>[o,GIFTS[o][3],GIFTS[o][0]]))}<button class="plain" id="no">ما بدي</button></div>`});
+  $('#no').onclick=()=>{say('ما بدي');advance(wantRound);};
+  $('.opts').onclick=e=>{
+    const b=e.target.closest('[data-o]');if(!b)return;
+    const g=GIFTS[b.dataset.o];game.got.push(g[3]);
+    tone([392,523]);say(g[1],600);
+    doneFrame({done:game.i+1,ask:g[1],top:card(toota({prop:g[3]})+word(set.words===2?g[2]:g[0]))},()=>advance(wantRound));
+  };
+}
+
+/* ---------- 4. ساعد توتة ---------- */
+function startAid(){game={i:0,n:times(),order:shuffle(NEEDS.keys())};aidRound();}
+function aidRound(){
+  const x=NEEDS[game.order[game.i]],text='توتة '+x.t;
+  const opts=shuffle([x.r,...shuffle(x.no).slice(0,set.choices+1)]);
+  frame({done:game.i,ask:'شو بيساعد توتة؟',top:card(toota(x.o)+word(set.words===2?text:x.t)),
+    low:optsHtml(opts.map(o=>[o,AID[o][1],AID[o][0]]))});
+  say(text,300);
+  wireOpts(x.r,()=>{
+    tone([392,523]);say(x.d,600);
+    const a=AID[x.r];
+    doneFrame({done:game.i+1,ask:x.d,top:card(I.ok+toota({sky:x.r==='umb'?RAIN:'',prop:a[1]})+word(a[0]))},()=>advance(aidRound));
+  });
+}
+
+/* ---------- 5. المس واكتشف ---------- */
+function startLook(){
+  const items=SKILLS[set.skill].items;
+  game={n:0};
+  frame({ask:'المس صورة',top:card(toota()),low:optsHtml(items.map((x,k)=>[k,x[2],x[0]]))});
+  $('.opts').onclick=e=>{
+    const b=e.target.closest('[data-o]');if(!b)return;
+    const k=+b.dataset.o,x=items[k],t=set.words===2?x[1]:x[0];
+    $('.top').innerHTML=card(art(x[2],x[0])+word(t),'fade');
+    tone([[262,294,330,392,440,523][k]]);say(t,500);
+  };
+}
+
+/* ---------- 6. دوّر على الصور ---------- */
+const SEEK=[[4,2],[6,3],[9,3]]; /* عدد الصور على الشاشة، وكم وحدة منها مطلوبة */
+function startSeek(){
+  const items=SKILLS[set.skill].items;
+  game={items,order:shuffle(items.keys()).slice(0,times()),i:0,n:times()};
+  seekRound();
+}
+function seekRound(){
+  const {items,order,i}=game,right=order[i],it=items[right],[size,need]=SEEK[set.choices];
+  const others=shuffle([...items.keys()].filter(x=>x!==right));
+  const cells=shuffle([...Array(need).fill(right),...Array.from({length:size-need},(_,j)=>others[j%others.length])]);
+  frame({done:i,ask:'المس كل الصور اللي مثلها',top:card(art(it[2],it[0])+word(set.words===2?it[1]:it[0])),
+    low:optsHtml(cells.map((c,k)=>[k,items[c][2],items[c][0]]),'seek')});
+  say(it[0],300);
+  const box=$('.opts');let found=0;
+  const hint=()=>{box.classList.add('hinted');cells.forEach((c,k)=>{if(c===right)box.children[k].classList.add('hint');});};
+  if(set.help===0)hint();
+  box.onclick=e=>{
+    const b=e.target.closest('[data-o]');if(!b||b.classList.contains('got'))return;
+    if(cells[b.dataset.o]!==right){if(set.help===1)hint();return;}   /* بدون صوت غلط */
+    b.classList.remove('hint');b.classList.add('got');b.insertAdjacentHTML('beforeend',I.ok);b.setAttribute('aria-label',it[0]+'، لقيتها');
+    if(++found<need){tone([392]);return;}
+    tone([392,523]);say(set.words===2?it[1]:it[0],600);
+    doneFrame({done:i+1,ask:'لقيت كل الصور',top:card(I.ok+art(it[2],it[0])+word(it[0]))},()=>advance(seekRound));
+  };
+}
+
+/* ---------- 7. تذكّر الصورة ---------- */
+const RECALL=[[3,1],[4,2],[6,3]]; /* عدد الاختيارات، وكم صورة بيتذكّر */
+function startRecall(){
+  const items=SKILLS[set.skill].items;
+  game={items,order:shuffle(items.keys()).slice(0,times()),i:0,n:times()};
+  recallRound();
+}
+function recallRound(){
+  const {order,i,items}=game,[size,need]=RECALL[set.choices];
+  const rest=shuffle([...items.keys()].filter(x=>x!==order[i]));
+  game.want=[order[i],...rest.slice(0,need-1)];
+  game.cells=shuffle([...game.want,...rest.slice(need-1,size-1)]);
+  game.got=undefined;game.seen=new Set();
+  recallLook();
+}
+const recallCards=ok=>game.want.map(k=>{const x=game.items[k];return card((ok?I.ok:'')+art(x[2],x[0])+word(set.words===2&&game.want.length===1?x[1]:x[0]));}).join('');
+/* الطفل بيشوف على مهله، وهو اللي بيخبّيها */
+function recallLook(){
+  const one=game.want.length===1;
+  frame({done:game.i,cls:one?'':'pair',ask:one?'شوف الصورة وتذكّرها':'شوف الصور وتذكّرها',top:recallCards(),
+    low:'<div class="nextbox"><button class="big" id="ready">جاهز</button></div>'});
+  say(game.want.map(k=>game.items[k][0]).join('، '),300);
+  const born=performance.now();
+  $('#ready').onclick=()=>{if(performance.now()-born>=500)recallFind();};
+}
+function recallFind(){
+  hush();
+  const {items,want,cells,seen}=game,one=want.length===1;
+  frame({done:game.i,ask:one?'وين الصورة اللي شفتها؟':'المس الصور اللي شفتها',
+    top:`<button class="pic look" id="peek" aria-label="شوفها كمان مرة">${art(EYE)}${word('شوفها كمان مرة')}</button>`,
+    low:optsHtml(cells.map(k=>[k,items[k][2],items[k][0]]),'seek')});
+  $('#peek').onclick=recallLook;
+  const box=$('.opts'),btn=k=>box.querySelector(`[data-o="${k}"]`),born=performance.now();
+  const mark=k=>{const b=btn(k);b.classList.remove('hint');b.classList.add('got');b.insertAdjacentHTML('beforeend',I.ok);b.setAttribute('aria-label',items[k][0]+'، لقيتها');};
+  const hint=()=>{box.classList.add('hinted');want.forEach(k=>{if(!seen.has(k))btn(k).classList.add('hint');});};
+  seen.forEach(mark);
+  if(set.help===0)hint();
+  box.onclick=e=>{
+    const b=e.target.closest('[data-o]');if(!b||performance.now()-born<400)return;
+    const k=+b.dataset.o;if(seen.has(k))return;
+    if(!want.includes(k)){if(set.help===1)hint();return;}   /* بدون صوت غلط */
+    seen.add(k);mark(k);
+    if(seen.size<want.length){tone([392]);return;}
+    tone([392,523]);say(items[k][0],600);
+    doneFrame({done:game.i+1,cls:one?'':'pair',ask:one?'هاي الصورة اللي شفتها':'هاي الصور اللي شفتها',top:recallCards(true)},()=>advance(recallRound));
+  };
+}
+
+/* ---------- إعدادات الكبار ---------- */
+function settings(msg=''){
+  const now=DEFS.filter(d=>!d[4]||d[4].includes(set.mode));
+  show(`<div class="screen set"><div class="bar"><h1>إعدادات الكبار</h1><button class="plain" id="back">تمّ</button></div>
+  ${now.map(([k,t,v,note])=>`<fieldset><legend>${k==='choices'&&set.mode===1?'عدد الخطوات':k==='choices'&&set.mode===5?'عدد الصور على الشاشة':k==='choices'&&set.mode===6?'كم صورة بيتذكّر':t}</legend><div class="seg">${(k==='choices'&&set.mode===5?SEEK.map(x=>x[0]):k==='choices'&&set.mode===6?RECALL.map(x=>x[1]):v).map((x,i)=>`<label><input type="radio" name="${k}" value="${i}" ${set[k]===i?'checked':''}><span>${x}</span></label>`).join('')}</div>${k==='mode'?`<p class="note">${NOTES[set.mode]}</p>`:k==='voice'?`<p class="note" id="vnote">${voiceNote()}</p>`:note?`<p class="note">${note}</p>`:''}</fieldset>`).join('')}
+  <fieldset><legend>نقل الإعدادات لتلفون تاني</legend>
+  <p class="note">اكتب هذا الرمز على التلفون التاني. فيه الإعدادات بس، وما فيه أي معلومة عن الطفل.</p>
+  <div class="code"><output id="code">${toCode()}</output></div>
+  <div class="code"><input id="in" inputmode="numeric" maxlength="9" autocomplete="off" aria-label="رمز من تلفون تاني" placeholder="رمز"><button class="plain" id="use">استخدم الرمز</button></div>
+  <p id="msg" role="status">${msg}</p></fieldset>
+  <p class="note" id="nosave" ${canSave?'hidden':''}>هذا التلفون ما بيحفظ الإعدادات بعد ما تسكّر اللعبة. احتفظ بالرمز واكتبه المرة الجاي.</p>
+  <p class="note">اللعبة للتعلّم واللعب، ومش علاج. ما بتجمع أي معلومات، وما بتبعت إشي عالإنترنت.</p></div>`);
+  $('#back').onclick=home;
+  $('.set').onchange=e=>{
+    if(e.target.type!=='radio')return;
+    const k=e.target.name;
+    set[k]=+e.target.value;save();
+    if(k==='mode'){const y=scrollY;settings();scrollTo(0,y);$('input[name=mode]:checked').focus({preventScroll:true});return;}
+    $('#code').textContent=toCode();$('#nosave').hidden=canSave;
+    if(k==='sound')tone([392,523]);
+    if(k==='voice')say('تفاحة');
+  };
+  $('#use').onclick=()=>{
+    const o=fromCode($('#in').value);
+    if(!o){$('#msg').textContent='الرمز مش مزبوط. تأكد من الأرقام السبعة.';return;}
+    set=o;save();const y=scrollY;settings('تم. الإعدادات انتقلت.');scrollTo(0,y);
+  };
+}
+save();home();
+</script>
+</body>
+</html>

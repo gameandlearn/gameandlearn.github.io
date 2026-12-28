@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>موزّع البرودة · HVAC</title>
+<style>:root{--bg:#f3efe6;--card:#fffdf8;--ink:#2c2a26;--mut:#696256;--ac:#0f766e;--on:#fff;--line:#d8cfbd;--pg:#1c5fc0;--cv:#e8dfcc;--ok:#157a41;--bad:#bb3322;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Segoe UI",Tahoma,Arial,sans-serif}
+#w{max-width:520px;margin:auto;padding:8px}canvas{width:100%;display:block;border-radius:14px;touch-action:none;background:var(--cv)}
+.card{background:var(--card);border-radius:14px;padding:12px 16px;margin-top:8px}h2{margin:0 0 6px;font-size:21px;color:var(--ac)}p{margin:6px 0}
+button{display:block;width:100%;min-height:48px;margin-top:8px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:right;cursor:pointer}
+button.go{background:var(--ac);color:var(--on);border-color:var(--ac);text-align:center;font-weight:700}button.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}button:focus-visible{outline:3px solid var(--ink)}
+.row{display:flex;gap:8px}.row button{text-align:center;padding:8px 4px}
+.eq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.f{display:inline-block;vertical-align:middle;border:1.5px solid var(--line);border-radius:9px;padding:3px 9px;text-align:center;line-height:1.35}.f small{display:block;font-size:13px;color:var(--mut)}.f.k{border-color:var(--pg)}.f .pg,.pg{color:var(--pg);font-size:13px}.f.r{background:var(--ac);color:var(--on)}.f.r small{color:var(--on)}
+.name{border-right:5px solid var(--ac);padding:4px 12px;margin:10px 0}.ok{color:var(--ok)}.no{color:var(--bad)}.mut{color:var(--mut);font-size:15px}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}td,th{border:1px solid var(--line);padding:5px;text-align:center}</style></head>
+<body><div id="w"><canvas id="cv" width="920" height="840" aria-label="ساحة اللعب"></canvas><div id="panel"></div></div>
+<script>
+const KEY='duct3';
+const $=i=>document.getElementById(i),CV=$('cv'),c=CV.getContext('2d');c.scale(2,2);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+let sv={};try{sv=JSON.parse(localStorage[KEY]||'{}')}catch(e){}
+const keep=()=>{try{localStorage[KEY]=JSON.stringify(sv)}catch(e){}};
+const T=(n,k=0)=>'<bdi dir="ltr">'+(+n).toLocaleString('en',{minimumFractionDigits:0,maximumFractionDigits:k})+'</bdi>';
+const pg=p=>`<span class="pg">ص${p}</span>`;
+// قيمة من الكتاب / محسوبة / نتيجة / مثال
+const K=(v,l,p)=>`<span class="f k"><b>${v}</b><small>${l}</small><span class="pg">ص${p}</span></span>`;
+const M=(v,l)=>`<span class="f"><b>${v}</b><small>${l}</small></span>`,Z=(v,l)=>`<span class="f r"><b>${v}</b><small>${l}</small></span>`;
+const eq=(...a)=>`<div class="eq">${a.join('')}</div>`,nm=(a,b)=>`<div class="name">اسمها بالشغل: <b dir="ltr">${a}</b><br>${b}</div>`;
+// فيزيا
+const area=d=>Math.PI*d*d/4,vel=(V,d)=>V/area(d),PV=v=>(v/1.29)**2;
+const dp=(V,d)=>{const v=vel(V,d),Re=1.2*v*d/1.8e-5,f=.25/Math.log10(1.5e-4/d/3.7+5.74/Re**.9)**2;return f/d*.6*v*v};
+// شاشة
+let s=null,G=null,lv=0,now=0;
+function card(h,bs=[]){const p=$('panel');p.innerHTML=h?`<div class="card">${h}</div>`:'';let row=null;for(const b of bs){if(!b)continue;const e=document.createElement('button');e.innerHTML=b[0];e.className=b[2]||'';e.onclick=b[1];if(b[3]){if(!row){row=document.createElement('div');row.className='row';p.append(row)}row.append(e)}else{row=null;p.append(e)}}}
+const live=h=>{const e=$('live');if(e&&e.innerHTML!==h)e.innerHTML=h};
+const MB=['المراحل',()=>menu()];
+function menu(){s=null;G=COVER;card(`<h2>${NAME}</h2><p>${TAG}</p>`,[...LV.map((l,i)=>[(sv[i]?'✅ ':i+1+'. ')+l.t,()=>intro(i),sv[i]||(i&&!sv[i-1])?'':'on']),['📘 من وين الأرقام؟',src]])}
+function src(){card(`<h2>📘 من وين الأرقام؟</h2><p>المرجع: كتاب <bdi>Heating and Air Conditioning for Residential Buildings</bdi>، الطبعة الخامسة، د. محمد السعد ود. محمود حمّاد، الجامعة الأردنية.</p><p>إطار أزرق ومعه «ص»: من الكتاب، وهاد رقم الصفحة المطبوع. بملف الـ PDF زيد عليه 14.</p><p>بدون إطار أزرق: محسوب أو مثال للعبة.</p>${SRC}`,[['رجوع',menu,'go']])}
+function intro(i){lv=i;const l=LV[i];G=null;s={};l.go(l);card(`<h2>${l.t}</h2><p>${l.p}</p><p class="mut">${l.h}</p>`,[['يلا',()=>{s.on=1;l.play(l)},'go'],MB]);s.on=0}
+function win(t,h){sv[lv]=1;keep();if(s)s.on=0;card(`<h2>😎 ${t}</h2>${h}`,[lv<LV.length-1?['المرحلة التالية',()=>intro(lv+1),'go']:['🏆 خلصت اللعبة',menu,'go'],['عيدها',()=>intro(lv)],MB])}
+function fail(t,h,f,b='جرّب كمان مرة'){if(s)s.on=0;card(`<h2>🥵 ${t}</h2>${h}`,[[b,f||(()=>{intro(lv);s.on=1;LV[lv].play(LV[lv])}),'go'],MB])}
+// رسم
+function E(t,x,y,z=30){c.font=z+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.fillText(t,x,y)}
+function W(t,x,y,z=14,col='#fff',al='center'){c.font=`600 ${z}px "Segoe UI",Tahoma,Arial`;c.textAlign=al;c.textBaseline='middle';c.direction=/[\u0600-\u06ff]/.test(t)?'rtl':'ltr';c.fillStyle=col;c.fillText(t,x,y);c.direction='ltr'}
+function box(x,y,w,h,col,r=8,st){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);if(col){c.fillStyle=col;c.fill()}if(st){c.strokeStyle=st;c.lineWidth=2;c.stroke()}}
+function line(ps,w,col,dash){c.beginPath();ps.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineWidth=w;c.strokeStyle=col;c.lineJoin='round';c.lineCap='round';c.setLineDash(dash||[]);c.stroke();c.setLineDash([])}
+function man(x,y,shirt,hat,mv){const b=mv?Math.sin(now*14)*2.5:0;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+17,12,4,0,0,7);c.fill();line([[x-4,y+8],[x-4+b,y+16]],4,'#2b2b33');line([[x+4,y+8],[x+4-b,y+16]],4,'#2b2b33');box(x-8,y-6,16,16,shirt,5);c.fillStyle='#e9b58c';c.beginPath();c.arc(x,y-13,8,0,7);c.fill();c.fillStyle=hat;c.beginPath();c.arc(x,y-15,8.5,Math.PI,0);c.fill();c.fillRect(x-11,y-16,22,3)}
+// مشي حر
+let P={x:230,y:300,tx:230,ty:300,v:190};
+const put=(x,y)=>{P.x=P.tx=x;P.y=P.ty=y},near=(x,y,r=26)=>Math.hypot(P.x-x,P.y-y)<r;
+function walk(dt){const a=P.tx-P.x,b=P.ty-P.y,d=Math.hypot(a,b),m=P.v*dt;P.mv=d>2;if(d<=m){P.x=P.tx;P.y=P.ty}else{P.x+=a/d*m;P.y+=b/d*m}}
+let down=0;const pt=e=>{const r=CV.getBoundingClientRect();return[(e.clientX-r.left)*460/r.width,(e.clientY-r.top)*420/r.height]};
+const send=(x,y,k)=>{if(!s||!s.on)return;if(G&&G.tap)G.tap(x,y,k);else{P.tx=Math.max(14,Math.min(446,x));P.ty=Math.max(20,Math.min(400,y))}};
+CV.onpointerdown=e=>{down=1;try{CV.setPointerCapture(e.pointerId)}catch(_){}send(...pt(e),'down')};CV.onpointermove=e=>down&&send(...pt(e),'move');CV.onpointerup=CV.onpointercancel=()=>down=0;
+onkeydown=e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k&&s&&s.on){e.preventDefault();if(G&&G.key)G.key(...k);else send(P.x+k[0]*45,P.y+k[1]*45,'down')}};
+let last=0;function step(dt){now+=dt;if(s&&s.on&&G&&G.step)G.step(dt)}
+function draw(){c.clearRect(0,0,460,420);if(G&&G.draw)G.draw()}
+function loop(t){step(Math.min(.05,(t-last)/1000||0));last=t;draw();requestAnimationFrame(loop)}
+
+const NAME='موزّع البرودة',TAG='الغرف بتحمى، وإنت المسؤول. وصّل الهوا البارد قبل ما يصرخوا.';
+const SRC='<p class="mut">أحمال الصالون (2,680) والمطبخ (1,592) من مثال الكتاب 9-6 (ص394-399). سرعة ارتفاع الحرارة والصناديق وغرفة النوم والزوّار أمثلة للعبة، وصندوق البرودة تشبيه.</p>';
+const col=t=>{const k=Math.max(0,Math.min(1,(t-19)/11));return`hsl(${205-190*k},75%,${74-10*k}%)`};
+function floor(){c.fillStyle='#e8dfcc';c.fillRect(0,0,460,420);c.strokeStyle='#dccfb4';c.lineWidth=1;for(let i=0;i<460;i+=40){c.beginPath();c.moveTo(i,0);c.lineTo(i,420);c.moveTo(0,i);c.lineTo(460,i);c.stroke()}}
+function room(r){box(r.x-r.w/2,r.y-55,r.w,110,col(r.T),14,'#7a6a4e');E(r.e,r.x,r.y-18,34);W(r.n,r.x,r.y+16,15,'#2c2a26');W(r.T.toFixed(1)+'°',r.x,r.y+38,20,'#2c2a26');if(r.T>27)E('🥵',r.x+r.w/2-18,r.y-38,24);if(r.T<22)E('🥶',r.x+r.w/2-18,r.y-38,24)}
+const cube=(x,y,z=20)=>{box(x-z/2,y-z/2,z,z,'#bfe9ff',4,'#3d9bd0')};
+const COVER={draw(){floor();room({x:120,y:100,w:170,T:28.4,e:'🛋️',n:'الصالون'});room({x:340,y:100,w:170,T:23,e:'🍳',n:'المطبخ'});E('❄️',230,350,56);man(200,240+Math.sin(now*3)*20,'#0f766e','#ffd23f',1);cube(200,210+Math.sin(now*3)*20)}};
+const R=(x,y,w,e,n,Q)=>({x,y,w,e,n,Q,T:24,V:0,got:0});
+const S1=()=>R(120,85,180,'🛋️','الصالون',2680),K1=()=>R(345,85,160,'🍳','المطبخ',1592);
+const LV=[
+{t:'مين بيحمى أسرع؟',p:'المكيف تحت، والغرفتين فوق بيحموا. احمل صناديق هوا بارد ووصّلهم. مين بده هوا أكتر؟',h:'امشي على ❄️ بتحمل صندوق، وادخل الغرفة بينزل لحاله. ما تخلّي ولا غرفة توصل 28°. لازم تصمد 40 ثانية.',go(){G=CARRY;s={r:[S1(),K1()],bag:0,cap:()=>1,k:.33,b:2.2,end:40,t:0};put(230,250)},play:carryPlay},
+{t:'الممر الضيّق',p:'موجة حر! كل غرفة صار بدها هوا أكتر، والممرات ضيّقة: قطرها 150 وبتمرّر صندوق واحد. كمّل هيك وشوف شو بيصير.',h:'الحل عند 🔧 بنص الممر: اوقف عليها لحد ما يوسع لـ 300. توقّع كم صندوق رح يمرّر بعدها!',go(){G=CARRY;s={r:[S1(),K1()],bag:0,wide:[0,0],w:[0,0],k:.62,b:1.7,end:40,t:0};for(const r of s.r)r.T=22;put(230,330)},play:carryPlay},
+{t:'القريب بيسرق الهوا',p:'خلص الحمل، صار في دكت ومروحة. بس المطبخ قريب فبياخد هوا كتير وبيتجمّد، والصالون بعيد وبيحمى.',h:'في بوابة 🔘 على كل فرع. امشي لعندها وسكّر أو افتح. خلّي الغرفتين بين 23.3 و24.7 لمدة 4 ثواني.',go(){G=DAMP;s={bal:1,r:[Object.assign(S1(),{pos:0,k0:2.012,gx:120,gy:215}),Object.assign(K1(),{pos:0,k0:1,gx:345,gy:215})],hold:0,t:0};flow();for(const r of s.r)r.T=eqT(r);put(230,330)},play:dampPlay},
+{t:'يوم كامل بالبيت',p:'الأحمال بتتغيّر: ضيوف، طبخ، غرفة بتفضى. إذا ضل الهوا ثابت، في غرفة رح تنزعج.',h:'امشي بين البوابات وعدّل الهوا. خلّي الغرف بين 22.5 و25.5. اليوم 60 ثانية، وبدنا راحة 70% من الوقت.',go(){G=DAMP;s={r:[Object.assign(R(82,85,140,'🛋️','الصالون',2680),{pos:11,gx:82,gy:215}),Object.assign(R(230,85,136,'🍳','المطبخ',1592),{pos:6,gx:230,gy:215}),Object.assign(R(378,85,140,'🛏️','النوم',1200),{pos:5,gx:378,gy:215})],t:0,good:0,fan:0,ev:[[5,0,3350,'إجو 10 ضيوف على الصالون!'],[20,1,2590,'بلّش الطبخ بالمطبخ!'],[33,2,600,'غرفة النوم فضيت'],[44,0,2010,'راحوا الضيوف'],[50,1,1592,'خلص الطبخ']],msg:'كلشي هادي...'};flow();put(230,330)},play:dampPlay}];
+function carryPlay(){card('<div id="live"></div>',[MB])}
+const CARRY={step(dt){walk(dt);s.t+=dt;for(const r of s.r){r.T+=r.Q/2680*s.k*dt;if(r.T>=28)return hot(r)}
+ if(near(230,370,42)&&!s.bag){s.bag=4}
+ s.r.forEach((r,i)=>{if(s.wide&&!s.wide[i]&&near(r.x,215,24)){s.w[i]+=dt/1.2;if(s.w[i]>=1){s.wide[i]=1;s.pop=1.8;s.px=r.x}}
+  if(s.bag&&Math.abs(P.x-r.x)<r.w/2&&P.y<145){const n=s.wide?(s.wide[i]?4:1):1;r.got+=n;r.T=Math.max(21,r.T-n*s.b);s.bag=0;s.pop2=[r.x,r.y,n,1]}});
+ if(s.pop>0)s.pop-=dt;if(s.pop2&&(s.pop2[3]-=dt)<0)s.pop2=null;
+ live(`باقي <b>${T(Math.ceil(s.end-s.t))}</b> ثانية · ${s.bag?'معك هوا بارد، على الغرفة!':'روح على ❄️'}<br><span class="mut">وصل: ${s.r.map(r=>r.n+' '+T(r.got)).join('، ')}</span>`);if(s.t>=s.end)carryWin()},
+draw(){if(!s||!s.r)return;floor();s.r.forEach((r,i)=>{const w=s.wide?(s.wide[i]?64:32):52;line([[230,370],[r.x,300],[r.x,120]],w+6,'#b3a079');line([[230,370],[r.x,300],[r.x,120]],w,'#f7f2e6')});s.r.forEach((r,i)=>{room(r);if(s.wide&&!s.wide[i]){E('🔧',r.x,215,26);if(s.w[i]>0)box(r.x-22,236,44*s.w[i],7,'#0f766e',3)}if(s.wide)W(s.wide[i]?'300':'150',r.x+48,215,15,'#696256')});box(180,345,100,56,'#d9f2ff',12,'#3d9bd0');E('❄️',230,372,36);
+ if(s.bag)cube(P.x,P.y-32,22);man(P.x,P.y,'#0f766e','#ffd23f',P.mv);if(s.pop>0)W('×4 صناديق!',s.px<230?120:340,250,26,'#c2410c');if(s.pop2)W('+'+s.pop2[2],s.pop2[0]+50,s.pop2[1]+10-20*(1-s.pop2[3]),24,'#0b66b5')}};
+function hot(r){fail(r.n+' ولّع!',`<p>وصل 28°.</p><p>${s.wide&&!(s.wide[0]&&s.wide[1])?'الممر الضيّق ما بيمرّر كفاية مهما ركضت. وسّعه عند 🔧 أول.':'الصالون بيحمى أسرع لأنه حمله أكبر. زوره أكتر من المطبخ.'}</p>`)}
+function carryWin(){const[a,b]=s.r;if(!s.wide)return win('كلهم مبسوطين',`<p>وصّلت للصالون ${T(a.got)} وللمطبخ ${T(b.got)}. اللي حمله أكبر بده هوا أكتر، وبنفس النسبة.</p>${eq(K('2,680','حمل الصالون',397),'÷(',K('1,250','حرارة الهوا',399),'×',K('10°','فرق البرودة',399),')=',Z('0.214','م³ بالثانية'))}${eq(K('1,592','حمل المطبخ',399),'÷ 12,500 =',Z('0.127','م³ بالثانية'))}${nm('Supply Air Flow','كمية الهوا اللي بتشيل حمل الغرفة.')}`);
+ win('الممر الواسع أنقذك',`<p>ضاعفت القطر من 150 لـ 300، فصار يمرّر <b>4 أضعاف</b>، مش ضعفين! لأن المساحة بتكبر مع مربع القطر.</p>${eq(K('π/4 × القطر²','مساحة الدكت',436),'×',M('السرعة',''),'=',Z('الهوا','م³/ث'))}${nm('Duct Area','زيادة بسيطة بالقطر بتفرق كتير بكمية الهوا.')}`)}
+const eqT=r=>14+r.Q/1250/Math.max(.004,r.V);
+function flow(){if(s.bal){const g=s.r.map(r=>1/Math.sqrt(r.k0+(r.pos/10)**2*9.4)),t=g[0]+g[1];s.r.forEach((r,i)=>r.V=.341*g[i]/t)}else for(const r of s.r)r.V=r.pos*.02}
+function turn(d){if(s.g==null)return;const r=s.r[s.g];r.pos=Math.max(0,Math.min(s.bal?10:15,r.pos+(s.bal?-d:d)));flow()}
+function dampPlay(){card('<div id="live"></div>',[['➕ افتح',()=>turn(1),'',1],['➖ سكّر',()=>turn(-1),'',1],MB])}
+const DAMP={step(dt){walk(dt);s.t+=dt;s.g=null;s.r.forEach((r,i)=>{if(near(r.gx,r.gy,40))s.g=i});const tau=s.bal?2.5:4;for(const r of s.r)r.T+=(eqT(r)-r.T)*(1-Math.exp(-dt/tau));
+ const G0=s.g==null?'امشي لعند بوابة 🔘 لتتحكم فيها.':`إنت عند بوابة <b>${s.r[s.g].n}</b>.`,tb=s.r.map(r=>`${r.n}: ${T(r.V*1000)} لتر/ث`).join(' · ');
+ if(s.bal){const ok=s.r.every(r=>r.T>=23.3&&r.T<=24.7);s.hold=ok?s.hold+dt:0;live(`${G0}<br><span class="mut">${tb}<br>متوازن: ${T(Math.min(4,s.hold),1)} من 4 ثواني</span>`);if(s.hold>=4)win('توازن!',`<table><tr><th></th><th>قبل</th><th>هلأ</th><th>المطلوب</th></tr><tr><td>الصالون</td><td>141</td><td>${T(s.r[0].V*1000)}</td><td>214</td></tr><tr><td>المطبخ</td><td>200</td><td>${T(s.r[1].V*1000)}</td><td>127</td></tr></table><p class="mut">لتر بالثانية. المطلوب من ${pg(399)}.</p><p>خنقت القريب، فراح الهوا الزيادة للبعيد. لو سكّرت على الصالون كان زاد الوضع سوء.</p>${nm('Balancing Damper','بوابة جوّا الدكت. بدونها في غرف بتاخد زيادة وغرف ما بيوصلها '+pg(438)+'.')}`);return}
+ const e=s.ev[0];if(e&&s.t>=e[0]){s.r[e[1]].Q=e[2];s.msg=e[3];s.ev.shift()}const ok=s.r.filter(r=>r.T>=22.5&&r.T<=25.5).length/3;s.good+=ok*dt;s.fan+=s.r.reduce((a,r)=>a+r.V,0)*dt;live(`🔔 <b>${s.msg}</b><br>${G0}<br><span class="mut">${tb}<br>باقي ${T(Math.ceil(60-s.t))} ثانية · راحة ${T(s.good/s.t*100)}%</span>`);
+ if(s.t>=60){const q=s.good/60*100,av=s.fan/60*1000;if(q<70)return fail('في ناس انزعجت',`<p>الراحة ${T(q)}%. لما يتغيّر الحمل، الحق على بوابة الغرفة: حامية افتح، وباردة سكّر.</p>`);win('يوم مرتاح '+T(q)+'%',`<p>معدّل الهوا كان ${T(av)} لتر بالثانية. لو تركت كل بوابة على أعلى حاجة لإلها طول اليوم، كنت بتدفع ${T((3350+2590+1200)/12.5)}.</p><p>${K('67','واط للشخص',393)} × 10 ضيوف = 670 واط زيادة.</p>${nm('VAV · Variable Air Volume','بوابة بتفتح وتسكّر لحالها حسب حرارة الغرفة '+pg(426)+'. إنت كنت الترموستات!')}`)}},
+draw(){if(!s||!s.r)return;floor();for(const r of s.r){const w=10+r.V*150;line([[230,370],[230,280],[r.gx,280],[r.gx,130]],w+5,'#8c9aa5');line([[230,370],[230,280],[r.gx,280],[r.gx,130]],w,'#cfe3ee')}
+ for(const r of s.r){const p=[[230,370],[230,280],[r.gx,280],[r.gx,140]],L=[90,Math.abs(r.gx-230),140],tot=L[0]+L[1]+L[2];for(let i=0;i<6;i++){let u=(s.t*r.V*500+i*tot/6)%tot,k=0;while(k<2&&u>L[k]){u-=L[k];k++}const f=L[k]?u/L[k]:0;c.fillStyle='#1c78c0';c.beginPath();c.arc(p[k][0]+(p[k+1][0]-p[k][0])*f,p[k][1]+(p[k+1][1]-p[k][1])*f,3.5,0,7);c.fill()}}
+ s.r.forEach((r,i)=>{room(r);const o=s.bal?1-r.pos/10:r.pos/15;c.fillStyle=s.g===i?'#ffd23f':'#fff';c.strokeStyle='#0f766e';c.lineWidth=3;c.beginPath();c.arc(r.gx,r.gy,21,0,7);c.fill();c.stroke();const a=o*Math.PI/2;line([[r.gx-Math.cos(a)*15,r.gy-Math.sin(a)*15],[r.gx+Math.cos(a)*15,r.gy+Math.sin(a)*15]],5,'#0f766e');W(T0(o*100)+'%',r.gx+42,r.gy,14,'#2c2a26')});box(180,345,100,56,'#d9f2ff',12,'#3d9bd0');E('❄️',230,372,36);man(P.x,P.y,'#0f766e','#ffd23f',P.mv)}};
+const T0=n=>Math.round(n)+'';
+
+menu();requestAnimationFrame(loop);
+</script></body></html>

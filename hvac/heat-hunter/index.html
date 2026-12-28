@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صياد الحرارة · HVAC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#14202e;color:#f1f4f6;font-family:"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+main{max-width:460px;margin:auto;padding:6px 6px 30px}
+canvas{width:100%;display:block;border-radius:12px}
+#c{touch-action:none;cursor:pointer}
+.card{background:#1e2e40;border-radius:12px;padding:12px;margin-top:8px}
+.card h2{margin:0 0 6px;font-size:19px;color:#ffb070}
+.mute{color:#a9bccb;font-size:13px;margin-top:6px}
+.term{display:inline-block;background:#ffb070;color:#2b1503;border-radius:6px;padding:0 8px;font-weight:bold;direction:ltr;margin:4px 0 2px 4px}
+button{width:100%;min-height:46px;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid #41586d;background:#27394d;color:inherit;font:inherit;text-align:right;cursor:pointer}
+button.main{background:#d9601a;border-color:#d9601a;text-align:center;font-weight:bold}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid #62c7e8}
+.row{display:flex;gap:6px}.row button{text-align:center;padding:8px 4px}
+.on{background:#1b7f9e!important;border-color:#62c7e8!important}
+.f{display:flex;flex-wrap:wrap;direction:ltr;gap:5px;align-items:center;margin-top:6px}
+.f span{background:#14202e;border-radius:8px;padding:3px 7px;text-align:center;font-weight:bold;line-height:1.3}
+.f small{display:block;font-weight:normal;font-size:12px;color:#a9bccb;direction:rtl}
+.f .pg{color:#7fd3ee}.f .a{border:1px solid #62c7e8}.f .r{background:#d9601a}.f .r small{color:#fff}
+.chip{display:inline-block;background:#14202e;border-radius:14px;padding:1px 9px;margin:4px 0 0 4px;font-size:13px}
+.d{border:1px solid #ff8a4d}.w{border:1px solid #62c7e8}
+.bar{margin-top:5px;font-size:13px}.bar i{display:block;height:9px;border-radius:5px;background:#ff8a4d}.bar i.w{background:#62c7e8;border:0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}td,th{border:1px solid #41586d;padding:4px;text-align:center}
+.good{color:#8fe3a8}.no{color:#ffb3a8}
+</style>
+</head>
+<body>
+<main>
+<canvas id="c" width="920" height="840" aria-label="ساحة اللعب"></canvas>
+<div id="panel" aria-live="polite"></div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),g=$("c").getContext("2d");
+g.scale(2,2);
+const VW=460,VH=420,TON=3517;
+const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const O=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const T=(s,x,y,c="#fff",z=13)=>{g.fillStyle=c;g.font="bold "+z+"px 'Segoe UI',Tahoma,sans-serif";g.textAlign="center";g.direction=/^[+-]?[\d,]+$/.test(s)?"ltr":"rtl";g.fillText(s,x,y)};
+const E=(s,x,y,z)=>{g.fillStyle="#000";g.font=z+"px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(s,x,y);g.textBaseline="alphabetic"};
+let ac=null;
+function beep(f){try{ac=ac||new AudioContext();f.forEach((hz,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.08;o.frequency.value=hz;v.gain.setValueAtTime(.05,t);v.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.13)})}catch(e){}}
+function el(tag,a={},...k){const e=document.createElement(tag);Object.assign(e,a);e.append(...k);return e}
+const show=(...n)=>$("panel").replaceChildren(...n);
+const btn=(t,fn,c="")=>el("button",{textContent:t,onclick:fn,className:c});
+const card=(t,...k)=>el("div",{className:"card"},el("h2",{},t),...k);
+const line=(t,c="")=>el("div",{textContent:t,className:c});
+const num=n=>Math.round(n).toLocaleString("en-US");
+
+/* ===== الأرقام =====
+   B = رقم من الكتاب مع صفحته (السعد وحمّاد، ط5)، C = محسوب من جداول الكتاب، H = بيانات مفترضة للعبة */
+const B=(v,l,p)=>[v,l,"ص"+p],C=(v,l,p)=>[v,l,"محسوب ص"+p],H=(v,l)=>[v,l,""];
+const prod=f=>Math.round(f.reduce((a,x)=>a*x[0],1)+1e-9);
+const S=(n,i,x,y,k,f,t)=>({n,i,x,y,k,f,t,W:prod(f)});
+/* شمس غربية، آب، الساعة 4 العصر، بناء متوسط */
+const SHG=691,SC=.94,WCLF={9:.11,12:.14,16:.50},ECLF={9:.50,12:.39,16:.26};
+const sunF=(m,clf)=>[H(m,"م² زجاج"),B(SHG,"شمس واط/م²",365),B(SC,"نوع الزجاج",366),B(clf,"اللي صار حمل هلأ",clf===.5||clf===.39||clf===.26?"367-368":368)];
+const shadeW=m=>prod([[m],[117],[SC],[.74]]);   /* زجاج مظلّل = زجاج شمالي: ص365، 367 */
+const blindW=m=>prod([[m],[SHG],[.39],[.82]]);  /* ستارة جوّا: ص366، 369 */
+const LAMP=(n,w,x,y)=>S("اللمبات","💡",x,y,"d",[H(n,"لمبات"),H(w,"واط")],"كل حرارة اللمبات جافة، وبتطلع بالغرفة (ص373).");
+/* البحر الميت، آب: 37.3 و 24.2 رطب (ص519)، وجوّا 24 و 50% */
+const DSdt=13.3,DSdw=.0045;
+const ad=(f,x,y,n,i)=>S(n+" (حرّه)",i,x,y,"d",[B(1.25,"معامل الهوا",218),...f,C(DSdt,"فرق الحرارة",519)],"برّا 37.3 وجوّا 24، فكل لتر هوا بيدخل بيجيب حرارة معه.");
+const aw=(f,x,y,n,i)=>S(n+" (رطوبته)",i,x,y,"w",[C(3055,"معامل الرطوبة","215، 505"),...f,C(DSdw,"فرق الرطوبة",519)],"هوا البحر الميت رطب، فنفس الهوا جاب معه بخار مي.");
+
+const L=[
+{title:"صالون حامي",mode:"hunt",out:"36",
+ story:"صالون بيت مستقل، وبرّا 36 درجة. أبو محمد بدّه مكيف. قبل ما يشتري لازم نعرف: من وين جاي الحرّ، وقديش؟ (هاد مثال 9-6 المحلول بالكتاب، ص394.)",
+ how:"المس الأرض أو اسحب إصبعك لتمشي. قرّب من الأغراض، ولما تطلع شعلة امسكها. انتبه: مش كل غرض بيطلّع حرارة.",
+ win:[150,310],
+ src:[S("السقف","🏠",410,110,"d",[B(44.53,"م²",395),B(.832,"U السقف",394),B(27,"فرق الحرارة",395)],"السقف كبير والشمس ضاربة فيه طول النهار. لهيك الفرق 27 مش 12! U يعني قديش الإشي بيمرّق حرارة."),
+  S("الحيط الغربي","🧱",42,215,"d",[B(10.87,"م²",395),B(.914,"U الحيط",394),B(14,"فرق الحرارة",395)],"نفس قصة السقف، بس أصغر، والشمس عليه أقل."),
+  S("حيط الكراج","🚗",408,240,"d",[B(17.52,"م²",396),B(.874,"U الحيط",394),B(7,"فرق الحرارة",396)],"الكراج مش مكيّف، فحرارته بتمشي للصالون."),
+  S("زجاج بالشمس","☀️",190,72,"d",[B(3.17,"م²",396),B(98.7,"واط لكل م²",396)],"زجاج دبل غربي وعليه ستارة. شوف كم المتر الواحد بيدخّل!"),
+  S("زجاج بالظل","🔳",285,72,"d",[B(1.15,"م²",396),B(44.1,"واط لكل م²",396)],"فوق الشباك بروز 60 سم مظلّل جزء منه. المتر هون بيدخّل أقل من النص!"),
+  S("الباب","🚪",62,110,"d",[B(1.89,"م²",396),B(1.82,"U الباب",394),B(14,"فرق الحرارة",396)],"الباب بيمرّق حرارة أكتر من الحيط، بس مساحته صغيرة."),
+  S("هوا داخل من برّا","🌬️",130,150,"d",[B(1.25,"معامل الهوا",397),C(34.6,"لتر/ث",397),B(12,"فرق الحرارة",394)],"الكتاب بيحسب إن هوا الصالون بيتبدّل مرة كل ساعة، من الشقوق والتهوية."),
+  S("العيلة","👥",130,265,"d",[B(4,"أشخاص",394),B(67,"واط للشخص",393)],"الناس دفّايات بتمشي! بالبيوت الكتاب بيحسب 67 واط جاف للشخص."),
+  S("لمبات وأجهزة","💡",285,215,"d",[B(235,"واط",394)],"أي إشي بالكهربا بيسخّن الغرفة.")],
+ decoy:[["🌵",245,380,"الصبّارة ما بتسخّن الغرفة."],["🛋️",130,350,"الكنبة ما بتطلّع حرارة، بس اللي قاعد عليها آه."],["🖼️",42,330,"صورة حلوة، بس مش مصدر حرارة."]],
+ pick:[["نص طن",.5*TON],["طن",TON],["طنين",2*TON]],
+ note:"وهاد نفس جواب الكتاب بالزبط: 2,680 واط (ص397). هاي الحرارة الجافة بس. مع الرطوبة بتصير حوالي 3,480 (ص394: الجاف 77% من الكل)، ولسا الطن بيكفي.",
+ terms:["Cooling Load"],
+ lesson:"كل الحرارة اللي لازم يشيلها المكيف بلحظة وحدة اسمها Cooling Load (حمل التبريد). المكيف بيشيل حرارة، ما «بيصنع برد». وطن التبريد يعني 3,517 واط (ص350)."},
+{title:"خفّف قبل ما تشتري",mode:"fix",out:"33",
+ story:"محل بوسط عمّان، واجهته 8 متر مربع زجاج على الغرب. الساعة 4 العصر بآب حمله 3,996 واط. صاحبه معه حق مكيف نص طن بس (1,759 واط). بتقدر تنزّل الحمل بدل ما تكبّر المكيف؟",
+ how:"امشي لعند أداة لتحملها، بعدين وصّلها لدائرتها المنقّطة. معك تركيبتين بس!",
+ win:[130,330],goal:1758.5,max:2,
+ parts:[["☀️ شمس الواجهة",prod(sunF(8,.5)),"ص365-368"],["💡 10 لمبات",600,"مثال"],["👥 4 أشخاص",520,"ص149"],["🔳 حرّ الزجاج",prod([[8],[5.6],[6.2]]),"ص184، 369-371"]],
+ tools:[
+  ["⛱️","مظلة برّا الواجهة",70,375,230,75,"win",shadeW(8)-prod(sunF(8,.5)),"وقّفت الشمس قبل ما تدخل. صار الزجاج كأنه على الشمال (ص365، 367)."],
+  ["🎭","ستارة جوّا",150,375,230,75,"win",blindW(8)-prod(sunF(8,.5)),"الشمس دخلت أصلاً، والستارة سخنت وهي جوّا المحل. بتفيد، بس أقل من المظلة (ص367)."],
+  ["💡","لمبات LED",230,375,285,215,"l",-510,"10 لمبات من 60 واط لـ 9."],
+  ["🌀","مروحة",310,375,130,240,"f",60,"المروحة بتحسسك ببرودة على جلدك، بس ماتورها بيزيد حرارة المحل!"],
+  ["🚪","افتح الباب",390,375,400,290,"v",prod([[1.25],[50],[8.9]]),"برّا 32.9 درجة! الهوا الحامي دخل."]],
+ terms:["Shading","Shading Coefficient"],
+ lesson:"ابدأ دايماً بأكبر مصدر. الشمس كانت أكتر من نص الحمل، وتوقيفها من برّا (Shading) أقوى من جوّا (ص367). ونوع الزجاج والستارة إلهم رقم بالجداول اسمه Shading Coefficient."},
+{title:"مطبخ دبِق",mode:"hunt",two:true,out:"37",
+ story:"كافيه بالبحر الميت ركّب مكيف قوي بالمطبخ. الحرارة نزلت، بس الجو ضل دبِق وخانق! في إشي ثاني غير الحرّ. (المطبخ بنص المبنى، بدون شباك.)",
+ how:"في نوعين: حرارة جافة بتمسكها بالشبكة 🥅، ورطوبة بتمسكها بالإسفنجة 🧽. فكّر شو المصدر بيطلّع، وبدّل الأداة. في أغراض بتطلّع النوعين!",
+ win:null,
+ src:[S("التوستر","🍞",85,110,"d",[B(1310,"واط جاف",373)],"توستر 4 شرايح بدون شفّاط."),
+  S("بخار التوستر","🍞",85,110,"w",[B(1160,"واط رطب",373)],"الخبز فيه مي، ولما يتحمّص بتطلع بخار."),
+  S("سخّان القهوة","☕",220,110,"d",[B(440,"واط جاف",373)],"عين وحدة، بدون شفّاط."),
+  S("بخار القهوة","☕",220,110,"w",[B(230,"واط رطب",373)],"البخار اللي بتشوفه فوق القهوة، المكيف لازم يرجّعه مي."),
+  S("حرارة العمال","👥",130,270,"d",[H(3,"عمال"),B(75,"واط جاف",149)],"واقفين وبيشتغلوا شغل خفيف."),
+  S("نَفَس وعرق العمال","👥",130,270,"w",[H(3,"عمال"),B(55,"واط رطب",149)],"النَفَس والعرق بيطلّعوا بخار مي."),
+  S("ظهر البراد","🧊",400,140,"d",[H(.5,"م³ حجمه"),B(310,"واط لكل م³",373)],"مفاجأة! البراد بيبرّد جوّاته بس بيرمي الحرارة ورا ظهره. لو فتحت بابه لتبرّد المطبخ، المطبخ بيحمى أكتر."),
+  ad([H(20,"لتر/ث")],385,320,"هوا الباب","🚪"),aw([H(20,"لتر/ث")],385,320,"هوا الباب","🚪")],
+ decoy:[["🍎",245,330,"تفاح عالطاولة، ما بيسخّن."],["🧺",60,350,"سلة فاضية."]],
+ pick2:[["مكيف أ",2600,900],["مكيف ب",2600,1900],["مكيف ج",3800,600]],
+ note:"وفي حل أرخص: لو ركّبت شفّاط فوق التوستر، بينزل من 2,470 لـ 790 واط وكله جاف (ص373).",
+ terms:["Sensible Load","Latent Load"],
+ lesson:"الحرارة اللي بيقيسها ميزان الحرارة اسمها Sensible (جافة)، واللي مخبّاية ببخار المي اسمها Latent (رطبة) (ص350). المكيف لازم يكفي الثنتين، مش بس المجموع."},
+{title:"الشمس بتمشي",mode:"clock",
+ story:"مكتبين بعمّان بشهر آب: واحد شباكه شرق وواحد شباكه غرب، ومكيف واحد للثنين. نجمع أعلى رقم لكل غرفة؟ ولا في طريقة أذكى؟",
+ how:"غيّر الساعة من الأزرار، وبكل ساعة امسك شمس الغرفتين. بدنا نعبّي الجدول كله.",
+ east:ECLF,west:WCLF,rest:{9:400,12:500,16:600},
+ terms:["Peak Load","Block Load","CLF"],
+ lesson:"أعلى حمل اسمه Peak. الشمس ما بتضرب الشرق والغرب سوا، فالمكيف المشترك بنحسبه على أصعب ساعة للكل مع بعض (Block Load). بس هوا كل غرفة بنحسبه على أصعب ساعة إلها هي. والشمس اللي بتدخل ما بتصير حمل كلها فوراً، لأن الحيطان والعفش بتخزّن منها. النسبة اسمها CLF (ص365)."},
+{title:"عيادة البحر الميت",mode:"hunt",two:true,boss:true,out:"37",
+ story:"عيادة أسنان رح تفتح بالبحر الميت، الساعة 4 العصر بآب. إنت المسؤول من الأول للآخر: اجمع الحمل، خفّفه، واختار المكيف.",
+ how:"كل المصادر مع بعض، بالشبكة وبالإسفنجة. بعدها معك تركيبتين لتخفّف.",
+ win:[130,330],
+ src:[S("شمس الشباك","☀️",190,72,"d",sunF(5,.5),"شباك غربي، زجاج عادي 6 ملم."),
+  S("حرّ الزجاج","🔳",305,72,"d",[H(5,"م²"),B(5.6,"U الزجاج",184),C(10.4,"فرق الحرارة","369، 519")],"حتى بدون شمس، الزجاج بيمرّق الحرّ لحاله."),
+  S("الحيط الغربي","🧱",42,190,"d",[H(20,"م²"),B(1.6,"U الحيط",182),C(12.3,"فرق الحرارة","362، 519")],"أخذنا U = 1.6 لأنه أعلى حد بيسمح فيه الكود الأردني، حسب الكتاب."),
+  S("السقف الغامق","🏠",410,105,"d",[H(40,"م²"),B(1.17,"U السقف",354),C(38.9,"فرق الحرارة","354، 357، 519")],"سقف غامق وعزله خفيف، والشمس مسخّنته: كأنه الفرق 39 درجة!"),
+  S("حرارة الناس","👥",120,300,"d",[H(6,"أشخاص"),B(70,"واط جاف",149)],"قاعدين وشغل خفيف كثير."),
+  S("نَفَس وعرق الناس","👥",120,300,"w",[H(6,"أشخاص"),B(45,"واط رطب",149)],"كل واحد بيطلّع بخار مي بنَفَسه وعرقه."),
+  LAMP(8,40,240,190),
+  S("كرسي وأجهزة الأسنان","🦷",330,215,"d",[H(400,"واط")],"بمشروع حقيقي بتاخد الواط عن الجهاز نفسه (ص372)."),
+  ad([H(6,"أشخاص"),B(8,"لتر/ث للشخص",158)],390,340,"الهوا النظيف","🌬️"),aw([H(6,"أشخاص"),B(8,"لتر/ث للشخص",158)],390,340,"الهوا النظيف","🌬️")],
+ decoy:[["🧴",250,350,"معقّم إيدين، ما بيسخّن."],["🌵",50,110,"صبّارة الاستقبال، ما بتسخّن."]],
+ max:2,
+ tools:[
+  ["⛱️","مظلة برّا الشباك",70,375,190,75,"win",shadeW(5)-prod(sunF(5,.5)),"الشمس وقفت برّا (ص365، 367)."],
+  ["💡","لمبات LED",150,375,240,190,"l",-240,"8 لمبات من 40 واط لـ 10."],
+  ["🧊","عزل السقف",230,375,410,125,"r",prod([[40],[.693],[38.9]])-prod([[40],[1.17],[38.9]]),"ضاعفنا سماكة العزل، فنزل U من 1.17 لـ 0.693 (ص354)."],
+  ["🎨","دهان أبيض للسقف",310,375,410,125,"r",prod([[40],[1.17],[20.6]])-prod([[40],[1.17],[38.9]]),"اللون الفاتح بياخد نص أثر الشمس (ص354). أرخص من العزل، وهون أقوى منه كمان!"],
+  ["🚫","سكّر الهوا النظيف",390,375,390,320,"v",0,"ممنوع! الناس لازم تتنفس، والكتاب بيطلب 8 لتر بالثانية للشخص بالعيادات (ص158). الحمل ضل، وراحت عليك تركيبة."]],
+ pick:[["طن",TON],["طن ونص",1.5*TON],["طنين",2*TON],["3 طن",3*TON]],
+ terms:["Ventilation","CLTD"],
+ lesson:"الهوا النظيف (Ventilation) إجباري، وحمله لازم ينحسب. و«فرق الحرارة» للسقف والحيط اللي عليهم شمس بييجي من جدول اسمه CLTD. هيك بيشتغل المهندس: بيجمع المصادر، بيخفّف الكبير، بعدين بيختار أصغر مكيف بيكفي."}
+];
+L[1].base=L[1].parts.reduce((a,p)=>a+p[1],0);
+
+/* ===== الحالة ===== */
+const KEY="heat-hunter-v1";
+let done=0,at=0,s=null;
+try{done=Math.min(L.length,Math.max(0,+localStorage.getItem(KEY)||0))}catch(e){}
+const P={x:230,y:290,tx:230,ty:290,f:1,st:0},keys={};
+
+function menu(){
+ s=null;window.scrollTo(0,0);
+ show(card("🔥 صياد الحرارة",line("امشي، امسك الحرارة، واختار المكيف الصح.")),
+  ...L.slice(0,Math.min(done+1,L.length)).map((l,i)=>btn(`${i+1}. ${l.title}${i<done?" ✅":""}`,()=>intro(i),i===done?"main":"")),
+  ...(done?[btn("📒 دفتري",book)]:[]),btn("📘 من وين الأرقام؟",refs));
+}
+function intro(i){at=i;s=null;window.scrollTo(0,0);const l=L[i];
+ show(card(`${i+1}. ${l.title}`,line(l.story),line(l.how,"mute")),btn("يلا نصيد",()=>start(i),"main"),btn("المراحل",menu))}
+function book(){show(card("📒 دفتري",...L.slice(0,done).map(l=>el("div",{},...l.terms.map(t=>el("span",{className:"term",textContent:t})),line(l.lesson)))),btn("رجوع",menu,"main"))}
+function refs(){show(card("📘 من وين الأرقام؟",
+ line("المرجع: كتاب Heating and Air Conditioning for Residential Buildings، الطبعة الخامسة، د. محمد السعد ود. محمود حمّاد، الجامعة الأردنية."),
+ line("إطار أزرق ومعه «ص»: الرقم من الكتاب، وهاد رقم الصفحة المطبوع. بملف الـ PDF زيد عليه 14."),
+ line("إطار أزرق ومكتوب «محسوب»: طلّعناه من جداول الكتاب بالصفحات المكتوبة."),
+ line("بدون إطار أزرق: مثال مفترض للعبة، زي مساحات العيادة وواط اللمبات وقدرات المكيفات."),
+ line("شو بسّطنا؟ حسبنا الناس واللمبات كأنهم شغالين من زمان، وما حسبنا حيطان المحل وسقفه، ولا «باقي الحمل» بمرحلة الشمس بالتفصيل. رطوبة البحر الميت محسوبة من المعدلات الشهرية (ص519). ومنحنيات التشغيل للتوضيح بس.","mute")),btn("رجوع",menu,"main"))}
+
+function start(i){
+ at=i;const l=L[i];
+ s={l,mode:l.mode,got:new Set(),tool:"d",last:null,see:0,carry:null,inst:[],load:l.base||0,hour:9,rec:{},cr:[],fx:[],say:null,hold:0};
+ P.x=P.tx=230;P.y=P.ty=l.mode==="clock"?330:290;
+ if(l.mode==="hunt")s.cr=l.src.map(mk);
+ if(l.mode==="clock")spawnSun();
+ window.scrollTo(0,0);beep([330,440]);panel();
+}
+const mk=(o,j)=>({o,j,x:o.x,y:o.y,a:j*2.1,out:0,show:false,known:!s.l.two,cool:0});
+function spawnSun(){
+ const mkSun=(side,x)=>{const o=S(side==="east"?"شمس الشرق":"شمس الغرب","☀️",x,75,"d",sunF(4,s.l[side][s.hour]),"");o.side=side;return mk(o,x)};
+ s.cr=[mkSun("east",345),mkSun("west",115)].filter(c=>!s.rec[c.o.side+s.hour]);
+}
+
+/* ===== اللوحة ===== */
+function formula(o){
+ const k=[];o.f.forEach((x,i)=>{if(i)k.push("×");k.push(el("span",{className:x[2]?"a":""},String(x[0]),el("small",{textContent:x[1]}),x[2]?el("small",{className:"pg",textContent:x[2]}):""))});
+ k.push("=",el("span",{className:"r"},num(o.W),el("small",{textContent:"واط"})));
+ return el("div",{className:"f"},...k)}
+function panel(){
+ const l=s.l,n=[];
+ if(s.mode==="hunt"){
+  if(l.two)n.push(el("div",{className:"row"},btn("🥅 شبكة: حرارة جافة",()=>{s.tool="d";panel()},s.tool==="d"?"on":""),btn("🧽 إسفنجة: رطوبة",()=>{s.tool="w";panel()},s.tool==="w"?"on":"")));
+  n.push(el("div",{className:"row"},btn("👓 نظارة الحرارة",()=>{s.see=3}),btn("✋ جمعت كلشي",hunted,s.got.size?"main":"")));
+  if(s.last)n.push(card(`${s.last.i} ${s.last.n}`,formula(s.last),line(s.last.t,"mute")));
+  else n.push(card("🎯 دوّر على الحرارة",line(l.how)));
+  if(s.got.size)n.push(el("div",{},...[...s.got].map(j=>{const o=l.src[j];return el("span",{className:"chip "+o.k,textContent:`${o.n}: ${num(o.W)}`})})));
+ }else if(s.mode==="fix"){
+  const g0=l.goal;
+  n.push(card(`الحمل هلأ: ${num(s.load)} واط`,line(g0?`الهدف: ${num(g0)} أو أقل`:"نزّله قد ما بتقدر","mute"),line(`التركيبات: ${s.inst.length} من ${l.max}`),
+   ...(l.parts&&!s.inst.length?l.parts.map(p=>line(`${p[0]}: ${num(p[1])} (${p[2]})`,"mute")):[]),
+   s.carry?line(`حامل: ${s.carry[0]} ${s.carry[1]}. وصّلها للدائرة.`):line(s.inst.length<l.max?"امشي لعند أداة لتحملها.":"خلصت التركيبات."),
+   ...s.inst.map(t=>line(`${t[0]} ${t[1]} (${t[7]>0?"زاد ":t[7]<0?"نزل ":""}${num(Math.abs(t[7]))} واط): ${t[8]}`,t[7]<0?"good":"no"))));
+  if(s.inst.length>=l.max)n.push(btn(g0?"شوف النتيجة":"اختار المكيف",()=>g0?fixEnd():choose(),"main"));
+  n.push(btn("عيد التركيب",()=>g0?start(at):toFix()));
+ }else{
+  n.push(el("div",{className:"row"},...[[9,"9 الصبح"],[12,"12 الظهر"],[16,"4 العصر"]].map(([h,t])=>btn(t,()=>{s.hour=h;spawnSun();panel()},s.hour===h?"on":""))));
+  if(s.last)n.push(card(`${s.last.i} ${s.last.n}`,formula(s.last)));
+  n.push(clockTable());
+  n.push(Object.keys(s.rec).length===6?btn("اختار المكيف المشترك",chooseClock,"main"):line("كل خانة = شمس الغرفة + باقي حملها (400 الصبح، 500 الظهر، 600 العصر. مثال).","mute"));
+ }
+ n.push(btn("المراحل",menu));show(...n);
+}
+const HRS=[[9,"9 ص"],[12,"12"],[16,"4 م"]];
+function clockTable(sum){
+ const v=(k,h)=>s.rec[k+h]?s.rec[k+h]+s.l.rest[h]:0,tr=(t,f)=>el("tr",{},el("th",{textContent:t}),...HRS.map(([h])=>el("td",{textContent:f(h)})));
+ const t=el("table",{},el("tr",{},el("th",{textContent:"واط"}),...HRS.map(x=>el("th",{textContent:x[1]}))),tr("غرفة الشرق",h=>v("east",h)?num(v("east",h)):"؟"),tr("غرفة الغرب",h=>v("west",h)?num(v("west",h)):"؟"));
+ if(sum)t.append(tr("مع بعض",h=>num(v("east",h)+v("west",h))));
+ return t}
+
+/* ===== الاختيار والنتيجة ===== */
+const tot=k=>s.l.src.filter(o=>!k||o.k===k).reduce((a,o)=>a+o.W,0);
+function hunted(){
+ if(s.l.boss){
+  const miss=s.l.src.length-s.got.size;
+  if(miss){s.see=3;s.last=null;return show(card("لسا في حرارة هربانة",line("في مصادر ما مسكتها. لبّستك النظارة 3 ثواني، شوف وين بتلمع.")),btn("كمّل الصيد",panel,"main"))}
+  return toFix()}
+ choose()}
+function toFix(){s.mode="fix";s.tint=null;s.inst=[];s.carry=null;s.cr=[];s.load=tot();P.x=P.tx=230;P.y=P.ty=250;window.scrollTo(0,0);panel()}
+function choose(){
+ const l=s.l;s.mode="stop";s.tint=null;s.cr=[];
+ const list=s.got.size&&!l.boss?el("div",{},...[...s.got].map(j=>{const o=l.src[j];return el("span",{className:"chip "+o.k,textContent:`${o.n}: ${num(o.W)}`})})):line(`الحمل بعد التخفيف: ${num(s.load)} واط`);
+ if(l.pick2)show(card("أي مكيف بيكفي؟",line("اجمع الجاف لحال (برتقالي) والرطب لحال (أزرق)."),list),...l.pick2.map(p=>btn(`${p[0]}: جاف ${num(p[1])} + رطب ${num(p[2])} واط`,()=>end2(p))),btn("ارجع كمّل صيد",back));
+ else show(card("أي مكيف بنركّب؟",line(l.boss?"اختار أصغر واحد بيكفي.":"اجمع اللي بشنطتك بالتقريب، واختار أصغر واحد بيكفي."),list),...l.pick.map(p=>btn(`${p[0]} (${num(p[1])} واط)`,()=>end1(p))),btn(l.boss?"عيد التركيب":"ارجع كمّل صيد",l.boss?toFix:back));
+}
+function back(){s.mode="hunt";s.tint=null;s.cr=s.l.src.map(mk).filter(c=>!s.got.has(c.j));panel()}
+function bars(){const m=Math.max(...s.l.src.map(o=>o.W));
+ return el("div",{},...[...s.l.src].sort((a,b)=>b.W-a.W).map(o=>{const i=el("i",{className:o.k});i.style.width=Math.max(2,o.W/m*100)+"%";return el("div",{className:"bar"},`${o.i} ${o.n}: ${num(o.W)}${s.got.has(s.l.src.indexOf(o))?"":" (ما مسكته!)"}`,i)}))}
+function sim(kind){ /* رسم توضيحي: حرارة ورطوبة الغرفة */
+ const c=el("canvas",{width:860,height:300}),q=c.getContext("2d");let t=0;
+ const temp=x=>kind==="small"?33-4*(1-Math.exp(-x*4)):kind==="big"?(x<.12?33-9*x/.12:24+1.2*Math.abs(((x-.12)*9)%2-1)):24+9*Math.exp(-x*7);
+ const hum=x=>kind==="big"||kind==="wet"?72-5*x:kind==="small"?72-9*(1-Math.exp(-x*3)):50+22*Math.exp(-x*5);
+ const Y=v=>250-(v-20)*14,YH=v=>250-(v-35)*4.6;
+ (function draw(){
+  q.fillStyle="#14202e";q.fillRect(0,0,860,300);q.strokeStyle="#41586d";q.setLineDash([8,8]);q.beginPath();q.moveTo(0,Y(24));q.lineTo(860,Y(24));q.stroke();q.setLineDash([]);
+  [[temp,Y,"#ff8a4d"],[hum,YH,"#62c7e8"]].forEach(([f,y,col])=>{q.strokeStyle=col;q.lineWidth=5;q.beginPath();for(let x=0;x<=t;x+=.004)q.lineTo(x*860,y(f(x)));q.stroke()});
+  q.font="bold 24px 'Segoe UI',sans-serif";q.textAlign="right";q.direction="rtl";q.fillStyle="#ff8a4d";q.fillText("الحرارة",845,30);q.fillStyle="#62c7e8";q.fillText("الرطوبة",740,30);q.fillStyle="#a9bccb";q.fillText("الهدف 24°",845,Y(24)+30);
+  if(t<1){t=Math.min(1,t+.012);requestAnimationFrame(draw)}})();
+ return c}
+function finish(ok,title,kind,msg,...extra){
+ window.scrollTo(0,0);beep(ok?[523,659,784]:[220,180]);
+ const l=s.l;s.mode="stop";s.tint=ok?0:1;
+ const k=[card(title,...(kind?[sim(kind)]:[]),line(msg,ok?"good":"no"),...extra)];
+ if(ok){
+  if(at>=done){done=at+1;try{localStorage.setItem(KEY,done)}catch(e){}}
+  k.push(card("اسم اللي عملته",...l.terms.map(t=>el("span",{className:"term",textContent:t})),line(l.lesson)));
+  k.push(at+1<L.length?btn(`التالي: ${L[at+1].title}`,()=>intro(at+1),"main"):btn("🏆 خلّصت! شوف دفترك",book,"main"));
+ }
+ k.push(btn(ok?"المراحل":"المراحل",menu));return k}
+function end1(p){
+ const l=s.l,load=l.boss?s.load:tot(),best=l.pick.find(x=>x[1]>=load),miss=l.src.length-s.got.size;
+ const info=line(`الحمل الحقيقي: ${num(load)} واط. المكيف: ${num(p[1])} واط.`);
+ let k;
+ if(p[1]<load)k=finish(false,"🥵 المكيف ضايع","small","شغّال طول الوقت، والغرفة ما وصلت 24. الحرارة بتدخل أسرع ما هو بيشيلها.",info,...(miss?[line(`وضل ${miss} مصادر ما مسكتهم، يعني حسبتك كانت ناقصة.`)]:[]));
+ else if(p!==best)k=finish(false,"🥶 المكيف كبير زيادة","big","برّد بسرعة ووقف، وضل يشغّل ويطفّي. ما لحق يسحب الرطوبة، فالجو بارد ودبِق. ودفعت زيادة عالفاضي.",info);
+ else k=finish(true,"😎 جو ممتاز!","ok",miss?"المقاس صح، بس في مصادر فاتتك. بمشروع حقيقي ممكن تخرب الحسبة.":"وصل 24 وضل ثابت، والرطوبة نزلت.",info,...(l.boss?[line(p[1]===2*TON?"في حل أحسن: مع تخفيف أقوى بيكفي طن ونص. دوّر على أكبر مصدرين.":"خفّفت الكبير أول ووفّرت نص طن. شغل مهندس!")]:[]),...(l.note?[line(l.note)]:[]),bars());
+ if(!k.ok&&p!==best)k.splice(1,0,btn("اختار مكيف ثاني",choose,"main"),...(l.boss?[]:[btn("ارجع كمّل صيد",back)]));
+ show(...k)}
+function end2(p){
+ const l=s.l;
+ const d=tot("d"),w=tot("w"),info=line(`المطلوب: جاف ${num(d)} + رطب ${num(w)}. المكيف: جاف ${num(p[1])} + رطب ${num(p[2])}.`);
+ const dry=p[1]>=d,wet=p[2]>=w;let k;
+ if(dry&&wet)k=finish(true,"😎 مطبخ بارد وناشف","ok","كفّى الجاف وكفّى الرطب.",info,line(l.note),bars());
+ else{k=finish(false,"🥴 لسا دبِق","wet","مجموعه الكبير ما بينفع: بيشيل الحرّ، بس ما بيلحق على بخار المي.",info);k.splice(1,0,btn("اختار مكيف ثاني",choose,"main"),btn("ارجع كمّل صيد",back))}
+ show(...k)}
+function fixEnd(){
+ const ok=s.load<=s.l.goal,k=finish(ok,ok?"😎 نص طن بيكفي!":"🥵 لسا الحمل أعلى",ok?"ok":"small",ok?`نزّلت الحمل من ${num(s.l.base)} لـ ${num(s.load)} واط.`:`ضل ${num(s.load)} والهدف ${num(s.l.goal)}. مين أكبر مصدر بالمحل؟ ووين أحسن مكان توقّفه فيه؟`);
+ if(!ok)k.splice(1,0,btn("جرّب تركيب ثاني",()=>start(at),"main"));show(...k)}
+function chooseClock(){
+ s.mode="stop";const v=(k,h)=>s.rec[k+h]+s.l.rest[h];
+ const opts=[[2500,"small",`بيكفي الصبح والظهر، بس الساعة 4 العصر الحمل بيوصل ${num(v("east",16)+v("west",16))}.`],[3200,"ok",`أصعب ساعة للغرفتين سوا هي 4 العصر: ${num(v("east",16)+v("west",16))} واط. هاد المقاس.`],[3700,"big",`هاد عشان تكفي مجموع أعلى رقم لكل غرفة (${num(v("east",9))} + ${num(v("west",16))})، بس ما بيصيروا بنفس الساعة أبداً!`]];
+ show(card("مكيف واحد للغرفتين",line("اجمع كل عمود لحاله، وشوف أصعب ساعة."),clockTable()),...opts.map(o=>btn(num(o[0])+" واط",()=>{
+  const ok=o[1]==="ok",k=finish(ok,ok?"😎 حسبة ذكية":o[1]==="big"?"🥶 كبير زيادة":"🥵 صغير العصر",o[1],o[2],clockTable(true));
+  if(!ok)k.splice(1,0,btn("اختار غيره",chooseClock,"main"));show(...k)})))}
+
+/* ===== الحركة ===== */
+function hit(e){const r=$("c").getBoundingClientRect();P.tx=(e.clientX-r.left)/r.width*VW;P.ty=(e.clientY-r.top)/r.height*VH}
+$("c").addEventListener("pointerdown",e=>{if(!s)return;try{$("c").setPointerCapture(e.pointerId)}catch(_){ }hit(e);s.hold=1});
+$("c").addEventListener("pointermove",e=>{if(s&&s.hold)hit(e)});
+["pointerup","pointercancel"].forEach(n=>$("c").addEventListener(n,()=>{if(s)s.hold=0}));
+addEventListener("keydown",e=>{if(s&&s.mode!=="stop"&&e.key.startsWith("Arrow")){keys[e.key]=1;e.preventDefault()}});
+addEventListener("keyup",e=>{delete keys[e.key]});
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
+function step(dt){
+ if(!s||s.mode==="stop")return;
+ const kx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ky=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
+ if(kx||ky){P.tx=P.x+kx*30;P.ty=P.y+ky*30}
+ P.tx=cl(P.tx,32,428);P.ty=cl(P.ty,70,392);
+ let gx=P.tx,gy=P.ty; /* لفّ حول الحيط اللي بالنص */
+ if(s.mode==="clock"&&(gx-230)*(P.x-230)<0&&Math.min(P.y,gy)<255){if(P.y<255){gx=P.x;gy=264}else{gx=230+Math.sign(gx-230)*24;gy=264}}
+ const d=dist(P.x,P.y,gx,gy),v=Math.min(d,190*dt);
+ if(d>1){let nx=P.x+(gx-P.x)/d*v,ny=P.y+(gy-P.y)/d*v;
+  if(s.mode==="clock"&&ny<250&&Math.abs(nx-230)<16)nx=230+(P.x<230?-16:16);
+  if(P.tx!==P.x)P.f=P.tx>P.x?1:-1;P.x=nx;P.y=ny;P.st+=dt*10}
+ s.see=Math.max(0,s.see-dt);
+ if(s.say&&(s.say.t-=dt)<=0)s.say=null;
+ s.fx=s.fx.filter(f=>(f.t-=dt)>0);
+ for(const c of [...s.cr]){
+  c.cool=Math.max(0,c.cool-dt);
+  if(!c.show&&dist(P.x,P.y,c.o.x,c.o.y)<85){c.show=true;c.cool=.35}
+  if(!c.show)continue;
+  c.a+=dt*1.5;c.out=Math.min(1,c.out+dt*2);
+  const rx=c.o.x+Math.cos(c.a+c.j)*46*c.out,ry=c.o.y+30*c.out+Math.sin(c.a*1.3+c.j)*34*c.out;
+  c.x=cl(rx,30,430);c.y=cl(ry,75,390);
+  if(!c.cool&&dist(P.x,P.y-8,c.x,c.y)<28)grab(c)}
+ if(s.mode==="hunt")for(const x of s.l.decoy)if(!s.say&&dist(P.x,P.y,x[1],x[2])<34&&s.lastD!==x){s.lastD=x;s.say={m:x[3],t:2.6}}
+ if(s.mode==="fix"&&s.inst.length<s.l.max){
+  for(const t of s.l.tools)if(t!==s.carry&&!s.inst.includes(t)&&!s.inst.some(i=>i[6]===t[6])&&dist(P.x,P.y,t[2],t[3])<26){s.carry=t;beep([500]);panel()}
+  const t=s.carry;if(t&&dist(P.x,P.y,t[4],t[5])<34){s.inst.push(t);s.load+=t[7];s.carry=null;s.fx.push({x:t[4],y:t[5]+20,m:(t[7]>0?"+":"")+t[7],t:1.2});beep(t[7]<0?[520,660]:[220,200]);panel()}}
+}
+function grab(c){
+ const o=c.o;
+ if(s.l.two&&s.tool!==o.k){c.known=true;c.cool=1.1;s.say={m:o.k==="w"?"هاي رطوبة! بدها إسفنجة 🧽":"هاي حرارة جافة! بدها شبكة 🥅",t:2.2};beep([200]);return}
+ s.cr=s.cr.filter(x=>x!==c);s.last=o;s.fx.push({x:c.x,y:c.y,m:"+"+num(o.W),t:1.2});beep([600,800]);
+ if(s.mode==="clock")s.rec[o.side+s.hour]=o.W;else s.got.add(c.j);
+ panel()}
+
+/* ===== الرسم ===== */
+function room(l){
+ const cold=s.mode==="clock"?Object.keys(s.rec).length/6:s.l.src?[...s.got].reduce((a,j)=>a+l.src[j].W,0)/tot():(l.base-s.load)/(l.base-(l.goal||0)),k=s.tint!=null?1-s.tint:cl(cold,0,1);
+ R(0,0,VW,VH,"#0f1925");
+ const mix=(a,b)=>Math.round(a+(b-a)*k);
+ for(let y=0;y<9;y++)for(let x=0;x<11;x++){const e=(x+y)%2*7;R(20+x*38.2,52+y*39.6,38.3,39.7,`rgb(${mix(240,196)-e},${mix(200,222)-e},${mix(160,232)-e})`)}
+ g.strokeStyle="#5d6f80";g.lineWidth=12;g.strokeRect(16,46,428,364);
+ const w=(a,b)=>{R(a,38,b-a,16,"#a5e0f5");R(a,45,b-a,2,"#fff");g.fillStyle="rgba(255,225,90,.35)";g.beginPath();g.moveTo(a,54);g.lineTo(b,54);g.lineTo(b-18,120);g.lineTo(a-18,120);g.fill()};
+ if(s.mode==="clock"||l.mode==="clock"){w(75,155);w(305,385);R(224,46,12,190,"#5d6f80");T("مكتب الغرب",115,28,"#fff",15);T("مكتب الشرق",345,28,"#fff",15);T(s.hour===9?"9 ص":s.hour===12?"12":"4 م",230,28,"#ffe15a",15);E("🗄️",60,350,30);E("🖥️",400,350,30)}
+ else{if(l.win)w(...l.win);T(l.title,230,28,"#fff",16);T("برّا "+l.out+"°",410,28,"#ffb070",13);T("بدنا 24°",50,28,"#a5e0f5",13)}
+}
+function flame(c){
+ const {x,y}=c,r=cl(9+Math.sqrt(c.o.W)*.28,11,21);
+ if(!c.known){O(x,y,r,"#77808c");T("؟",x,y+5,"#fff",16);return}
+ g.fillStyle=c.o.k==="w"?"#2f9fce":"#f0521e";
+ const f=Math.sin(c.a*6)*2;g.beginPath();g.moveTo(x,y-r*1.7-f);g.quadraticCurveTo(x+r*1.4,y-r*.2,x+r*.8,y+r*.6);g.quadraticCurveTo(x,y+r*1.4,x-r*.8,y+r*.6);g.quadraticCurveTo(x-r*1.4,y-r*.2,x,y-r*1.7-f);g.fill();
+ O(x,y+r*.25,r*.55,c.o.k==="w"?"#aee4f8":"#ffc93c");O(x-r*.3,y,2.4,"#222");O(x+r*.3,y,2.4,"#222")}
+function hunter(){
+ const b=Math.sin(P.st)*2.5,{x,y,f}=P;
+ g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(x,y+17,13,5,0,0,7);g.fill();
+ R(x-7,y+7+b,5,9,"#33415c");R(x+2,y+7-b,5,9,"#33415c");R(x-9,y-8,18,17,"#1b7f9e");O(x,y-16,9,"#e8b48a");
+ R(x-12,y-22,24,4,"#d9601a");R(x-7,y-29,14,8,"#d9601a");O(x+f*4,y-16,1.6,"#222");
+ if(s.carry)E(s.carry[0],x,y-44,24);
+ else if(s.l.two&&s.tool==="w")E("🧽",x+f*17,y-6,17);
+ else{g.strokeStyle="#6b4a2f";g.lineWidth=3;g.beginPath();g.moveTo(x+f*8,y+4);g.lineTo(x+f*20,y-14);g.stroke();g.strokeStyle="#fff";g.lineWidth=2;g.beginPath();g.arc(x+f*23,y-20,8,0,7);g.stroke()}}
+function bubble(m){g.font="bold 13px 'Segoe UI',Tahoma,sans-serif";const w=Math.min(420,g.measureText(m).width+22),x=cl(P.x,w/2+18,VW-w/2-18),y=P.y>130?P.y-62:P.y+34;g.fillStyle="#fff";g.beginPath();g.rect(x-w/2,y,w,26);g.fill();T(m,x,y+18,"#1a2530",13)}
+function draw(){
+ if(!s){R(0,0,VW,VH,"#d9601a");for(let i=0;i<7;i++){const t=performance.now()/900+i;flame({x:60+i*57,y:120+Math.sin(t)*22+(i%2)*40,a:t,known:true,o:{W:[1520,300,800,132,900,240,1200][i],k:i%3===2?"w":"d"}})}
+  T("صياد الحرارة",230,265,"#fff",46);T("كم حرارة بغرفتك؟ امسكها واعرف",230,302,"#ffe8d6",17);E("🥅",150,355,42);E("❄️",230,355,42);E("🧽",310,355,42);return}
+ const l=s.l;room(l);
+ if(l.src){const seen=new Set();for(const o of l.src){const k=o.x+","+o.y;if(seen.has(k))continue;seen.add(k);if(o.i!=="☀️"&&o.i!=="🔳")E(o.i,o.x,o.y,34)}
+  for(const x of l.decoy)E(x[0],x[1],x[2],30)}
+ else if(l.mode==="fix"){E("👥",130,240,34);E("💡",285,215,32);E("🚪",408,290,34);E("🛍️",60,130,30)}
+ if(s.see)for(const c of s.cr){g.strokeStyle="#e5311a";g.lineWidth=4;g.beginPath();g.arc(c.o.x,c.o.y,26+Math.sin(performance.now()/120)*4,0,7);g.stroke()}
+ if(s.mode==="fix"){
+  R(26,352,408,50,"rgba(20,32,46,.85)");
+  for(const t of l.tools)if(t!==s.carry&&!s.inst.includes(t)){const no=s.inst.some(i=>i[6]===t[6]);g.globalAlpha=no?.25:1;E(t[0],t[2],t[3]-6,26);T(t[1].split(" ").slice(0,2).join(" "),t[2],t[3]+20,"#fff",11);g.globalAlpha=1}
+  if(s.carry){g.setLineDash([6,5]);g.strokeStyle="#c21f0a";g.lineWidth=4;g.beginPath();g.arc(s.carry[4],s.carry[5],30,0,7);g.stroke();g.setLineDash([])}}
+ for(const t of s.inst)E(t[0],t[4]+20,t[5]+16,26);
+ for(const c of s.cr)if(c.show)flame(c);
+ hunter();
+ for(const f of s.fx){g.globalAlpha=Math.min(1,f.t);T(f.m,f.x,f.y-(1.2-f.t)*34,"#a81400",22);g.globalAlpha=1}
+ if(s.say)bubble(s.say.m);
+}
+let pt=0;
+(function loop(t){const dt=Math.min(.05,(t-pt)/1000||0);pt=t;step(dt);draw();requestAnimationFrame(loop)})(0);
+menu();
+</script>
+</body>
+</html>

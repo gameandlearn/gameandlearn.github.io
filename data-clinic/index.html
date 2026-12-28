@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>عيادة البيانات · Data Design</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101a20;color:#eef4f3;font-family:"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+main{max-width:460px;margin:auto;padding:6px}
+canvas{width:100%;display:block;border-radius:12px;touch-action:manipulation}
+.card{background:#1c2b33;border-radius:12px;padding:12px;margin-top:8px}
+.card h2{margin:0 0 6px;font-size:19px;color:#7fd8c8}
+.term{display:inline-block;background:#7fd8c8;color:#0c2420;border-radius:6px;padding:0 8px;font-weight:bold;direction:ltr;margin:2px}
+.mute{color:#a9c0c2;font-size:13px;margin-top:6px}
+pre{direction:ltr;text-align:left;background:#0c151a;border-radius:8px;padding:8px;overflow:auto;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+td,th{border:1px solid #3a525c;padding:4px 6px;text-align:right}
+button{width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1px solid #3a525c;background:#24373f;color:inherit;font:inherit;text-align:right;cursor:pointer}
+button.main{background:#1f8a7a;border-color:#1f8a7a;text-align:center;font-weight:bold}
+button:disabled{opacity:.6}
+.bad{border-color:#e5484d}
+</style>
+</head>
+<body>
+<main>
+<canvas id="c" width="460" height="500"></canvas>
+<div id="panel"></div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const g=$("c").getContext("2d");
+const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const O=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const T=(s,x,y,c="#fff",size=13)=>{g.fillStyle=c;g.font="bold "+size+"px sans-serif";g.textAlign="center";g.direction="rtl";g.fillText(s,x,y)};
+let ac=null;
+function beep(f){try{ac=ac||new AudioContext();f.forEach((hz,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.08;o.frequency.value=hz;v.gain.setValueAtTime(.05,t);v.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.13)})}catch(e){}}
+function el(tag,attrs={},...kids){const e=document.createElement(tag);Object.assign(e,attrs);e.append(...kids);return e}
+const show=(...n)=>$("panel").replaceChildren(...n);
+const btn=(text,fn,cls="")=>el("button",{textContent:text,onclick:fn,className:cls});
+const card=(title,...kids)=>el("div",{className:"card"},el("h2",{},title),...kids);
+const line=(t,c="")=>el("div",{textContent:t,className:c});
+
+/* ---------- الخزائن = الجداول ---------- */
+const TB={
+ p:{ar:"المرضى",en:"Patient",c:"#2a9d8f"},
+ a:{ar:"المواعيد",en:"Appointment",c:"#457b9d"},
+ i:{ar:"الفواتير",en:"Invoice",c:"#e76f51"},
+ n:{ar:"البنود",en:"InvoiceItem",c:"#b5651d"},
+ y:{ar:"الدفعات",en:"Payment",c:"#6a4c93"}
+};
+/* الورقة: [النص القصير، النص الكامل، الجدول الصح، السبب] */
+const P={
+ name:["الاسم","اسم المريض: أحمد","p","الاسم صفة للمريض نفسه، وما بتتغير مع كل زيارة."],
+ phone:["تلفون","رقم تلفونه","p","لو كتبته مع كل موعد، ولما يغيّر رقمه بتضطر تعدّل عشرات الصفوف."],
+ dob:["الميلاد","تاريخ ميلاده","p","إله تاريخ ميلاد واحد، فمكانه مع المريض."],
+ allergy:["حساسية","عنده حساسية بنسلين","p","لو انحطت مع موعد قديم ما حدا بيشوفها، وهاي خطر على حياته."],
+ day:["يوم الموعد","موعده يوم الأحد","a","المريض إله مواعيد كتير، وكل يوم تابع لموعد."],
+ time:["الساعة","الساعة 10:30","a","الساعة بتخص موعد معيّن، مش المريض."],
+ note:["سبب الحجز","حاجز لأنه ضرسه بيوجعه","a","سبب الحجز بيتغير من موعد لموعد."],
+ pid:["رقم المريض","موعد للمريض رقم 7","a","الموعد لازم يأشّر على صاحبه برقمه."],
+ pid2:["للمريض 7","الفاتورة للمريض رقم 7","i","الفاتورة بتعرف صاحبها من رقمه."],
+ visit:["تاريخ الزيارة","فاتورة بتاريخ اليوم","i","التاريخ تابع للفاتورة، والمريض إله فواتير كتير."],
+ fill:["حشوة ×2","حشوتين","n","الفاتورة فيها كذا إجراء، فكل إجراء صف لحاله بالبنود."],
+ clean:["تنظيف","تنظيف أسنان","n","لو انكتب بخانة وحدة بالفاتورة، ما بتقدر تعدّ كم تنظيف عملتوا."],
+ pay1:["دفع 10","دفع 10 دنانير اليوم","y","ممكن يدفع على دفعات، وكل دفعة إلها صف."],
+ pay2:["دفع 15","دفع 15 دينار بعد أسبوع","y","خانة «المدفوع» لحالها بتنسيك متى دفع وكم كل مرة."]
+};
+const L=[
+{title:"أول مريض",t:["p","a"],papers:["name","phone","day","dob","time","allergy","note"],
+ story:"إنت موظف الاستقبال. في خزانتين: المرضى والمواعيد. كل ورقة لازم تنحط بمكانها.",
+ terms:["table","row","column"],
+ lesson:"الخزانة table (جدول)، وكل ملف جوّاها row (صف)، وكل معلومة بالملف column (عمود). اسأل: هاي المعلومة بتوصف مين؟"},
+{title:"أحمد ولا أحمد؟",t:["p","a"],papers:["name","pid","phone","time","allergy","day"],
+ q:"صار عندك مريضين اسمهم «أحمد». بشو بتربط الموعد بصاحبه؟",
+ opt:[["برقم خاص لكل مريض","صح: رقم ما بيتكرر ولا بيتغير."],
+  ["باسمه الأول والأخير","الأسماء بتتكرر، وبتنكتب بأكتر من طريقة."],
+  ["برقم تلفونه","ممكن يغيّره، وممكن الأب وأولاده على نفس الرقم."]],
+ terms:["primary key","foreign key"],
+ lesson:"رقم المريض بجدوله primary key. ولما نكتبه جوّا الموعد بيصير foreign key: خيط بيربط الجدولين."},
+{title:"الفاتورة",t:["p","i","n","y"],papers:["pid2","fill","pay1","visit","clean","allergy","pay2","phone"],
+ story:"المريض خلّص علاج. في تلات خزائن جديدة: الفواتير، البنود (شو انعمل بالزيارة)، والدفعات.",
+ terms:["one-to-many"],
+ lesson:"مريض واحد إله فواتير كتير، والفاتورة إلها بنود كتير ودفعات كتير. اسمها علاقة one-to-many، وبنمثّلها بإنه «الكتير» يحمل رقم «الواحد»."},
+{title:"بعد شهر",time:true,
+ terms:["price snapshot"],
+ lesson:"البند بيأشّر على الإجراء، وبينسخ سعره وقت الفاتورة. هاد مش تكرار غلط، هاي لقطة: الفاتورة القديمة لازم تضل متل ما انطبعت. شوفها بمشروعك: InvoiceTreatmentItem.UnitPrice."},
+{title:"يوم زحمة",t:["p","a","i","n","y"],papers:["day","fill","dob","pay1","visit","pid","allergy","clean","pid2","time","pay2","phone"],
+ story:"كل الخزائن مفتوحة، وكل الأوراق مع بعض.",
+ terms:["normalization"],
+ lesson:"إنك تحط كل معلومة بمكان واحد صح وتربط بالأرقام اسمه normalization. بتعدّل مرة وحدة، وما بيصير تناقض."}
+];
+const MAP="Patient\n ├── Appointment          (PatientId)\n └── Invoice              (PatientId)\n      ├── InvoiceTreatmentItem (InvoiceId, UnitPrice)\n      │     └── TreatmentCatalog\n      └── PaymentTransaction   (InvoiceId)";
+
+/* ---------- الحالة ---------- */
+const KEY="clinic-data-v1",SEAT=[80,230,380],SY=360;
+let at=0,sh=null,opened=0;
+try{opened=Math.min(L.length-1,+localStorage.getItem(KEY)||0)}catch(e){}
+const cabX=k=>{const t=sh.l.t,w=460/t.length;return w*t.indexOf(k)+w/2};
+
+function menu(){
+ sh=null;
+ show(card("🦷 عيادة البيانات",line("رتّب معلومات العيادة، وكل غلطة بتبيّنلك مشكلتها.")),
+  ...L.slice(0,opened+1).map((l,i)=>btn(`${i+1}. ${l.title}`,()=>intro(i),i===opened?"main":"")));
+}
+function intro(i){
+ at=i;sh=null;window.scrollTo(0,0);
+ const l=L[i];
+ if(l.time)return timeStage();
+ const go=()=>show(card(l.title,line(l.story||"هلأ رتّب الأوراق على هالأساس."),line("المس المريض لتاخد ورقته، بعدين المس الخزانة. المشاكل بتطلع آخر الدوام.","mute")),btn("افتح العيادة",()=>start(i),"main"),btn("المراحل",menu));
+ if(!l.opt)return go();
+ ask(l.title,l.q,l.opt,go);
+}
+function ask(title,q,opt,then){
+ const why=el("div",{className:"card",hidden:true});
+ const bs=opt.map((o,k)=>k).sort(()=>Math.random()-.5).map(k=>{const b=btn(opt[k][0],()=>{
+  why.hidden=false;why.textContent=opt[k][1];
+  if(k){b.disabled=true;b.className="bad";beep([220,160])}
+  else{beep([523,784]);bs.forEach(x=>x.disabled=true);$("panel").append(btn("كمّل",then,"main"))}
+ });b.dataset.k=k;return b});
+ show(card(title,line(q)),...bs,why);
+}
+function start(i){
+ const l=L[at=i];
+ sh={l,me:{x:230,y:220,q:[],hand:null},wait:l.papers.slice(),seats:[null,null,null],count:{},bad:[],msg:"المس مريض",over:false,spawn:.2};
+ show(btn("إعادة المرحلة",()=>start(i)),btn("المراحل",menu));
+ window.scrollTo(0,0);
+}
+
+/* ---------- المنطق ---------- */
+function update(dt){
+ if(!sh||sh.over)return;
+ sh.spawn-=dt;
+ const free=sh.seats.indexOf(null);
+ if(sh.wait.length&&free>=0&&sh.spawn<=0){sh.seats[free]={k:sh.wait.shift(),x:500,i:Math.random()*5|0};sh.spawn=.5}
+ sh.seats.forEach((s,i)=>{if(s&&s.x>SEAT[i])s.x=Math.max(SEAT[i],s.x-420*dt)});
+ const w=sh.me,q=w.q[0];
+ if(q){const dx=q.x-w.x,dy=q.y-w.y,d=Math.hypot(dx,dy),v=320*dt;
+  if(d<=v){w.x=q.x;w.y=q.y;w.q.shift();act(q)}else{w.x+=dx/d*v;w.y+=dy/d*v}}
+ if(!sh.wait.length&&!w.hand&&sh.seats.every(s=>!s))finish();
+}
+function act(q){
+ const w=sh.me;
+ if(q.k==="seat"){
+  const s=sh.seats[q.s];if(!s)return;
+  if(w.hand){sh.msg="حط الورقة اللي بإيدك أول";return}
+  w.hand=s.k;sh.seats[q.s]=null;sh.msg=P[s.k][1];beep([600]);
+ }else if(q.k==="cab"){
+  if(!w.hand){sh.msg="خزانة "+TB[q.t].ar;return}
+  sh.count[q.t]=(sh.count[q.t]||0)+1;
+  if(P[w.hand][2]!==q.t)sh.bad.push([w.hand,q.t]);
+  sh.msg="انحفظت في "+TB[q.t].ar;w.hand=null;beep([520,660]);
+ }
+}
+function tap(x,y){
+ if(!sh||sh.over||sh.me.q.length>4)return;
+ if(y<150){const k=sh.l.t[Math.min(sh.l.t.length-1,x/(460/sh.l.t.length)|0)];return void sh.me.q.push({k:"cab",t:k,x:cabX(k),y:150})}
+ const s=SEAT.findIndex((sx,i)=>sh.seats[i]&&Math.hypot(x-sx,y-(SY-30))<72);
+ if(s>=0)return void sh.me.q.push({k:"seat",s,x:SEAT[s],y:SY-84});
+ sh.me.q=[{k:"walk",x:Math.max(20,Math.min(440,x)),y:Math.max(160,Math.min(300,y))}];
+}
+function open_(i){if(i<L.length&&i>opened){opened=i;try{localStorage.setItem(KEY,i)}catch(e){}}}
+function finish(){
+ sh.over=true;
+ const bad=sh.bad,n=sh.l.papers.length;
+ if(bad.length){
+  beep([200,140]);
+  show(card("آخر الدوام: طلعت مشاكل",line(`${n-bad.length} من ${n} بمكانها الصح.`),
+   ...bad.map(([k,t])=>el("div",{className:"card"},el("b",{},`«${P[k][0]}» حطيتها في ${TB[t].ar}`),line(`مكانها ${TB[P[k][2]].ar}: ${P[k][3]}`)))),
+   btn("رتّبها من جديد",()=>start(at),"main"),btn("المراحل",menu));
+ }else done(`${n} من ${n}، ولا غلطة.`);
+}
+function done(text){
+ const l=L[at],last=at===L.length-1;
+ open_(at+1);beep([523,659,784]);
+ show(card("مزبوط 👏",line(text)),
+  card("شو تعلّمت",el("div",{},...l.terms.map(t=>el("span",{className:"term"},t))),line(l.lesson),...(at===2||last?[el("pre",{textContent:MAP}),line("هاي جداول مشروعك تقريباً.","mute")]:[])),
+  last?btn("المراحل",menu,"main"):btn("المرحلة اللي بعدها",()=>intro(at+1),"main"),...(last?[]:[btn("المراحل",menu)]));
+ window.scrollTo(0,0);
+}
+
+/* ---------- مرحلة الزمن ---------- */
+const CH=[
+ ["أكتب السعر بقائمة الأسعار، وأنسخه بالبند","صح.",35,25],
+ ["أكتب السعر بقائمة الأسعار بس","",35,35],
+ ["أكتب السعر بالبند بس، بإيدي كل مرة","",null,25]
+];
+function timeStage(){
+ sh=null;
+ const invoice=(price,when)=>el("table",{},el("tr",{},el("th",{},"فاتورة أحمد ("+when+")"),el("th",{},"السعر")),el("tr",{},el("td",{},"حشوة"),el("td",{},price+" دينار")));
+ const choose=()=>show(card("بعد شهر",line("اليوم أحمد عمل حشوة ودفع 25 دينار. وين بتخزّن السعر؟"),invoice(25,"اليوم")),
+  ...[0,1,2].sort(()=>Math.random()-.5).map(k=>{const b=btn(CH[k][0],()=>later(k));b.dataset.k=k;return b}));
+ const later=k=>{
+  const result=k===0?"الفاتورة القديمة ضلت 25، والمرضى الجداد بياخدوا 35 من القائمة.":
+   k===1?"فاتورة أحمد القديمة صارت 35! هو دفع 25، فصار «مديون» بـ10 دنانير وهو ما إله ذنب.":
+   "فاتورة أحمد ضلت 25، بس ما في قائمة أسعار: كل موظف بيكتب سعر من راسه، وما حدا بيعرف السعر الجديد.";
+  beep(k?[200,140]:[523,784]);
+  show(card("⏩ مرّ شهر",line("العيادة رفعت سعر الحشوة من 25 لـ35."),invoice(CH[k][3],"الشهر الماضي"),line(result)),
+   k?btn("ارجع بالزمن",choose,"main"):btn("كمّل",()=>done("اخترت التصميم اللي بيتحمّل الزمن."),"main"));
+ };
+ choose();
+}
+
+/* ---------- الرسم ---------- */
+function man(x,y,shirt){O(x,y+28,14,"#0003");R(x-8,y+14,6,14,"#2d3250");R(x+2,y+14,6,14,"#2d3250");R(x-12,y-8,24,24,shirt);O(x,y-18,11,"#f0c49a");O(x-4,y-18,1.6,"#222");O(x+4,y-18,1.6,"#222")}
+const SHIRT=["#457b9d","#e76f51","#588157","#6a4c93","#bc6c25"];
+function paper(x,y,k){R(x-46,y-18,92,32,"#fffdf2");R(x-46,y-18,92,4,"#d8cfa8");T(P[k][0],x,y+4,"#222",13)}
+function draw(){
+ for(let y=0;y<500;y+=46)for(let x=0;x<460;x+=46)R(x,y,46,46,((x+y)/46)%2?"#dfe9e7":"#d2e0de");
+ if(!sh){T("🦷",230,210,"#000",80);T("عيادة البيانات",230,290,"#14403a",30);return}
+ const t=sh.l.t,w=460/t.length;
+ t.forEach(k=>{const x=cabX(k),cw=Math.min(w-8,120);R(x-cw/2,10,cw,106,TB[k].c);
+  for(let d=0;d<3;d++){R(x-cw/2+6,44+d*23,cw-12,18,"#ffffff33");R(x-10,51+d*23,20,4,"#fff")}
+  T(TB[k].ar,x,28,"#fff",15);T(TB[k].en,x,40,"#ffffffcc",9);T("📄 "+(sh.count[k]||0),x,132,"#14403a")});
+ sh.seats.forEach((s,i)=>{O(SEAT[i],SY+22,30,"#8fb5ae");if(s){man(s.x,SY-6,SHIRT[s.i]);paper(s.x,SY-50,s.k)}});
+ T("باقي "+(sh.wait.length+sh.seats.filter(Boolean).length+(sh.me.hand?1:0)),410,446,"#14403a");
+ const m=sh.me;man(m.x,m.y,"#1f8a7a");R(m.x-12,m.y-32,24,8,"#fff");R(m.x-2,m.y-32,4,8,"#d62828");
+ if(m.hand)paper(m.x,m.y+46,m.hand);
+ R(0,466,460,34,"#000c");T(sh.msg,230,488,"#fff",15);
+}
+$("c").onpointerdown=e=>{const r=$("c").getBoundingClientRect();tap((e.clientX-r.left)/r.width*460,(e.clientY-r.top)/r.height*500)};
+let last=0;
+(function loop(t=0){const dt=Math.min(.05,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(loop)})();
+menu();
+</script>
+</body>
+</html>

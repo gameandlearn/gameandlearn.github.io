@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صاحب المحل</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1d1a24;color:#f7efe0;font:17px/1.75 "Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:460px;padding-bottom:30px}
+#hud{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;text-align:center;font-size:14px;position:sticky;top:0;background:#1d1a24;z-index:1}
+#hud div{background:#2c2836;border-radius:10px;padding:2px}#hud b{display:block;font-size:17px;color:#ffd166}
+canvas{width:100%;display:block}
+#panel{padding:0 10px}
+.card{background:#2c2836;border-radius:14px;padding:12px;margin:8px 0}
+button{display:block;width:100%;font:inherit;text-align:right;background:#37324a;color:#f7efe0;border:1px solid #534c6b;border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer}
+button.main{background:#ffb347;border-color:#ffb347;color:#2b1a00;font-weight:700;text-align:center}
+button.ok{background:#1f4d3a;border-color:#57c08a}button.bad{background:#56272a;border-color:#e07a72}
+button:disabled{cursor:default}
+h2{margin:4px 0;color:#ffd166;font-size:20px}.mute{color:#b4acc8;font-size:14px}
+.talk{display:flex;gap:8px;align-items:flex-start;margin:8px 0}.talk canvas{width:64px;height:64px;flex:none;background:#3a3450;border-radius:50%}
+.bubble{background:#fdf6e3;color:#2a2233;border-radius:16px;padding:8px 12px;flex:1}.bubble b{display:block;color:#8a4b08;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud"></div>
+  <canvas id="c" width="460" height="230"></canvas>
+  <div id="panel"></div>
+</div>
+<script>
+/* o[0] و w[0] هما الصحيحان، ويُخلطان عند العرض. r = ما يحدث بعد كل قرار */
+const D=[
+{c:"ما هو التسويق",s:"أول يوم! محل عصير صغير وأنت صاحبه. ما خطتك؟",o:["أتعرف على الناس وأبني معهم علاقة","أملأ المحل بأنواع كثيرة من البضاعة وأنتظر من يدخل","أرفع السعر لأجمع رأس المال بسرعة"],r:["صار الناس يرجعون ويسألون عنك.","البضاعة جاهزة، والباب هادئ.","دخلوا مرة ولم يعودوا."],w:["التسويق إشراك العملاء وإدارة علاقات مربحة معهم","التسويق هو أن يكون عندك أكبر قدر من البضاعة","التسويق هو تحصيل أكبر مبلغ من الزبون فوراً"],l:"التسويق: تشرك العملاء، وتبني علاقة، وتخلق لهم قيمة لتحصل منهم على قيمة."},
+{c:"خطوات عملية التسويق",s:"جارك يقول: «ابدأ بإعلان كبير». من أين تبدأ فعلاً؟",o:["أفهم السوق وحاجات الناس أولاً","أصمم إعلاناً كبيراً وأختار ألوان اللافتة بعناية","أحسب الأرباح المطلوبة وأطالب بها"],r:["عرفت أن المارة طلاب وعمال يريدون شيئاً سريعاً.","لافتة جميلة، لكنها لا تخاطب أحداً.","الأرقام على الورق، والزبائن لم يأتوا."],w:["فهم السوق هو الخطوة الأولى من خمس","الإعلان هو الخطوة الأولى في العملية","حصد القيمة يأتي قبل خلقها للعميل"],l:"خمس خطوات: فهم السوق ← استراتيجية موجهة بالقيمة ← برنامج متكامل ← إشراك وعلاقات ← الحصول على قيمة من العملاء."},
+{c:"الحاجة والرغبة والطلب",s:"طلاب كثيرون يحبون عصير المانجا الفاخر، لكن مصروفهم قليل. ماذا تقدم؟",o:["كأساً صغيرة بسعر يقدرون عليه","الكأس الفاخرة الكبيرة فقط","ماء فقط لأن حاجتهم هي العطش"],r:["طابور وقت الفرصة!","ينظرون إلى الصورة ويمشون.","يشترون الماء من أي مكان."],w:["الطلب رغبة تسندها قدرة على الشراء","الرغبة القوية وحدها تكفي ليحصل البيع حتى دون مال","الحاجة لا تتأثر بالثقافة ولا بالذوق فتكفي"],l:"الحاجة شعور بالحرمان، والرغبة شكلها بحسب الثقافة والشخصية، والطلب رغبة مدعومة بقدرة شرائية."},
+{c:"قصر النظر التسويقي",s:"فخور بخلاط العصير وخلطتك. في الحر صار الناس يطلبون شيئاً بارداً بأي شكل.",o:["أبيع الانتعاش: أضيف مثلجات باردة","أتمسك بالعصير وحده لأنه منتجي الممتاز والمجرَّب","أشتري خلاطاً أكبر وأحدث"],r:["صار محلك عنوان البرودة.","ذهبوا إلى بائع المثلجات.","الخلاط رائع، والزبائن عند غيرك."],w:["العميل يشتري حل حاجته لا المنتج نفسه","المنتج الممتاز يبيع نفسه مهما تغيرت الحاجة","المعدات الأحدث هي ما يطلبه العميل أصلاً"],l:"قصر النظر التسويقي: أن تركز على المنتج وتنسى الحاجة الحقيقية."},
+{c:"التجزئة والاستهداف",s:"تريد أن تخدم الأطفال والرياضيين والموظفين وأصحاب الحميات، كلهم دفعة واحدة.",o:["أقسّم السوق وأختار شريحة أخدمها جيداً","أقدم قائمة ضخمة فيها كل شيء حتى أرضي الجميع","أبيع لمن يدخل دون أي تفكير"],r:["اخترت الطلاب والرياضيين، وصار لمحلك هوية.","قائمة طويلة، وفاكهة تتلف، وخدمة بطيئة.","يوم فيه بيع ويوم لا، ولا تعرف السبب."],w:["لا يمكنك خدمة الجميع، فجزّئ ثم استهدف","كلما زادت الشرائح زاد رضا كل واحدة","اختيار العملاء يضيع المبيعات دائماً"],l:"تجزئة السوق ثم الاستهداف: تختار من ستخدم."},
+{c:"عرض القيمة",s:"محل عصير جديد فتح مقابلك. لماذا يأتي الناس إليك أنت؟",o:["أعلن ميزة واضحة: طازج أمامك خلال دقيقة","أقول: عندنا عصير مثل الجميع","أقلد قائمته وأسعاره ولافتته حرفياً حتى لا أتأخر"],r:["صار الناس يقولون: «عنده طازج وسريع».","لا سبب ليختاروك.","اختلط المحلان على الزبائن."],w:["عرض القيمة يبين كيف تتميز عن المنافسين","التشابه مع المنافس يطمئن الزبون ويكفيه","التقليد أرخص طريقة لبناء علامة مميزة"],l:"عرض القيمة: ما يميز علامتك عن المنافسين في نظر العميل."},
+{c:"توجهات الإدارة التسويقية",s:"عندك فكرة نكهة جديدة. كيف تقرر؟",o:["أسأل شريحتي ماذا تريد وألبيه أفضل من غيري","أنتج كمية ضخمة لتنخفض التكلفة ثم أرى","أصنعها ثم أضغط على الناس ليشتروها"],r:["طلبوا ليموناً بالنعناع، فنفد قبل الظهر.","براميل مليئة لم يطلبها أحد.","اشترى بعضهم محرجين ولم يرجعوا."],w:["هذا مفهوم التسويق: تبدأ من حاجة المستهدف","مفهوم الإنتاج يبدأ من حاجة العميل نفسه","مفهوم البيع هو الأحدث والأهم بينها"],l:"التوجهات الخمسة: الإنتاج، المنتج، البيع، التسويق، التسويق المجتمعي."},
+{c:"التسويق المجتمعي",s:"أكواب بلاستيكية رخيصة أم ورقية أغلى قليلاً؟ ورصيف المحل صار مليئاً بالنفايات.",o:["أوازن: ورقية وخصم لمن يحضر كأسه","أبقى على البلاستيكية لأن ربح المحل أهم من أي شيء","أوزع العصير مجاناً لأرضي الحي"],r:["نظف الحي، وصار أهله يفتخرون بمحلك.","ربحت قليلاً، واشتكى الجيران.","فرح الناس، وفرغ الصندوق."],w:["يوازن بين رغبة المستهلك والربح والمجتمع","مصلحة المجتمع تأتي فقط عندما لا تكلف المحل أي قرش","رغبة المستهلك الآنية هي المعيار الوحيد"],l:"التسويق المجتمعي (والمستدام): رغبات المستهلك، وأرباح الشركة، ومصلحة المجتمع معاً."},
+{c:"القيمة والرضا",s:"زبون يقول: «عند غيرك أرخص بقليل».",o:["أزيد ما يحصل عليه مقابل ما يدفع","أخبره أن الأرخص سيئ دون دليل","أنزل السعر تحت التكلفة"],r:["صار يرى أن كأسك تستحق.","لم يصدقك ومشى.","زادت الطوابير، وزادت الخسارة معها."],w:["العميل يقارن المنافع بالتكلفة قبل الاختيار","العميل يختار الأرخص دائماً مهما كانت المنفعة","انتقاد المنافس يرفع رضا العميل عنك"],l:"القيمة والرضا: العميل يقارن المنافع التي يتوقعها بالتكلفة."},
+{c:"مجموعات العملاء",s:"زبون وفي يأتي يومياً ويجلس ساعات على أرخص كأس، وزبونة وفية تشتري لعائلتها كلها.",o:["أعتني بها كصديقة حقيقية وأعرض عليه إضافة مربحة","أعاملهما بالطريقة نفسها تماماً وأقدم لهما العروض ذاتها","أطرده لأنه لا يربحني"],r:["ولاؤها زاد، وهو صار يشتري شطيرة أيضاً.","صرفت جهدك حيث لا يعود عليك.","تحدث الحي كله عن طردك له."],w:["الوفي المربح صديق حقيقي، والوفي غير المربح يحتاج رفع ربحيته","كل زبون وفي هو مربح بالدرجة نفسها، فيستحق الجهد والعروض نفسها","غير المربح يعد من الغرباء ولو كان وفياً"],l:"أربع مجموعات: الغرباء، الفراشات (مربحون غير أوفياء)، بلح البحر (أوفياء غير مربحين)، الأصدقاء الحقيقيون."},
+{c:"حصة العميل وقيمته",s:"زبائنك يشترون العصير منك والفطور من غيرك.",o:["أضيف فطوراً خفيفاً لزبائني الحاليين","أترك الحاليين وأطارد الغرباء فقط","أبيعهم مرة بأغلى سعر ممكن"],r:["الزبون نفسه صار يشتري منك مرتين.","تعبت في جلب جدد، والقدامى تسربوا.","ربح يوم، وخسارة زبون العمر."],w:["ترفع حصة العميل، وقيمته عندك على المدى الطويل","قيمة العميل تقاس ببيعة اليوم وحدها ولا داعي للنظر أبعد","الاحتفاظ بالزبون لا علاقة له بالأرباح"],l:"حصة العميل: نصيبك من مشترياته. حقوق العميل: قيمة كل عملائك مدى الحياة."},
+{c:"تسويق التفاعل",s:"الطلاب يصورون كؤوسهم. كيف تستفيد من وسائل التواصل؟",o:["أدعوهم ليقترحوا النكهات وينشروا صورهم","أنشر إعلاناً عن المحل كل ساعة ولا أرد على التعليقات","أمنع التصوير داخل المحل"],r:["صاروا هم من يسوقون لك.","ألغوا متابعتك.","ضاعت دعاية مجانية."],w:["تسويق التفاعل يشرك العميل فيصنع المحتوى","كثرة المنشورات من طرف واحد هي التفاعل","محتوى المستهلك يضر العلامة التجارية"],l:"تسويق التفاعل: العميل يشارك، وقد ينشئ المحتوى بنفسه."},
+{c:"علاقات الشركاء",s:"مزارع الفاكهة يتأخر كثيراً، وتقف بلا برتقال.",o:["أبني معه علاقة شراكة واتفاقاً واضحاً","أغير المزارع كل أسبوع وأبحث دائماً عن أرخص مورد","أعتبر التوريد ليس من التسويق"],r:["صار يحجز لك أجود المحصول.","لا أحد يريد أن يورد لك.","استمر النقص، وخاب زبائنك."],w:["العمل مع الموردين والموزعين جزء من خلق القيمة","العلاقات المهمة هي مع المستهلك النهائي وحده","المورد لا يؤثر في رضا الزبون"],l:"إدارة علاقات الشركاء: الموردون وقنوات التوزيع."},
+{c:"المشهد المتغير",s:"الأسعار ارتفعت، والناس صاروا يحسبون كل قرش، وتطبيقات التوصيل انتشرت.",o:["أقدم قيمة حقيقية وأستقبل الطلبات رقمياً","أتجاهل التغير وأبقى كما كنت","أضيف زينة غالية وأرفع الأسعار"],r:["محلك صمد ووصل إلى بيوت جديدة.","قل الزبائن شهراً بعد شهر.","زبائنك الحذرون ابتعدوا."],w:["المستهلك الحذر يبحث عن القيمة، والرقمي يفتح قناة","البيئة الاقتصادية المحيطة لا تغير سلوك الناس في الشراء","الزينة هي القيمة التي يبحث عنها الحذر"],l:"من الاتجاهات الكبرى: العصر الرقمي، والاقتصاد المتغير، والعولمة، والتسويق غير الربحي، والتسويق المستدام."}
+];
+const KEY="sahib-mahal-v1";
+const fresh=()=>({day:0,money:100,fans:3,rep:50,rival:6,heard:[],miss:[],review:false});
+let S=fresh();try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const i in a)i.startsWith("on")?e[i]=a[i]:e.setAttribute(i,a[i]);e.append(...k);return e};
+const btn=(t,f,cls="")=>el("button",{class:cls,onclick:f},t);
+const show=(...n)=>$("panel").replaceChildren(...n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let coins=[];let sh=null;
+function hud(){
+  $("hud").replaceChildren(...[["اليوم",Math.min(S.day+1,D.length)+"/"+D.length],["💰 الصندوق",S.money],["🙂 الزبائن",S.fans],["⭐ السمعة",S.rep],["🏪 المنافس",S.rival]].map(([k,v])=>el("div",{},k,el("b",{},String(v)))));
+}
+/* رسم المحل */
+const g=$("c").getContext("2d");
+const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const O=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+function person(x,y,col,t,i){
+  const b=Math.sin(t/220+i*2)*2;
+  R(x-6,y+14,5,14,"#2d3250");R(x+1,y+14,5,14,"#2d3250");R(x-9,y-4+b,18,20,col);O(x,y-13+b,9,"#f0c49a");O(x,y-19+b,7,i%2?"#3a2718":"#6b4320");
+}
+function draw(t){
+  const level=S.money>=330?3:S.money>=220?2:S.money>=150?1:0;
+  R(0,0,460,230,S.rep>=50?"#8fd3f4":"#9aa7b8");
+  O(52,38,20,S.rep>=50?"#ffd166":"#d8d8d8");
+  for(let i=0;i<6;i++)R(i*84+((i%2)*8),70+(i%3)*14,62,110,"#b9a7c9");
+  R(0,178,460,52,"#c9b79c");R(0,178,460,5,"#a89477");
+  const top=level>=3?28:74;
+  R(250,top,188,180-top,"#f3d9a4");
+  if(level>=3){R(262,40,42,34,"#7ec8e3");R(330,40,42,34,"#7ec8e3");R(390,40,36,34,"#7ec8e3")}
+  R(6,100,108,80,"#c9d6e3");R(6,88,108,18,"#3d5a80");for(let i=0;i<6;i++)O(15+i*18,106,9,i%2?"#fff":"#3d5a80");
+  g.fillStyle="#fff";g.font="bold 13px sans-serif";g.textAlign="center";g.fillText("عصير المنافس",60,96);R(20,126,80,30,"#44566b");R(16,150,88,30,"#2f3e52");person(60,128,"#3d5a80",t,11);R(16,150,88,30,"#2f3e52");
+  R(266,118,150,44,"#5b3f2a");R(262,150,160,30,"#8a5a36");
+  for(let i=0;i<5;i++){const c=["#ff9f1c","#e63946","#8ac926","#ffca3a","#ff70a6"][i];R(276+i*28,128,16,22,c);R(282+i*28,120,3,10,"#fff")}
+  if(level>=1)for(let i=0;i<10;i++){R(244+i*20,92,20,20,i%2?"#fff":"#e63946");O(254+i*20,112,10,i%2?"#fff":"#e63946")}
+  if(level>=2){R(288,62,112,24,"#2b2d42");g.fillStyle="#ffd166";g.font="bold 16px sans-serif";g.textAlign="center";g.fillText("عصير طازج",344,79)}
+  person(343,122,"#2a9d8f",t,9);R(262,150,160,30,"#8a5a36");R(262,150,160,6,"#a9734a");
+  if(level>=2){R(424,186,30,5,"#6d4a25");R(437,188,4,24,"#6d4a25");O(439,168,16,"#e76f51")}
+  const n=Math.min(5,S.fans);
+  for(let i=0;i<n;i++)person(238-i*22,180+(i%2)*4,["#e63946","#457b9d","#f4a261","#6a4c93","#2a9d8f"][i],t,i);
+  for(let i=0;i<Math.min(5,S.rival);i++)person(20+i*22,205-(i%2)*3,"#5c6b7a",t,i+3);
+  coins=coins.filter(c=>c.l-->0);for(const c of coins){c.x+=c.vx;c.y+=c.vy;c.vy+=.25;O(c.x,c.y,6,"#ffb703");O(c.x,c.y,3,"#ffe08a")}
+}
+let last=0;(function loop(t){t=t||0;const dt=Math.min(.05,(t-last)/1000);last=t;if(sh){updShift(dt);if(sh)drawShift(t);else draw(t)}else draw(t);requestAnimationFrame(loop)})();
+let ac;
+function beep(seq){try{ac=ac||new AudioContext();seq.forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.09;o.frequency.value=f;o.type="triangle";v.gain.setValueAtTime(.1,t);v.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.18)})}catch(e){}}
+/* الزباين */
+const V=[["أبو سامر","يا جار، مبروك المحل! شو ناوي تعمل؟"],["سلمى","شفت لافتات كتير بالحارة، بس ما حدا سألني شو بدي."],["يزن","بحب المانجا الفاخرة كتير، بس مصروفي نص دينار."],["أم خالد","الدنيا نار! بدي أي إشي يبرّد عليّ."],["ليث","أنا رياضي، وصاحبي موظف، وأختي عاملة حمية..."],["رنا","في محل جديد قبالك. ليش أضل عندك؟"],["دانا","مليت من نفس النكهات."],["الحج محمود","الرصيف قدام محلك كله كاسات."],["مراد","عند جارك أرخص بقرشين."],["هبة وتامر","إحنا زباينك من أول يوم!"],["نور","بشتري العصير من عندك، والسندويشة من آخر الشارع."],["طلاب الصف","صورنا كاساتنا، شو رأيك؟"],["أبو ليلى المزارع","الطلبية رح تتأخر كمان مرة."],["سعاد","كل إشي غلي، صرت أحسب القرش."]];
+const L=[["كرم","أنا عطشان كتير، ريقي ناشف.",0],["جود","نفسي بعصير رمان زي تبع الأعراس.",1],["عمر","معي دينار، وبدي كأس برتقال هلأ.",2],["ملك","ما فطرت، ومعدتي بتقرقر.",0],["آدم","بحلم بكوكتيل مانجا كبير، بس ما معي ولا قرش.",1],["لانا","هاي تلات دنانير، اعمللي تلات كوكتيل لصحباتي.",2],["سيف","جديد بالحارة وحاسس حالي لحالي، بدي أقعد مع ناس.",0]];
+const KIND=["حاجة","رغبة","طلب"];
+const WHY=["حاجة: شعور بالحرمان (جسدي أو اجتماعي أو فردي).","رغبة: شكل الحاجة متأثراً بالثقافة والشخصية، دون قدرة شرائية حاضرة.","طلب: رغبة تسندها قدرة على الشراء."];
+function talk(name,line){
+  const c=el("canvas",{width:64,height:64}),x=c.getContext("2d");let h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))%997;
+  const o=(a,b,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+  o(32,66,22,["#e63946","#457b9d","#f4a261","#6a4c93","#2a9d8f"][h%5]);o(32,27,19,["#2b1d14","#5a3a1e","#8d8d8d","#1c1c1c"][h%4]);o(32,32,15,["#f0c49a","#dca97c","#c68c5e"][h%3]);
+  o(26,30,2,"#222");o(38,30,2,"#222");x.strokeStyle="#7a3b2e";x.lineWidth=2;x.beginPath();x.arc(32,37,6,.2,2.9);x.stroke();
+  return el("div",{class:"talk"},c,el("div",{class:"bubble"},el("b",{},name),line));
+}
+function listen(n){
+  hud();
+  const[name,line,k]=L[n],box=el("div");
+  const bs=KIND.map((t,i)=>btn(t,()=>{
+    bs.forEach(x=>x.disabled=true);bs[k].className="ok";if(i!==k)bs[i].className="bad";
+    if(i===k){S.fans++;beep([660,880])}else{S.rival++;beep([220])}
+    S.heard.push(n);save();hud();
+    box.append(el("div",{class:"card"},el("div",{},i===k?"فهمت عليه! صار زبونك (+1 🙂)":"ما فهمت عليه، راح عند المنافس (+1 🏪)"),el("div",{},WHY[k])),btn("كمّل",start_next,"main"));
+  }));
+  box.append(...bs);
+  show(el("div",{class:"card"},el("h2",{},"👂 اسمع الزبون"),talk(name,line),el("div",{},"اللي بيحكيه: حاجة، ولا رغبة، ولا طلب؟")),box);
+}
+/* ورديّة المحل: تمشي وتحضّر العصير وتقدّمه */
+const FRUIT=[{n:"مانجا",c:"#ffb703",x:62},{n:"برتقال",c:"#fb5607",x:172},{n:"رمان",c:"#c1121f",x:282}];
+const SPOT={blend:[398,82],trash:[420,250],seat:[[80,356],[230,356],[380,356]]};
+const NAMES=["سامي","هلا","قصي","تالا","زيد","ميس","أنس","شهد","بشار","رهف"];
+function shift(good,done){
+  sh={good,done,hx:230,hy:220,queue:[],hand:null,blend:null,cust:[],left:S.day<=2?3:S.day<=8?4:5,total:0,served:0,lost:0,spawn:.3,time:0,msg:"المس الفاكهة، ثم الخلاط، ثم الزبون",over:false};
+  sh.total=sh.left;
+  $("c").height=460;
+  show(el("div",{class:"card"},el("b",{},"🧃 وقت الشغل!"),el("div",{},good?"قرارك كان صح، فالزباين مبسوطين وبيستنوا أكتر.":"قرارك ما ناسبهم، فصبرهم أقل اليوم."),el("div",{class:"mute"},"1) المس صندوق الفاكهة  2) المس الخلاط  3) المسه مرة ثانية لتاخد العصير  4) المس الزبون. سلة المهملات لترمي اللي بإيدك.")),
+    btn("تخطّي الوردية",()=>endShift(true)));
+  window.scrollTo(0,0);
+}
+function updShift(dt){
+  if(!sh||sh.over)return;
+  sh.time+=dt;
+  if(sh.blend&&sh.blend.t>0){sh.blend.t-=dt;if(sh.blend.t<=0)beep([990,1320])}
+  sh.spawn-=dt;
+  if(sh.left&&sh.spawn<=0){
+    const used=sh.cust.map(c=>c.seat),seat=[0,1,2].find(i=>!used.includes(i));
+    if(seat!==undefined){
+      const max=sh.good?26:17;
+      sh.cust.push({seat,x:500,y:SPOT.seat[seat][1],want:Math.random()*3|0,p:max,max,name:NAMES[Math.random()*NAMES.length|0],state:"in",i:sh.left});
+      sh.left--;sh.spawn=4.5;
+    }
+  }
+  for(const c of sh.cust){
+    const tx=SPOT.seat[c.seat][0];
+    if(c.state==="in"){c.x-=170*dt;if(c.x<=tx){c.x=tx;c.state="wait"}}
+    else if(c.state==="wait"){c.p-=dt;if(c.p<=0){c.state="angry";sh.lost++;S.rival++;sh.msg=c.name+" زهق وراح عند المنافس";beep([200,140]);hud()}}
+    else c.x+=(c.state==="angry"?-190:190)*dt;
+  }
+  sh.cust=sh.cust.filter(c=>c.x>-40&&c.x<520);
+  const q=sh.queue[0];
+  if(q){
+    const dx=q.x-sh.hx,dy=q.y-sh.hy,d=Math.hypot(dx,dy),v=270*dt;
+    if(d<=v){sh.hx=q.x;sh.hy=q.y;sh.queue.shift();act(q)}else{sh.hx+=dx/d*v;sh.hy+=dy/d*v}
+  }
+  if(!sh.left&&!sh.cust.length)endShift(false);
+}
+function act(q){
+  if(q.k==="fruit"){sh.hand={t:"fruit",f:q.f};beep([600])}
+  else if(q.k==="trash"){sh.hand=null;beep([250])}
+  else if(q.k==="blend"){
+    if(sh.hand&&sh.hand.t==="fruit"&&!sh.blend){sh.blend={f:sh.hand.f,t:1.5};sh.hand=null;sh.msg="الخلاط شغّال...";beep([300,340,300,340])}
+    else if(sh.blend&&sh.blend.t<=0&&!sh.hand){sh.hand={t:"juice",f:sh.blend.f};sh.blend=null;sh.msg="قدّم العصير للزبون";beep([700])}
+    else if(sh.blend&&sh.blend.t>0)sh.msg="استنى الخلاط يخلص";
+    else sh.msg="جيب فاكهة أولاً";
+  }else{
+    const c=sh.cust.find(c=>c.seat===q.seat&&c.state==="wait");
+    if(!c)return;
+    if(!sh.hand||sh.hand.t!=="juice"){sh.msg=c.name+": بدي عصير "+FRUIT[c.want].n}
+    else if(sh.hand.f!==c.want){sh.msg=c.name+": مش هاد طلبي!";beep([220])}
+    else{const tip=c.p>c.max/2?14:10;c.state="happy";sh.hand=null;sh.served++;S.fans++;S.money+=tip;sh.msg=c.name+": تسلم إيدك! +"+tip;beep([523,659,784]);hud();
+      for(let n=0;n<22;n++)coins.push({x:c.x,y:c.y-20,vx:Math.random()*8-4,vy:-Math.random()*6,l:45})}
+  }
+}
+function endShift(skipped){
+  if(!sh||sh.over)return;sh.over=true;
+  const s=sh;sh=null;$("c").height=230;save();hud();
+  show(el("div",{class:"card"},el("h2",{},skipped?"تخطّيت الوردية":"خلصت الوردية"),skipped?"":el("div",{},`خدمت ${s.served} من ${s.total} زباين.`+(s.lost?` و${s.lost} راحوا للمنافس.`:" ولا واحد زعل!"))),
+    btn("كمّل",()=>{window.scrollTo(0,0);s.done()},"main"));
+}
+function tap(x,y){
+  if(!sh||sh.queue.length>5)return;
+  const near=(a,b,r)=>Math.hypot(x-a,y-b)<r;
+  const f=FRUIT.findIndex(f=>near(f.x,56,52));
+  if(f>=0)return sh.queue.push({k:"fruit",f,x:FRUIT[f].x,y:112});
+  if(near(398,56,56))return sh.queue.push({k:"blend",x:SPOT.blend[0],y:112});
+  if(near(...SPOT.trash,40))return sh.queue.push({k:"trash",x:SPOT.trash[0]-34,y:SPOT.trash[1]});
+  const s=SPOT.seat.findIndex(p=>near(p[0],p[1]-18,66));
+  if(s>=0)return sh.queue.push({k:"seat",seat:s,x:SPOT.seat[s][0],y:SPOT.seat[s][1]-72});
+  sh.queue=[{k:"walk",x:Math.max(20,Math.min(440,x)),y:Math.max(110,Math.min(300,y))}];
+}
+function cup(x,y,col){R(x-8,y-10,16,20,"#ffffffcc");R(x-6,y-5,12,13,col);R(x+2,y-18,3,10,"#e63946")}
+function fruit(x,y,f,r){O(x,y,r,FRUIT[f].c);O(x-r/3,y-r/3,r/4,"#ffffff88");R(x-1,y-r-4,3,6,"#3a7d2c")}
+function drawShift(t){
+  for(let y=0;y<460;y+=46)for(let x=0;x<460;x+=46)R(x,y,46,46,((x+y)/46)%2?"#d8b98a":"#d0ae7c");
+  R(0,0,460,92,"#7a4e2d");R(0,84,460,10,"#a9734a");
+  g.textAlign="center";g.font="bold 14px sans-serif";
+  FRUIT.forEach((f,i)=>{R(f.x-40,28,80,50,"#5b3a1f");for(const[a,b]of[[-20,42],[4,38],[22,46],[-4,52]])fruit(f.x+a,b,i,11);g.fillStyle="#fff";g.fillText(f.n,f.x,21)});
+  R(362,26,72,54,"#44566b");R(384,32,28,34,"#dff3ff");R(380,64,36,12,"#222");g.fillStyle="#fff";g.fillText("الخلاط",398,21);
+  if(sh.blend){const ready=sh.blend.t<=0,j=ready?0:Math.sin(t/30)*3;R(387+j,42,22,22,FRUIT[sh.blend.f].c);if(ready){g.font="20px sans-serif";g.fillText("✅",428,44)}}
+  const[tx,ty]=SPOT.trash;R(tx-14,ty-16,28,34,"#666");R(tx-18,ty-20,36,6,"#888");g.font="14px sans-serif";g.fillStyle="#333";g.fillText("سلة",tx,ty+32);
+  for(const[x,y]of SPOT.seat){O(x,y+22,30,"#8a5a36");O(x,y+19,30,"#a9734a")}
+  for(const c of sh.cust){
+    person(c.x,c.y-14,["#457b9d","#6a4c93","#2a9d8f","#e76f51","#588157"][c.i%5],t,c.i);
+    g.font="bold 13px sans-serif";g.fillStyle="#2b1a00";g.fillText(c.name,c.x,c.y+68);
+    if(c.state==="wait"){R(c.x-30,c.y-92,60,40,"#fff");cup(c.x-12,c.y-70,FRUIT[c.want].c);fruit(c.x+14,c.y-70,c.want,9);
+      const k=c.p/c.max;R(c.x-30,c.y-50,60,7,"#0004");R(c.x-30,c.y-50,60*k,7,k>.5?"#2a9d4f":k>.25?"#e9a100":"#d62828")}
+    else if(c.state!=="in"){g.font="24px sans-serif";g.fillText(c.state==="happy"?"😄":"😠",c.x,c.y-50)}
+  }
+  const q=sh.queue[0],bob=q?Math.sin(t/60)*3:0,x=sh.hx,y=sh.hy+bob;
+  O(x,sh.hy+28,14,"#0003");R(x-8,y+14,6,14,"#2d3250");R(x+2,y+14,6,14,"#2d3250");R(x-12,y-8,24,24,"#d9672f");R(x-8,y-2,16,18,"#fff");O(x,y-18,11,"#f0c49a");R(x-12,y-32,24,9,"#e63946");O(x-4,y-18,1.6,"#222");O(x+4,y-18,1.6,"#222");
+  if(sh.hand){sh.hand.t==="fruit"?fruit(x+22,y+2,sh.hand.f,10):cup(x+22,y+2,FRUIT[sh.hand.f].c)}
+  R(0,434,460,26,"#000a");g.fillStyle="#fff";g.font="bold 14px sans-serif";g.fillText(sh.msg,230,452);
+  g.textAlign="right";g.fillStyle="#2b1a00";g.fillText("باقي "+(sh.left+sh.cust.filter(c=>c.state==="in"||c.state==="wait").length),450,112);g.textAlign="center";
+  coins=coins.filter(c=>c.l-->0);for(const c of coins){c.x+=c.vx;c.y+=c.vy;c.vy+=.25;O(c.x,c.y,6,"#ffb703");O(c.x,c.y,3,"#ffe08a")}
+}
+$("c").style.touchAction="manipulation";
+$("c").onpointerdown=e=>{const r=$("c").getBoundingClientRect();tap((e.clientX-r.left)/r.width*460,(e.clientY-r.top)/r.height*$("c").height)};
+/* سير اللعب */
+function start(){
+  hud();
+  if(S.day>=D.length)return finish();
+  show(el("div",{class:"card"},el("h2",{},"🏪 صاحب المحل"),el("div",{},"عندك محل عصير صغير و14 يوماً. اسمع زباينك، وخذ قرارك، وقل لشريكك لماذا. المحل المقابل عنده زبائن أكثر منك: اسبقه!"),el("div",{class:"mute"},"الفصل الأول من كوتلر: التسويق وخلق القيمة للعميل.")),
+    btn(S.day?"أكمل من اليوم "+(S.day+1):"افتح المحل",start_next,"main"),
+    S.day?btn("ابدأ من جديد",()=>{S=fresh();save();start()}):"");
+}
+function day(i,isReview){
+  hud();
+  const d=D[i];let good;
+  const box=el("div");
+  function choices(list,done){
+    const order=shuffle([0,1,2]);
+    const bs=order.map(k=>btn(list[k],()=>{bs.forEach(x=>x.disabled=true);bs[order.indexOf(k)].className=k?"bad":"ok";bs[order.indexOf(0)].className="ok";done(k)}));
+    return bs;
+  }
+  box.append(...choices(d.o,k=>{
+    good=!k;
+    if(!isReview){if(good)S.fans++;else S.rival+=2}
+    const gain=good?22:-8;
+    if(!isReview){S.money=Math.max(20,S.money+gain);S.fans=Math.max(1,S.fans+(good?1:-1));S.rep=Math.max(0,Math.min(100,S.rep+(good?6:-6)))}
+    hud();beep(good?[523,659,784]:[220,170]);
+    if(good)for(let n=0;n<28;n++)coins.push({x:340,y:130,vx:Math.random()*8-4,vy:-Math.random()*7,l:55});
+    box.append(talk(V[i][0],good?"يا سلام! رح أجيب أصحابي.":"والله يمكن أجرب المحل اللي قبالك..."),el("div",{class:"card"},d.r[k]+(isReview?"":` (${gain>0?"+":""}${gain} 💰)`)),el("div",{},"شريكك يسأل: ليش هاد الصح؟"),...choices(d.w,j=>{
+      if(!j&&!isReview){S.money+=8;hud()}
+      beep(j?[220]:[880]);
+      const ok=good&&!j;
+      S.miss=S.miss.filter(x=>x!==i);if(!ok)S.miss.push(i);
+      if(!isReview)S.day=i+1;
+      save();
+      box.append(el("div",{class:"card"},el("h2",{},(ok?"✓ ":"📌 ")+d.c),el("div",{},d.l)),
+        btn(isReview?"التالي":"🧃 افتح المحل للزباين",()=>{window.scrollTo(0,0);isReview?review():shift(good,start_next)},"main"));
+      box.lastChild.scrollIntoView({block:"nearest",behavior:"smooth"});
+    }));
+    box.lastChild.scrollIntoView({block:"nearest",behavior:"smooth"});
+  }));
+  show(el("div",{class:"card"},el("div",{class:"mute"},isReview?"يوم مراجعة":`اليوم ${i+1}`),talk(V[i][0],V[i][1]),d.s),box);
+}
+function start_next(){
+  const n=(S.day-1)/2;
+  if(S.day%2===1&&n<L.length&&!S.heard.includes(n))return listen(n);
+  S.day>=D.length?finish():day(S.day,false);
+}
+function review(){
+  if(!S.miss.length)return finish();
+  day(S.miss[0],true);
+}
+function finish(){
+  hud();
+  const right=D.length-S.miss.length,stars=right>=13?"⭐⭐⭐":right>=10?"⭐⭐":"⭐";
+  show(el("div",{class:"card"},el("h2",{},`${stars} متقن ${right} من ${D.length}`),el("div",{},S.fans>S.rival?"🏆 سبقت المنافس!":S.fans===S.rival?"تعادلت مع المنافس.":"المنافس لسا سابقك، جرّب مرة ثانية."),el("div",{},`الصندوق ${S.money} · الزبائن ${S.fans} · السمعة ${S.rep}`),
+      S.miss.length?el("div",{},"للمراجعة: "+S.miss.map(i=>D[i].c).join("، ")):el("div",{},"محلك حديث الحي! أتقنت كل الأفكار.")),
+    S.miss.length?btn("راجع ما أخطأت فيه",review,"main"):"",
+    btn("دفتر الأفكار",()=>show(...D.map(d=>el("div",{class:"card"},el("h2",{},d.c),d.l)),btn("رجوع",finish,"main"))),
+    btn("محل جديد من البداية",()=>{S=fresh();save();start()}));
+}
+start();
+</script>
+</body>
+</html>
